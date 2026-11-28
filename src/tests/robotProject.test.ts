@@ -106,11 +106,13 @@ describe("reading the build files", () => {
       readBuildFiles([
         `implementation 'org.solverslib:pedroPathing:0.3.6'
          implementation 'com.pedropathing:revhub:3.0.2'
-         implementation 'com.pedropathing:tuning:1.0.1'`,
+         implementation 'com.pedropathing:tuning:1.0.1'
+         implementation 'com.bylazar:fullpanels:1.0.2'`,
       ]),
     ).toEqual({
       pedroDependency: "com.pedropathing:revhub:3.0.2",
       commandLibrary: "SolversLib",
+      panels: true,
     });
   });
 
@@ -124,6 +126,7 @@ describe("reading the build files", () => {
     ).toEqual({
       pedroDependency: "com.pedropathing:ftc:2.0.6",
       commandLibrary: "NextFTC",
+      panels: false,
     });
   });
 
@@ -131,6 +134,7 @@ describe("reading the build files", () => {
     expect(readBuildFiles(["implementation 'x:y:1.0'"])).toEqual({
       pedroDependency: null,
       commandLibrary: null,
+      panels: false,
     });
   });
 });
@@ -207,6 +211,7 @@ describe("what the project says to change", () => {
     constants: null,
     pedroDependency: "com.pedropathing:ftc:2.0.6",
     commandLibrary: "NextFTC" as const,
+    panels: true,
     pedroValues: [
       { setting: "xVelocity" as const, value: 62.6, source: "xVelocity" },
       {
@@ -263,6 +268,31 @@ describe("what the project says to change", () => {
       ),
     };
     expect(projectSuggestions(project, matching)).toEqual([]);
+  });
+
+  it("offers Standard telemetry when Panels is chosen but not in the project", () => {
+    const noPanels = { ...project, panels: false };
+    const opMode = { ...settings, autoExportFormat: "java" } as Settings;
+    const found = projectSuggestions(noPanels, opMode).find(
+      (s) => s.id === "panels",
+    );
+    expect(found?.patch).toEqual({ telemetryImplementation: "Standard" });
+    // No Pedro dependency means the build files weren't read, so nothing to say.
+    const unread = { ...noPanels, pedroDependency: null };
+    expect(projectSuggestions(unread, opMode).map((s) => s.id)).not.toContain(
+      "panels",
+    );
+    // Sequential exports have no telemetry, so there is nothing to warn about.
+    expect(
+      projectSuggestions(noPanels, settings).map((s) => s.id),
+    ).not.toContain("panels");
+    const standard = {
+      ...opMode,
+      telemetryImplementation: "Standard",
+    } as Settings;
+    expect(
+      projectSuggestions(noPanels, standard).map((s) => s.id),
+    ).not.toContain("panels");
   });
 
   it("only offers a library for command-based code", () => {

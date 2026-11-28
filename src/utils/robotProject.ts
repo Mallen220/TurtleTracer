@@ -34,6 +34,8 @@ export interface RobotProject {
   /** The Pedro dependency it came from, such as `com.pedropathing:revhub:3.0.2`. */
   pedroDependency: string | null;
   commandLibrary: CommandLibraryId | null;
+  /** Whether the build files list Panels (`com.bylazar`). */
+  panels: boolean;
   /** What the constants file sets that there is a setting for. */
   pedroValues: PedroValue[];
 }
@@ -129,6 +131,7 @@ export function pickConstantsClass(
 export function readBuildFiles(contents: string[]): {
   pedroDependency: string | null;
   commandLibrary: CommandLibraryId | null;
+  panels: boolean;
 } {
   const text = contents
     .map((c) => c.replaceAll(/^[ \t]*\/\/.*$/gm, ""))
@@ -147,6 +150,8 @@ export function readBuildFiles(contents: string[]): {
   return {
     pedroDependency: pedro?.[0] ?? null,
     commandLibrary,
+    // shortcut: a version catalog (libs.versions.toml) isn't read, so a project using one looks Panels-less.
+    panels: /com\.bylazar/.test(text),
   };
 }
 
@@ -290,6 +295,24 @@ export function projectSuggestions(
       found: project.commandLibrary,
       current: settings.autoExportTargetLibrary ?? "none",
       patch: { autoExportTargetLibrary: project.commandLibrary },
+    });
+  }
+
+  // The Panels code won't compile without the dependency. A found Pedro
+  // dependency shows the build files were read.
+  // Only the OpMode export writes telemetry.
+  if (
+    settings.autoExportFormat === "java" &&
+    settings.telemetryImplementation === "Panels" &&
+    project.pedroDependency &&
+    !project.panels
+  ) {
+    suggestions.push({
+      id: "panels",
+      label: "Panels telemetry",
+      found: "no Panels dependency",
+      current: "Panels",
+      patch: { telemetryImplementation: "Standard" },
     });
   }
   return suggestions;

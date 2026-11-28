@@ -242,94 +242,71 @@ function stateMachineCode(
 
 type TelemetryImpl = "Standard" | "Dashboard" | "Panels" | "None";
 
-/** Code for each telemetry option: imports, field, init() and loop() lines. */
-const TELEMETRY_CODE: Record<
-  TelemetryImpl,
-  { imports: string; field: string; init: string; loop: string }
-> = {
-  Panels: {
-    imports: `
-    import com.bylazar.configurables.annotations.Configurable;
-    import com.bylazar.telemetry.TelemetryManager;
-    import com.bylazar.telemetry.PanelsTelemetry;`,
-    field:
-      "private TelemetryManager panelsTelemetry; // Panels Telemetry instance",
-    init: `
-        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
-        // ...
-        panelsTelemetry.debug("Status", "Initialized");
-        panelsTelemetry.update(telemetry);`,
-    loop: `
-        // Log values to Panels and Driver Station
-        panelsTelemetry.debug("Path State", pathState);
-        panelsTelemetry.debug("X", follower.pose().x());
-        panelsTelemetry.debug("Y", follower.pose().y());
-        panelsTelemetry.debug("Heading", follower.pose().heading());
-        panelsTelemetry.update(telemetry);`,
-  },
-  Dashboard: {
-    imports: `
-    import com.acmerobotics.dashboard.FtcDashboard;
-    import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-    import org.firstinspires.ftc.robotcore.external.Telemetry;`,
-    field: "private Telemetry telemetryA;",
-    init: `
-        telemetryA = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetryA.addData("Status", "Initialized");
-        telemetryA.update();`,
-    loop: `
-        // Log values to Dashboard and Driver Station
-        telemetryA.addData("Path State", pathState);
-        telemetryA.addData("X", follower.pose().x());
-        telemetryA.addData("Y", follower.pose().y());
-        telemetryA.addData("Heading", follower.pose().heading());
-        telemetryA.update();`,
-  },
-  Standard: {
-    imports: "",
-    field: "",
-    init: `
+/** The Driver Station telemetry, which every option starts from. */
+const STANDARD_TELEMETRY = {
+  imports: "",
+  field: "",
+  init: `
         telemetry.addData("Status", "Initialized");
         telemetry.update();`,
-    loop: `
+  loop: `
         // Log values to Driver Station
         telemetry.addData("Path State", pathState);
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", follower.pose().heading());
         telemetry.update();`,
-  },
-  None: { imports: "", field: "", init: "", loop: "" },
 };
 
 /**
- * The same in Kotlin. Only the fields and the set-up differ: Panels is a
- * Kotlin object, and Java's getters are properties. The logging is the same.
+ * Panels and FtcDashboard are the same Driver Station code with `telemetry`
+ * wrapped so it also reaches them, which also covers the ProgressTracker.
  */
+const wrapped = (imports: string, wrap: string) => ({
+  ...STANDARD_TELEMETRY,
+  imports,
+  init: `\n        telemetry = ${wrap}${STANDARD_TELEMETRY.init}`,
+});
+
+const PANELS_IMPORTS = `
+    import com.bylazar.configurables.annotations.Configurable;
+    import com.bylazar.telemetry.JoinedTelemetry;
+    import com.bylazar.telemetry.PanelsTelemetry;`;
+const DASHBOARD_IMPORTS = `
+    import com.acmerobotics.dashboard.FtcDashboard;
+    import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;`;
+
+/** Code for each telemetry option: imports, field, init() and loop() lines. */
+const TELEMETRY_CODE: Record<
+  TelemetryImpl,
+  { imports: string; field: string; init: string; loop: string }
+> = {
+  Panels: wrapped(
+    PANELS_IMPORTS,
+    "new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());",
+  ),
+  Dashboard: wrapped(
+    DASHBOARD_IMPORTS,
+    "new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());",
+  ),
+  Standard: STANDARD_TELEMETRY,
+  None: { imports: "", field: "", init: "", loop: "" },
+};
+
+/** The same in Kotlin: only the wrapping differs (Panels is an object). */
 const KOTLIN_TELEMETRY_CODE: Record<
   TelemetryImpl,
   { imports: string; field: string; init: string; loop: string }
 > = {
-  Panels: {
-    ...TELEMETRY_CODE.Panels,
-    field:
-      "private lateinit var panelsTelemetry: TelemetryManager // Panels Telemetry instance",
-    init: `
-        panelsTelemetry = PanelsTelemetry.telemetry
-        // ...
-        panelsTelemetry.debug("Status", "Initialized")
-        panelsTelemetry.update(telemetry)`,
-  },
-  Dashboard: {
-    ...TELEMETRY_CODE.Dashboard,
-    field: "private lateinit var telemetryA: Telemetry",
-    init: `
-        telemetryA = MultipleTelemetry(telemetry, FtcDashboard.getInstance().telemetry)
-        telemetryA.addData("Status", "Initialized")
-        telemetryA.update()`,
-  },
-  Standard: TELEMETRY_CODE.Standard,
-  None: TELEMETRY_CODE.None,
+  ...TELEMETRY_CODE,
+  Panels: wrapped(
+    PANELS_IMPORTS,
+    "JoinedTelemetry(telemetry, PanelsTelemetry.ftcTelemetry)",
+  ),
+  Dashboard: wrapped(
+    DASHBOARD_IMPORTS,
+    "MultipleTelemetry(telemetry, FtcDashboard.getInstance().telemetry)",
+  ),
 };
 
 /** The imports every OpMode needs, after its package line. */

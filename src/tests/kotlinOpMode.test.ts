@@ -96,16 +96,12 @@ describe("the OpMode export in Kotlin", () => {
   it("writes each telemetry option's set-up the Kotlin way", async () => {
     const panels = await kotlin({ telemetry: "Panels" });
     expect(panels).toContain("@Configurable // Panels");
-    expect(panels).toContain("panelsTelemetry = PanelsTelemetry.telemetry");
     expect(panels).toContain(
-      "private lateinit var panelsTelemetry: TelemetryManager",
+      "telemetry = JoinedTelemetry(telemetry, PanelsTelemetry.ftcTelemetry)",
     );
     const dashboard = await kotlin({ telemetry: "Dashboard" });
     expect(dashboard).toContain(
-      "telemetryA = MultipleTelemetry(telemetry, FtcDashboard.getInstance().telemetry)",
-    );
-    expect(dashboard).toContain(
-      "import org.firstinspires.ftc.robotcore.external.Telemetry\n",
+      "telemetry = MultipleTelemetry(telemetry, FtcDashboard.getInstance().telemetry)",
     );
     expect(await kotlin({ telemetry: "None" })).not.toContain("telemetry.");
   });

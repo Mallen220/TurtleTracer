@@ -20,8 +20,10 @@ describe("generateJavaCode Telemetry Logic", () => {
 
   it("should generate Panels telemetry by default", async () => {
     const code = await generateJavaCode(startPoint, lines, true, []);
-    expect(code).toContain("import com.bylazar.telemetry.TelemetryManager;");
-    expect(code).toContain("panelsTelemetry.update(telemetry);");
+    expect(code).toContain("import com.bylazar.telemetry.JoinedTelemetry;");
+    expect(code).toContain("telemetry = new JoinedTelemetry(");
+    expect(code).toContain("PanelsTelemetry.INSTANCE.getFtcTelemetry()");
+    expect(code).toContain("telemetry.update();");
   });
 
   it("should generate Panels telemetry when explicitly requested", async () => {
@@ -33,8 +35,10 @@ describe("generateJavaCode Telemetry Logic", () => {
       "org.test",
       "Panels",
     );
-    expect(code).toContain("import com.bylazar.telemetry.TelemetryManager;");
-    expect(code).toContain("panelsTelemetry.update(telemetry);");
+    expect(code).toContain("import com.bylazar.telemetry.JoinedTelemetry;");
+    expect(code).toContain("telemetry = new JoinedTelemetry(");
+    expect(code).toContain("PanelsTelemetry.INSTANCE.getFtcTelemetry()");
+    expect(code).toContain("telemetry.update();");
   });
 
   it("should generate Dashboard telemetry when requested", async () => {
@@ -47,10 +51,9 @@ describe("generateJavaCode Telemetry Logic", () => {
       "Dashboard",
     );
     expect(code).toContain("import com.acmerobotics.dashboard.FtcDashboard;");
-    expect(code).toContain("telemetryA = new MultipleTelemetry(");
-    expect(code).toContain("this.telemetry");
+    expect(code).toContain("telemetry = new MultipleTelemetry(");
     expect(code).toContain("FtcDashboard.getInstance().getTelemetry()");
-    expect(code).toContain("telemetryA.update();");
+    expect(code).toContain("telemetry.update();");
     expect(code).not.toContain("panelsTelemetry");
   });
 
