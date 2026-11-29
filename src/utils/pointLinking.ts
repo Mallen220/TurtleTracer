@@ -158,6 +158,60 @@ export function isLineLinked(allLines: Line[], lineId: string): boolean {
   return allLines.some((l) => l.id !== lineId && l.name === line.name);
 }
 
+// Names that other items use, once each, leaving out `own`: what a name field can suggest
+export function otherNames(items: { name?: string }[], own?: string): string[] {
+  return [
+    ...new Set(
+      items.map((i) => i.name).filter((n): n is string => !!n && n !== own),
+    ),
+  ];
+}
+
+// Names suggested for a wait or a turn: only those of its own kind, as linking only joins like with like
+export function otherStepNames(
+  sequence: SequenceItem[],
+  kind: "wait" | "rotate",
+  own?: string,
+): string[] {
+  return otherNames(
+    sequence.filter(
+      (s): s is SequenceWaitItem | SequenceRotateItem => s.kind === kind,
+    ),
+    own,
+  );
+}
+
+// "Path 2, Path 5": the other paths that share the name of the path at `idx`
+export function linkedPathLabels(allLines: Line[], idx: number): string {
+  const name = allLines[idx]?.name;
+  if (!name) return "";
+  return allLines
+    .flatMap((l, i) => (i !== idx && l.name === name ? [`Path ${i + 1}`] : []))
+    .join(", ");
+}
+
+// The tooltip text for a linked path, or "" when it is not linked
+export function linkedPathNote(allLines: Line[], idx: number): string {
+  const labels = linkedPathLabels(allLines, idx);
+  return labels
+    ? `Also used by ${labels}. These paths share one position (X/Y). Control points & events remain independent. Rename this path to unlink it.`
+    : "";
+}
+
+// The tooltip text for a linked wait or turn, or "" when it is not linked
+export function linkedStepNote(
+  sequence: SequenceItem[],
+  item: SequenceItem,
+): string {
+  if (item.kind === "wait" && isWaitLinked(sequence, item.id)) {
+    return `Waits with the same name share their duration. This one shares it with others named '${item.name}'. Rename it to unlink it.`;
+  }
+  if (item.kind === "rotate" && isRotateLinked(sequence, item.id)) {
+    return `Turns with the same name share their heading. This one shares it with others named '${item.name}'. Rename it to unlink it.`;
+  }
+  return "";
+}
+
 // Check if a wait is linked
 export function isWaitLinked(
   sequence: SequenceItem[],
@@ -269,6 +323,19 @@ export function updateLinkedItems(
   if (changed.kind === "wait") return updateLinkedWaits(sequence, changed.id);
   if (changed.kind === "rotate") {
     return updateLinkedRotations(sequence, changed.id);
+  }
+  return sequence;
+}
+
+// Rename a wait or a turn: joining a name adopts that group's value (not the reverse)
+export function renameStep(
+  sequence: SequenceItem[],
+  item: SequenceItem,
+  newName: string,
+): SequenceItem[] {
+  if (item.kind === "wait") return handleWaitRename(sequence, item.id, newName);
+  if (item.kind === "rotate") {
+    return handleRotateRename(sequence, item.id, newName);
   }
   return sequence;
 }

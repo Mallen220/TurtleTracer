@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
   import { focusOnRequest } from "../actions/focusOnRequest";
+  import { focusAttach } from "../actions/focusAttach.svelte";
   import type {
     ActionDefinition,
     MenuEntry,
@@ -46,6 +47,8 @@
   import { tooltipPortal } from "../actions/portal";
   import TrashIcon from "./icons/TrashIcon.svelte";
   import ColorPicker from "./tools/ColorPicker.svelte";
+  import SearchableDropdown from "./common/SearchableDropdown.svelte";
+  import LinkBadge from "./common/LinkBadge.svelte";
   import ContextMenu from "./tools/ContextMenu.svelte";
   import {
     ClockIcon,
@@ -66,8 +69,10 @@
   import {
     updateLinkedWaypoints,
     handleWaypointRename,
-    isLineLinked,
     updateLinkedItems,
+    otherNames,
+    linkedPathNote,
+    renameStep,
   } from "../../utils/pointLinking";
   import { actionRegistry } from "../actionRegistry";
   import { getShortcutFromSettings } from "../../utils";
@@ -470,18 +475,7 @@
   let hoveredLinkId: string | null = $state(null);
   let hoveredStatsLineId: string | null = $state(null);
   // Anchor elements used for portal positioning (moved to body)
-  let hoveredLinkAnchor: HTMLElement | null = $state(null);
   let hoveredStatsAnchor: HTMLElement | null = $state(null);
-
-  function handleLinkHoverEnter(e: MouseEvent, id: string | null) {
-    hoveredLinkId = id;
-    // currentTarget is the icon container
-    hoveredLinkAnchor = e.currentTarget as HTMLElement;
-  }
-  function handleLinkHoverLeave() {
-    hoveredLinkId = null;
-    hoveredLinkAnchor = null;
-  }
 
   function handleStatsHoverEnter(e: MouseEvent, id: string | null) {
     hoveredStatsLineId = id;
@@ -637,6 +631,17 @@
   function handleUpdateFromComponent(idx: number, updatedItem: SequenceItem) {
     // Create a new array reference to ensure Svelte reactivity triggers,
     // especially for ControlTab which binds to sequence.
+    const old = sequence[idx];
+    // Joining a name takes on that group's value; it must not overwrite the group.
+    if (
+      (updatedItem.kind === "wait" || updatedItem.kind === "rotate") &&
+      old?.kind === updatedItem.kind &&
+      old.name !== updatedItem.name
+    ) {
+      sequence = renameStep(sequence, updatedItem, updatedItem.name);
+      recordChange();
+      return;
+    }
     const newSeq = [...sequence];
     newSeq[idx] = updatedItem;
 
@@ -942,29 +947,24 @@
                     title="Path Color"
                   />
                   <div class="relative flex-1 max-w-[140px]">
-                    <input
-                      class="w-full px-2 py-1 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs pr-6"
-                      class:text-blue-500={hoveredLinkId === line.id}
+                    <SearchableDropdown
                       value={line.name}
-                      oninput={function (
-                        e: Event & {
-                          currentTarget: EventTarget & HTMLInputElement;
-                        },
-                      ) {
-                        const target = (e.currentTarget ||
-                          e.target) as HTMLInputElement;
-                        if (target instanceof HTMLInputElement) {
-                          updateLineName(item.lineId, target.value);
-                        }
-                      }}
-                      use:focusOnRequest={{
+                      options={otherNames(lines, line.name)}
+                      placeholder="Path {lineIdx + 1}"
+                      label="Path Name"
+                      fixed
+                      inputClass="w-full px-2 py-1 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs pr-6 {hoveredLinkId ===
+                      line.id
+                        ? 'text-purple-500'
+                        : ''}"
+                      disabled={line.locked}
+                      onchange={(name: string) =>
+                        updateLineName(item.lineId, name)}
+                      {@attach focusAttach(() => ({
                         id: line.id || "",
                         field: "name",
                         enabled: isActive,
-                      }}
-                      disabled={line.locked}
-                      placeholder="Path {lineIdx + 1}"
-                      aria-label="Path Name"
+                      }))}
                     />
                     {#if line.id && pathStatsMap.has(line.id)}
                       {@const timing = pathStatsMap.get(line.id)!}
@@ -994,29 +994,13 @@
                         {/if}
                       </div>
                     {/if}
-                    {#if line.id && isLineLinked(lines, line.id)}
-                      <div
-                        role="presentation"
-                        class="absolute right-1 top-1/2 -translate-y-1/2 text-blue-500 cursor-help flex items-center justify-center"
-                        onmouseenter={(e) =>
-                          handleLinkHoverEnter(e, line.id || null)}
-                        onmouseleave={handleLinkHoverLeave}
-                      >
-                        <LinkIcon className="w-3.5 h-3.5" />
-                        {#if hoveredLinkId === line.id}
-                          <div
-                            use:tooltipPortal={hoveredLinkAnchor}
-                            class="w-64 p-2 bg-blue-100 dark:bg-blue-900 border border-blue-300 dark:border-blue-700 rounded shadow-lg text-xs text-blue-900 dark:text-blue-100 z-50 pointer-events-none"
-                          >
-                            <strong>Linked Path</strong><br />
-                            Logic: Same Name = Shared Position.<br />
-                            This path shares its X/Y coordinates with other paths
-                            named '{line.name}'. Control points & events remain
-                            independent.
-                          </div>
-                        {/if}
-                      </div>
-                    {/if}
+                    <LinkBadge
+                      title="Linked Path"
+                      note={linkedPathNote(lines, lineIdx)}
+                      onhover={(on) =>
+                        (hoveredLinkId = on ? line.id || null : null)}
+                      class="right-1"
+                    />
                   </div>
                 </div>
               </td>

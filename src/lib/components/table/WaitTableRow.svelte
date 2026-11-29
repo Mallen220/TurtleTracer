@@ -4,7 +4,7 @@
   import { focusOnRequest } from "../../actions/focusOnRequest";
   import type { SequenceWaitItem } from "../../../types";
   import type { StepRowProps } from "./stepRowProps";
-  import { isWaitLinked } from "../../../utils/pointLinking";
+  import { otherStepNames, linkedStepNote } from "../../../utils/pointLinking";
   import { ui } from "../../ui";
 
   type Props = StepRowProps<SequenceWaitItem>;
@@ -41,9 +41,8 @@
   noun="wait"
   placeholder="Wait"
   accent="amber"
-  badge={isWaitLinked(sequence, item.id)
-    ? `Linked wait: shares its duration with other waits named '${item.name}'`
-    : null}
+  nameOptions={otherStepNames(sequence, "wait", item.name)}
+  linkedNote={linkedStepNote(sequence, item)}
   onRename={(name) => onUpdate({ ...item, name })}
 >
   {#snippet cells()}

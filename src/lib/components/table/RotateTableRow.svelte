@@ -5,7 +5,7 @@
   import type { SequenceRotateItem } from "../../../types";
   import type { StepRowProps } from "./stepRowProps";
   import TriangleWarningIcon from "../icons/TriangleWarningIcon.svelte";
-  import { isRotateLinked } from "../../../utils/pointLinking";
+  import { otherStepNames, linkedStepNote } from "../../../utils/pointLinking";
   import { transformAngle } from "../../../utils/math";
 
   type Props = StepRowProps<SequenceRotateItem>;
@@ -45,9 +45,8 @@
   noun="rotate"
   placeholder="Rotate"
   accent="pink"
-  badge={isRotateLinked(sequence, item.id)
-    ? "Linked Rotate: Same Name = Shared Degrees"
-    : null}
+  nameOptions={otherStepNames(sequence, "rotate", item.name)}
+  linkedNote={linkedStepNote(sequence, item)}
   onRename={(name) => onUpdate({ ...item, name })}
 >
   {#snippet cells()}

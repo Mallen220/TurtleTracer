@@ -5,7 +5,9 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { focusOnRequest } from "../../actions/focusOnRequest";
+  import { focusAttach } from "../../actions/focusAttach.svelte";
+  import SearchableDropdown from "../common/SearchableDropdown.svelte";
+  import LinkBadge from "../common/LinkBadge.svelte";
   import type { SequenceItem } from "../../../types";
   import TrashIcon from "../icons/TrashIcon.svelte";
   import Bars3Icon from "../icons/Bars3Icon.svelte";
@@ -47,8 +49,12 @@
     placeholder: string;
     nameLabel?: string;
     accent: keyof typeof ACCENTS;
-    /** Hover text for the link badge; no badge when null. */
+    /** Hover text for a macro's icon; none when null. */
     badge?: string | null;
+    /** Names the name field suggests: those of other items of the same kind. */
+    nameOptions?: string[];
+    /** Why this item's value is shared with others; empty when it is not. */
+    linkedNote?: string;
     onRename: (name: string) => void;
     onLock: () => void;
     onDelete: () => void;
@@ -73,6 +79,8 @@
     nameLabel = placeholder,
     accent,
     badge = null,
+    nameOptions = [],
+    linkedNote = "",
     onRename,
     onLock,
     onDelete,
@@ -84,6 +92,7 @@
   }: Props = $props();
 
   let colors = $derived(ACCENTS[accent]);
+  let linkHovered = $state(false);
 </script>
 
 <tr
@@ -106,14 +115,27 @@
   </td>
   <td class="px-3 py-2">
     <div class="relative w-full max-w-[160px]">
-      <input
-        class="w-full px-2 py-1 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 focus:ring-2 focus:outline-none text-xs pr-6 {colors.ring}"
+      <SearchableDropdown
         value={item.name}
-        oninput={(e) => onRename(e.currentTarget.value)}
-        use:focusOnRequest={{ id: `${item.kind}-${item.id}`, field: "name" }}
-        disabled={isLocked}
+        options={nameOptions}
         {placeholder}
-        aria-label={nameLabel}
+        label={nameLabel}
+        fixed
+        inputClass="w-full px-2 py-1 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 focus:ring-2 focus:outline-none text-xs pr-6 {colors.ring} {linkHovered
+          ? 'text-purple-500'
+          : ''}"
+        disabled={isLocked}
+        onchange={onRename}
+        {@attach focusAttach(() => ({
+          id: `${item.kind}-${item.id}`,
+          field: "name",
+        }))}
+      />
+      <LinkBadge
+        title="Linked {noun === 'rotate' ? 'turn' : noun}"
+        note={linkedNote}
+        onhover={(on) => (linkHovered = on)}
+        class="right-1"
       />
       {#if badge}
         <div

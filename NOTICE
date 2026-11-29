@@ -776,3 +776,6 @@ electron/writeFileAtomic.test.js
 electron/ipc/trustedSender.js
 electron/ipc/trustedSender.test.js
 src/tests/variableNames.test.ts
+src/lib/actions/focusAttach.svelte.ts
+src/lib/components/common/LinkBadge.svelte
+src/tests/SequenceItemCardWrapper.svelte

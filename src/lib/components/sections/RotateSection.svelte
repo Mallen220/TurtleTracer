@@ -10,6 +10,8 @@
     isRotateLinked,
     handleRotateRename,
     updateLinkedRotations,
+    otherStepNames,
+    linkedStepNote,
   } from "../../../utils/pointLinking";
   import { ClockIcon } from "../icons";
   import { ui } from "../../ui";
@@ -63,9 +65,8 @@
   accent="pink"
   onRename={(name) =>
     (sequence = handleRotateRename(sequence, rotate.id, name))}
-  linkedNote={linked
-    ? `Turns with the same name share their heading. This one shares it with others named '${rotate.name}'.`
-    : null}
+  nameOptions={otherStepNames(sequence, "rotate", rotate.name)}
+  linkedNote={linkedStepNote(sequence, rotate) || null}
   {recordChange}
   {onRemove}
   {onAddAction}

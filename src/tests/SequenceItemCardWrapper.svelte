@@ -10,6 +10,7 @@
     label = "Wait",
     accent = "amber",
     linkedNote = null,
+    nameOptions = [],
     canMoveUp = true,
     canMoveDown = true,
     onRename = () => {},
@@ -23,6 +24,7 @@
     label?: string;
     accent?: "amber" | "pink" | "teal";
     linkedNote?: string | null;
+    nameOptions?: string[];
     canMoveUp?: boolean;
     canMoveDown?: boolean;
     onRename?: (name: string) => void;
@@ -47,6 +49,7 @@
   {label}
   {accent}
   {linkedNote}
+  {nameOptions}
   {canMoveUp}
   {canMoveDown}
   {onRename}

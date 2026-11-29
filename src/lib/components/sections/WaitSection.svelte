@@ -10,6 +10,8 @@
     isWaitLinked,
     handleWaitRename,
     updateLinkedWaits,
+    otherStepNames,
+    linkedStepNote,
   } from "../../../utils/pointLinking";
   import ClockIcon from "../icons/ClockIcon.svelte";
   import { ui } from "../../ui";
@@ -61,9 +63,8 @@
   label="Wait"
   accent="amber"
   onRename={(name) => (sequence = handleWaitRename(sequence, wait.id, name))}
-  linkedNote={linked
-    ? `Waits with the same name share their duration. This one shares it with others named '${wait.name}'.`
-    : null}
+  nameOptions={otherStepNames(sequence, "wait", wait.name)}
+  linkedNote={linkedStepNote(sequence, wait) || null}
   {recordChange}
   {onRemove}
   {onAddAction}

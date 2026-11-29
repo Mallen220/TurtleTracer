@@ -8,7 +8,7 @@ import WaypointTableStoreWrapper from "./WaypointTableStoreWrapper.svelte";
 import { registerCoreUI } from "../lib/coreRegistrations";
 import { actionRegistry } from "../lib/actionRegistry";
 import { DEFAULT_SETTINGS } from "../config/defaults";
-import { notification } from "../stores";
+import { notification, focusRequest } from "../stores";
 import { toUser, toField } from "../utils/coordinates";
 import type { Line, Point, SequenceItem, Settings } from "../types";
 
@@ -406,5 +406,152 @@ describe("deleting control points when lines live in a store, as in the app", ()
       { x: 20, y: 30 },
     ]);
     expect(recordChange).toHaveBeenCalled();
+  });
+});
+
+describe("the path name field", () => {
+  it("suggests names other paths use, and picking one links the path", async () => {
+    const { project } = setup(
+      [
+        line("a", 10, 10, { name: "Shoot" }),
+        line("b", 20, 20, { name: "Park" }),
+        line("c", 30, 30),
+      ],
+      [pathStep("a"), pathStep("b"), pathStep("c")],
+    );
+    const field = screen.getAllByLabelText("Path Name")[2];
+    await fireEvent.focus(field);
+    const list = await screen.findByRole("listbox");
+    expect([...list.children].map((o) => o.textContent?.trim())).toEqual([
+      "Park",
+      "Shoot",
+    ]);
+
+    await fireEvent.mouseDown(list.children[0]);
+    await tick();
+
+    expect(project.lines[2].name).toBe("Park");
+    expect(project.lines[2].endPoint.x).toBe(project.lines[1].endPoint.x);
+  });
+
+  it("shows the purple link marker, and only the hovered row's name turns purple", async () => {
+    setup(
+      [
+        line("a", 10, 10, { name: "Shoot" }),
+        line("b", 10, 10, { name: "Shoot" }),
+        line("c", 30, 30, { name: "Park" }),
+      ],
+      [pathStep("a"), pathStep("b"), pathStep("c")],
+    );
+    const markers = document.querySelectorAll(
+      '[role="presentation"].cursor-help.text-purple-500',
+    );
+    expect(markers).toHaveLength(2);
+
+    await fireEvent.mouseEnter(markers[0]);
+    expect(await screen.findByText(/Also used by Path 2/)).toBeInTheDocument();
+    const names = screen.getAllByLabelText("Path Name");
+    expect(names.map((n) => n.classList.contains("text-purple-500"))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("does not take focus back when the tab is shown again", async () => {
+    focusRequest.set({ id: "a", field: "name", timestamp: 1 });
+    const project = {
+      startPoint: { ...startPoint },
+      lines: [line("a", 10, 10, { name: "Shoot" })],
+      sequence: [pathStep("a")],
+    };
+    const view = render(WaypointTableWrapper, {
+      project,
+      settings: { ...DEFAULT_SETTINGS } as Settings,
+      isActive: false,
+    });
+    const field = screen.getAllByLabelText("Path Name")[0];
+    expect(document.activeElement).not.toBe(field);
+
+    await view.rerender({ isActive: true });
+    await tick();
+
+    // The request is old and was meant for the tab the user was on.
+    expect(document.activeElement).not.toBe(field);
+    focusRequest.set(null);
+  });
+});
+
+describe("wait and turn names in the table", () => {
+  const wait = (id: string, name: string, durationMs: number) =>
+    ({ kind: "wait", id, name, durationMs }) as SequenceItem;
+  const turn = (id: string, name: string, degrees: number) =>
+    ({ kind: "rotate", id, name, degrees }) as SequenceItem;
+  const rename = async (label: string, at: number, name: string) => {
+    await fireEvent.input(screen.getAllByLabelText(label)[at], {
+      target: { value: name },
+    });
+    await tick();
+  };
+
+  it("a wait renamed to an existing name takes that group's duration", async () => {
+    const { project } = setup(
+      [line("a", 10, 10)],
+      [pathStep("a"), wait("w1", "Pause", 500), wait("w2", "", 1000)],
+    );
+    await rename("Wait", 1, "Pause");
+    const waits = project.sequence.filter((s) => s.kind === "wait") as any[];
+    expect(waits.map((w) => w.durationMs)).toEqual([500, 500]);
+  });
+
+  it("a turn renamed to an existing name takes that group's heading", async () => {
+    const { project } = setup(
+      [line("a", 10, 10)],
+      [pathStep("a"), turn("r1", "Face goal", 45), turn("r2", "", 90)],
+    );
+    await rename("Rotate", 1, "Face goal");
+    const turns = project.sequence.filter((s) => s.kind === "rotate") as any[];
+    expect(turns.map((t) => t.degrees)).toEqual([45, 45]);
+  });
+
+  it("offers a wait the names of other waits, and a turn only those of other turns", async () => {
+    setup(
+      [line("a", 10, 10)],
+      [
+        pathStep("a"),
+        wait("w1", "Pause", 500),
+        wait("w2", "", 1000),
+        turn("r1", "Face goal", 45),
+        turn("r2", "", 90),
+      ],
+    );
+    const optionsFor = async (label: string, at: number) => {
+      const field = screen.getAllByLabelText(label)[at];
+      await fireEvent.focus(field);
+      await screen.findAllByRole("listbox");
+      const list = document.getElementById(
+        field.getAttribute("aria-controls")!,
+      );
+      return [...(list?.children ?? [])].map((o) => o.textContent?.trim());
+    };
+    expect(await optionsFor("Wait", 1)).toEqual(["Pause"]);
+    expect(await optionsFor("Rotate", 1)).toEqual(["Face goal"]);
+  });
+
+  it("marks linked waits and turns with the same purple link as paths", () => {
+    setup(
+      [line("a", 10, 10)],
+      [
+        pathStep("a"),
+        wait("w1", "Pause", 500),
+        wait("w2", "Pause", 500),
+        turn("r1", "Face goal", 45),
+      ],
+    );
+    expect(
+      document.querySelectorAll(
+        '[role="presentation"].cursor-help.text-purple-500',
+      ),
+    ).toHaveLength(2);
   });
 });

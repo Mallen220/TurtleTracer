@@ -9,9 +9,10 @@
   import { selectedPointId, selectedLineId } from "../../../stores";
   import CardControls from "./CardControls.svelte";
   import type { ActionDefinition, SequenceItem } from "../../../types/index";
-  import { tooltipPortal } from "../../actions/portal";
   import InsertAfterBar from "./InsertAfterBar.svelte";
-  import { ChevronRightIcon, LinkIcon } from "../icons";
+  import { ChevronRightIcon } from "../icons";
+  import SearchableDropdown from "../common/SearchableDropdown.svelte";
+  import LinkBadge from "../common/LinkBadge.svelte";
 
   type Step = Extract<SequenceItem, { kind: "wait" | "rotate" | "macro" }>;
 
@@ -22,24 +23,18 @@
       text: "text-amber-700 dark:text-amber-400",
       focus: "focus-visible:ring-amber-500",
       input: "focus:ring-amber-500/20 focus:border-amber-500",
-      tooltip:
-        "bg-amber-100 dark:bg-amber-900 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100",
     },
     pink: {
       selected: "border-pink-500 ring-1 ring-pink-500/20",
       text: "text-pink-600 dark:text-pink-400",
       focus: "focus-visible:ring-pink-500",
       input: "focus:ring-pink-500/20 focus:border-pink-500",
-      tooltip:
-        "bg-pink-100 dark:bg-pink-900 border-pink-300 dark:border-pink-700 text-pink-900 dark:text-pink-100",
     },
     teal: {
       selected: "border-teal-400 ring-1 ring-teal-400/20",
       text: "text-teal-700 dark:text-teal-400",
       focus: "focus-visible:ring-teal-500",
       input: "focus:ring-teal-500/20 focus:border-teal-500",
-      tooltip:
-        "bg-teal-100 dark:bg-teal-900 border-teal-300 dark:border-teal-700 text-teal-900 dark:text-teal-100",
     },
   };
 
@@ -52,6 +47,8 @@
     accent: keyof typeof ACCENTS;
     namePlaceholder?: string;
     onRename: (name: string) => void;
+    /** Names the name field suggests: those of other items of the same kind. */
+    nameOptions?: string[];
     /** Shown in a tooltip when other items share this one's settings. */
     linkedNote?: string | null;
     onRemove: () => void;
@@ -74,6 +71,7 @@
     accent,
     namePlaceholder = label,
     onRename,
+    nameOptions = [],
     linkedNote = null,
     onRemove,
     onAddAction,
@@ -90,7 +88,7 @@
   let selectionId = $derived(`${item.kind}-${item.id}`);
   let isSelected = $derived($selectedPointId === selectionId);
   let isHidden = $derived(item.hidden ?? false);
-  let linkAnchor: HTMLElement | null = $state(null);
+  let linkHovered = $state(false);
 
   function select() {
     if (item.locked) return;
@@ -161,38 +159,26 @@
       </button>
 
       <div class="relative flex-1 min-w-0">
-        <input
+        <SearchableDropdown
           value={item.name}
+          options={nameOptions}
           placeholder={namePlaceholder}
-          aria-label="{label} name"
+          label="{label} name"
           title="Edit {label.toLowerCase()} name"
-          class="w-full pl-2 pr-2 py-1.5 text-sm bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md focus:ring-2 outline-none transition-all placeholder-neutral-400 truncate {colors.input} {linkAnchor
-            ? colors.text
+          inputClass="w-full pl-2 pr-2 py-1.5 text-sm bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md focus:ring-2 outline-none transition-all placeholder-neutral-400 truncate {colors.input} {linkHovered
+            ? 'text-purple-500'
             : ''}"
           disabled={item.locked}
-          oninput={(e) => onRename(e.currentTarget.value)}
+          onchange={onRename}
           onblur={() => recordChange?.()}
           onclick={stop}
         />
-        {#if linkedNote}
-          <div
-            role="presentation"
-            class="absolute right-2 top-1/2 -translate-y-1/2 cursor-help {colors.text}"
-            onmouseenter={(e) => (linkAnchor = e.currentTarget)}
-            onmouseleave={() => (linkAnchor = null)}
-          >
-            <LinkIcon className="w-3.5 h-3.5" />
-            {#if linkAnchor}
-              <div
-                use:tooltipPortal={linkAnchor}
-                class="w-64 p-2 border rounded shadow-lg text-xs z-50 pointer-events-none {colors.tooltip}"
-              >
-                <strong>Linked {label}</strong><br />
-                {linkedNote}
-              </div>
-            {/if}
-          </div>
-        {/if}
+        <LinkBadge
+          title="Linked {label}"
+          note={linkedNote ?? ""}
+          onhover={(on) => (linkHovered = on)}
+          class="right-2"
+        />
       </div>
     </div>
 

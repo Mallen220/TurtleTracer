@@ -10,10 +10,12 @@
     project,
     recordChange = () => {},
     settings = DEFAULT_SETTINGS,
+    isActive = true,
   }: {
     project: { startPoint: Point; lines: Line[]; sequence: SequenceItem[] };
     recordChange?: () => void;
     settings?: Settings;
+    isActive?: boolean;
   } = $props();
 
   let startPoint = $state(untrack(() => project.startPoint));
@@ -32,4 +34,5 @@
   bind:sequence
   {recordChange}
   {settings}
+  {isActive}
 />

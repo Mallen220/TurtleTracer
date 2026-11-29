@@ -6,6 +6,11 @@ import {
   updateLinkedWaits,
   handleWaitRename,
   isLineLinked,
+  otherNames,
+  otherStepNames,
+  linkedStepNote,
+  renameStep,
+  linkedPathLabels,
   isWaitLinked,
   updateLinkedRotations,
   handleRotateRename,
@@ -224,5 +229,61 @@ describe("updateLinkedItems", () => {
     const sequence = [wait("a", "Same", 500), turn("b", "Same", 45)];
     const result = updateLinkedItems(sequence, sequence[0]);
     expect((result[1] as SequenceRotateItem).degrees).toBe(45);
+  });
+});
+
+describe("otherNames / linkedPathLabels", () => {
+  const lines = [
+    createLine("a", "Shoot", 0, 0),
+    createLine("b", "Park", 1, 1),
+    createLine("c", "", 2, 2),
+    createLine("d", "Park", 3, 3),
+  ];
+
+  it("lists each other name once, without empty names or its own", () => {
+    expect(otherNames(lines, "Shoot")).toEqual(["Park"]);
+    expect(otherNames(lines, "")).toEqual(["Shoot", "Park"]);
+  });
+
+  it("names the other paths that share a name", () => {
+    expect(linkedPathLabels(lines, 1)).toBe("Path 4");
+    expect(linkedPathLabels(lines, 0)).toBe("");
+  });
+
+  it("links nothing for an unnamed path", () => {
+    expect(linkedPathLabels([...lines, createLine("e", "", 4, 4)], 2)).toBe("");
+  });
+});
+
+describe("waits and turns", () => {
+  const w = (id: string, name: string, durationMs: number) =>
+    ({ kind: "wait", id, name, durationMs }) as SequenceWaitItem;
+  const r = (id: string, name: string, degrees: number) =>
+    ({ kind: "rotate", id, name, degrees }) as SequenceRotateItem;
+  const seq: SequenceItem[] = [
+    w("w1", "Pause", 500),
+    w("w2", "", 1000),
+    r("r1", "Face goal", 45),
+    r("r2", "Pause", 90),
+  ];
+
+  it("suggests only names of the same kind", () => {
+    expect(otherStepNames(seq, "wait", "")).toEqual(["Pause"]);
+    expect(otherStepNames(seq, "wait", "Pause")).toEqual([]);
+    expect(otherStepNames(seq, "rotate", "")).toEqual(["Face goal", "Pause"]);
+  });
+
+  it("explains a link only for items that share a name with their own kind", () => {
+    expect(linkedStepNote(seq, seq[0])).toBe(""); // a turn also says "Pause"
+    const joined = renameStep(seq, seq[1], "Pause");
+    expect(linkedStepNote(joined, joined[1])).toMatch(/share their duration/);
+    expect(linkedStepNote(joined, joined[3])).toBe("");
+  });
+
+  it("renaming takes the group's value rather than overwriting it", () => {
+    const joined = renameStep(seq, seq[1], "Pause") as SequenceWaitItem[];
+    expect([joined[0].durationMs, joined[1].durationMs]).toEqual([500, 500]);
+    const turned = renameStep(seq, r("r3", "", 10), "Face goal");
+    expect(turned).toBe(seq); // not in the sequence: nothing changes
   });
 });

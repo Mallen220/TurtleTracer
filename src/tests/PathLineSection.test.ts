@@ -175,7 +175,24 @@ describe("naming", () => {
     expect(marker).not.toBeNull();
     await fireEvent.mouseEnter(marker);
     expect(await screen.findByText("Linked Path")).toBeInTheDocument();
-    expect(screen.getByText(/shares its X\/Y coordinates/)).toBeInTheDocument();
+    expect(screen.getByText(/Also used by Path 2/)).toBeInTheDocument();
+  });
+
+  it("suggests the names other paths use, once each", async () => {
+    mount([
+      line("a"),
+      line("b", { name: "Shoot" }),
+      line("c", { name: "Park" }),
+      line("d", { name: "Park" }),
+    ]);
+    const input = screen.getByLabelText("Path name");
+    await fireEvent.focus(input);
+    const list = await screen.findByRole("listbox");
+    expect(input.getAttribute("aria-controls")).toBe(list.id);
+    expect([...list.children].map((o) => o.textContent?.trim())).toEqual([
+      "Park",
+      "Shoot",
+    ]);
   });
 
   it("shows no link marker for a name that is unique", () => {

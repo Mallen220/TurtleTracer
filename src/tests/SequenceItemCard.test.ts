@@ -221,6 +221,19 @@ describe("SequenceItemCard", () => {
       expect(screen.getByText(/Shares its duration/)).toBeInTheDocument();
     });
 
+    it("suggests the names it is given, and picking one renames the item", async () => {
+      const t = mount(wait({ name: "" }), { nameOptions: ["Grab", "Drop"] });
+      const box = screen.getByLabelText("Wait name");
+      await fireEvent.focus(box);
+      const list = await screen.findByRole("listbox");
+      expect([...list.children].map((o) => o.textContent?.trim())).toEqual([
+        "Drop",
+        "Grab",
+      ]);
+      await fireEvent.mouseDown(list.children[1]);
+      expect(t.onRename).toHaveBeenCalledWith("Grab");
+    });
+
     it("shows no link icon without a note", () => {
       mount(wait());
       expect(document.querySelector(".cursor-help")).toBeNull();

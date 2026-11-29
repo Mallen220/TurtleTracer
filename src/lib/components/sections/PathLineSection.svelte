@@ -80,7 +80,8 @@
   import InsertAfterBar from "./InsertAfterBar.svelte";
   import {
     handleWaypointRename,
-    isLineLinked,
+    otherNames,
+    linkedPathNote,
   } from "../../../utils/pointLinking";
   import { settingsStore } from "../../projectStore";
   import {
@@ -89,8 +90,9 @@
     formatDisplayCoordinate,
     cmToInch,
   } from "../../../utils/coordinates";
-  import { tooltipPortal } from "../../actions/portal";
   import { onMount } from "svelte";
+  import SearchableDropdown from "../common/SearchableDropdown.svelte";
+  import LinkBadge from "../common/LinkBadge.svelte";
   import { ChevronRightIcon, LinkIcon, TriangleWarningIcon } from "../icons";
   import { ui } from "../../ui";
 
@@ -134,8 +136,7 @@
     $snapToGrid ? `Snapping to ${$gridSize} grid` : "No snapping",
   );
 
-  let hoveredLinkId: string | null = $state(null);
-  let hoveredLinkAnchor: HTMLElement | null = $state(null);
+  let linkHovered = $state(false);
 
   let xInput: HTMLInputElement | undefined = $state();
   let yInput: HTMLInputElement | undefined = $state();
@@ -538,22 +539,11 @@
     }
   }
 
-  function handleLinkHoverEnter(e: MouseEvent, id: string | null) {
-    hoveredLinkId = id;
-    hoveredLinkAnchor = e.currentTarget as HTMLElement;
-  }
-  function handleLinkHoverLeave() {
-    hoveredLinkId = null;
-    hoveredLinkAnchor = null;
-  }
-
   function toggleCollapsed() {
     collapsed = !collapsed;
   }
 
-  function handleNameInput(e: Event) {
-    const input = e.target as HTMLInputElement;
-    const newName = input.value;
+  function handleNameChange(newName: string) {
     if (line.id) {
       lines = handleWaypointRename(lines, line.id, newName);
     } else {
@@ -612,41 +602,27 @@
 
       <div class="flex items-center gap-2 flex-1 min-w-0">
         <div class="relative flex-1 min-w-0">
-          <input
-            bind:this={nameInput}
+          <SearchableDropdown
+            bind:input={nameInput}
             value={line.name}
+            options={otherNames(lines, line.name)}
             placeholder="Path Name"
-            aria-label="Path name"
+            label="Path name"
             title="Edit path name"
-            class="w-full pl-2 pr-2 py-1.5 text-sm bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all placeholder-neutral-400 truncate"
-            class:text-purple-500={hoveredLinkId === line.id}
+            inputClass="w-full pl-2 pr-2 py-1.5 text-sm bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all placeholder-neutral-400 truncate {linkHovered
+              ? 'text-purple-500'
+              : ''}"
             disabled={line.locked}
-            oninput={handleNameInput}
+            onchange={handleNameChange}
             onblur={() => recordChange && recordChange("Rename Path")}
-            onclick={(e) => {
-              e.stopPropagation();
-            }}
+            onclick={(e: Event) => e.stopPropagation()}
           />
-          {#if line.id && isLineLinked(lines, line.id)}
-            <div
-              role="presentation"
-              class="absolute right-2 top-1/2 -translate-y-1/2 text-purple-500 cursor-help"
-              onmouseenter={(e) => handleLinkHoverEnter(e, line.id || null)}
-              onmouseleave={handleLinkHoverLeave}
-            >
-              <LinkIcon className="w-3.5 h-3.5" />
-              {#if hoveredLinkId === line.id}
-                <div
-                  use:tooltipPortal={hoveredLinkAnchor}
-                  class="w-64 p-2 bg-purple-100 dark:bg-purple-900 border border-purple-300 dark:border-purple-700 rounded shadow-lg text-xs text-purple-900 dark:text-purple-100 z-50 pointer-events-none"
-                >
-                  <strong>Linked Path</strong><br />
-                  Logic: Same Name = Shared Position.<br />
-                  This path shares its X/Y coordinates with other paths named '{line.name}'.
-                </div>
-              {/if}
-            </div>
-          {/if}
+          <LinkBadge
+            title="Linked Path"
+            note={linkedPathNote(lines, idx)}
+            onhover={(on) => (linkHovered = on)}
+            class="right-2"
+          />
         </div>
       </div>
     </div>
