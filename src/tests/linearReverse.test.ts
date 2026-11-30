@@ -24,6 +24,9 @@ describe("linearHeadingSweep", () => {
     [0, 180, -180, -180],
     [180, 0, -180, -180],
     [90, 270, -180, -180],
+    [-90, 90, -180, -180],
+    [30, 210, -180, 180],
+    [10, 190, -180, 180],
     [45, 45, 0, -360],
   ])("%d° to %d° turns %d°, or %d° the long way", (from, to, short, long) => {
     expect(linearHeadingSweep(from, to)).toBe(short);

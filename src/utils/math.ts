@@ -112,12 +112,23 @@ export function linearHeadingSweep(
   endDeg: number,
   reverse?: boolean,
 ): number {
-  if (!reverse) {
-    const diff = getAngularDifference(startDeg, endDeg);
-    return diff === 180 ? -180 : diff;
+  const TAU = 2 * Math.PI;
+  const norm = (r: number) => {
+    const a = r % TAU;
+    return a < 0 ? a + TAU : a;
+  };
+  const toRad = (d: number) => d * (Math.PI / 180); // Math.toRadians
+  const start = norm(toRad(startDeg));
+  const end = norm(toRad(endDeg));
+  let delta: number;
+  if (reverse) {
+    const ccw = norm(end - start) <= Math.PI ? 1 : -1;
+    delta = -ccw * (TAU - Math.min(norm(start - end), norm(end - start)));
+  } else {
+    const e = norm(end - start);
+    delta = e >= Math.PI ? e - TAU : e;
   }
-  const clockwise = (((endDeg - startDeg) % 360) + 360) % 360;
-  return clockwise <= 180 ? clockwise - 360 : clockwise;
+  return Math.round((delta * 180) / Math.PI * 1e9) / 1e9; // drop rounding dust
 }
 
 export function shortestRotation(
