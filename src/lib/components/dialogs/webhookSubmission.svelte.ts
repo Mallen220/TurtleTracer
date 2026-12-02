@@ -1,7 +1,10 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
-// What the feedback and rating dialogs share: sending a message to a Discord
-// webhook and closing the dialog.
+// What the feedback and rating dialogs share: sending a message to the
+// feedback relay (the docs site's api/feedback.js) and closing the dialog.
 import { onMount } from "svelte";
+
+/** Where feedback is sent. The relay holds the Discord webhooks, not the app. */
+export const FEEDBACK_URL = "https://www.turtletracer.com/api/feedback";
 
 /** The progress of sending one message, for the dialog to show. */
 export class WebhookSubmission {
@@ -19,7 +22,7 @@ export class WebhookSubmission {
     this.errorMessage = "";
   }
 
-  /** Posts `payload` as JSON. Returns whether the webhook accepted it, showing the error if not. */
+  /** Posts `payload` as JSON. Returns whether the relay accepted it, showing the error if not. */
   async post(url: string, payload: unknown): Promise<boolean> {
     this.isSubmitting = true;
     this.reset();

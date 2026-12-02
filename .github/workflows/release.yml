@@ -146,8 +146,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Build Web Bundle
         env:
-          VITE_DISCORD_RATINGS: ${{ secrets.DISCORD_RATINGS }}
-          VITE_DISCORD_ISSUES: ${{ secrets.DISCORD_ISSUES }}
         run: npm run build
 
       - name: Build (Mac)
@@ -210,8 +208,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Build Web Bundle
         env:
-          VITE_DISCORD_RATINGS: ${{ secrets.DISCORD_RATINGS }}
-          VITE_DISCORD_ISSUES: ${{ secrets.DISCORD_ISSUES }}
         run: npm run build
 
       - name: Decode Signing Certificate
@@ -309,8 +305,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Build Web Bundle
         env:
-          VITE_DISCORD_RATINGS: ${{ secrets.DISCORD_RATINGS }}
-          VITE_DISCORD_ISSUES: ${{ secrets.DISCORD_ISSUES }}
         run: npm run build
 
       - name: Build (Linux)

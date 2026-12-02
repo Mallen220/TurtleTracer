@@ -11,6 +11,7 @@
   import SubmitButton from "./SubmitButton.svelte";
   import SubmissionStatus from "./SubmissionStatus.svelte";
   import {
+    FEEDBACK_URL,
     WebhookSubmission,
     dialogDismissal,
   } from "./webhookSubmission.svelte";
@@ -24,9 +25,6 @@
   const submission = new WebhookSubmission();
   let cooldownSeconds = $state(0);
   let cooldownInterval: NodeJS.Timeout | null = null;
-
-  // Set the Discord Webhook URL here
-  const WEBHOOK_URL = import.meta.env.VITE_DISCORD_ISSUES || "";
 
   let dialogContainer: HTMLElement | undefined = $state();
 
@@ -72,46 +70,14 @@
       return;
     }
 
-    if (!WEBHOOK_URL) {
-      submission.fail(
-        "Webhook URL is not configured. Feedback cannot be sent.",
-      );
-      return;
-    }
-
     const payload = {
-      embeds: [
-        {
-          title: "New Issue / Feature Request",
-          color: 16753920, // Orange
-          description:
-            description.length > 4000
-              ? description.slice(0, 4000) + "..."
-              : description,
-          fields: [
-            {
-              name: "Version",
-              value: `v${pkg.version}`,
-              inline: true,
-            },
-          ],
-          footer: {
-            text: "Turtle Tracer Feedback",
-          },
-          timestamp: new Date().toISOString(),
-        },
-      ],
+      kind: "issue",
+      version: pkg.version,
+      description,
+      contact: contactInfo,
     };
 
-    if (contactInfo.trim().length > 0) {
-      payload.embeds[0].fields.push({
-        name: "Contact Info",
-        value: contactInfo.trim(),
-        inline: true,
-      });
-    }
-
-    if (!(await submission.post(WEBHOOK_URL, payload))) return;
+    if (!(await submission.post(FEEDBACK_URL, payload))) return;
 
     submission.status = "success";
     settingsStore.update((s) => ({

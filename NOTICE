@@ -779,3 +779,5 @@ src/tests/variableNames.test.ts
 src/lib/actions/focusAttach.svelte.ts
 src/lib/components/common/LinkBadge.svelte
 src/tests/SequenceItemCardWrapper.svelte
+src/lib/components/dialogs/webhookSubmission.svelte.ts
+src/tests/webhookDialogs.test.ts

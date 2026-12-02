@@ -128,7 +128,7 @@ export function linearHeadingSweep(
     const e = norm(end - start);
     delta = e >= Math.PI ? e - TAU : e;
   }
-  return Math.round((delta * 180) / Math.PI * 1e9) / 1e9; // drop rounding dust
+  return Math.round(((delta * 180) / Math.PI) * 1e9) / 1e9; // drop rounding dust
 }
 
 export function shortestRotation(

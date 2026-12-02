@@ -6,6 +6,7 @@
   import SubmitButton from "./SubmitButton.svelte";
   import SubmissionStatus from "./SubmissionStatus.svelte";
   import {
+    FEEDBACK_URL,
     WebhookSubmission,
     dialogDismissal,
   } from "./webhookSubmission.svelte";
@@ -17,9 +18,6 @@
   let rating = $state(0);
   let description = $state("");
   const submission = new WebhookSubmission();
-
-  // Rating webhook URL
-  const WEBHOOK_URL = import.meta.env.VITE_DISCORD_RATINGS || "";
 
   let dialogContainer: HTMLElement | undefined = $state();
 
@@ -70,50 +68,14 @@
       return;
     }
 
-    if (!WEBHOOK_URL) {
-      submission.fail(
-        "Webhook URL is not configured. Feedback cannot be sent.",
-      );
-      return;
-    }
-
     const payload = {
-      embeds: [
-        {
-          title: "New Rating Received",
-          color: rating <= 2 ? 16711680 : rating === 3 ? 16753920 : 65280, // Red for low, Yellow for medium, Green for high
-          fields: [
-            {
-              name: "Rating",
-              value: "Stars: " + rating + " / 5",
-              inline: true,
-            },
-            {
-              name: "Version",
-              value: `v${pkg.version}`,
-              inline: true,
-            },
-          ],
-          footer: {
-            text: "Turtle Tracer Feedback",
-          },
-          timestamp: new Date().toISOString(),
-        },
-      ],
+      kind: "rating",
+      version: pkg.version,
+      rating,
+      description,
     };
 
-    if (description.trim().length > 0) {
-      payload.embeds[0].fields.push({
-        name: "Additional Feedback",
-        value:
-          description.length > 1000
-            ? description.slice(0, 1000) + "..."
-            : description,
-        inline: false,
-      });
-    }
-
-    if (!(await submission.post(WEBHOOK_URL, payload))) return;
+    if (!(await submission.post(FEEDBACK_URL, payload))) return;
 
     settingsStore.update((s) => {
       const newRatings = { ...(s.submittedRatings || {}) };

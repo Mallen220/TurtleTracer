@@ -3,10 +3,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/svelte";
 import { get } from "svelte/store";
 
-// The dialogs read their webhook address when they load.
-vi.stubEnv("VITE_DISCORD_ISSUES", "https://discord.test/issues");
-vi.stubEnv("VITE_DISCORD_RATINGS", "https://discord.test/ratings");
-
 vi.mock("../utils/settingsPersistence", () => ({
   saveSettings: vi.fn(async () => {}),
 }));
@@ -15,6 +11,8 @@ const { default: FeedbackDialog } =
   await import("../lib/components/dialogs/FeedbackDialog.svelte");
 const { default: RatingDialog } =
   await import("../lib/components/dialogs/RatingDialog.svelte");
+const { FEEDBACK_URL } =
+  await import("../lib/components/dialogs/webhookSubmission.svelte");
 const { showFeedbackDialog, showRatingDialog, ratingDialogAutoOpened } =
   await import("../stores");
 const { settingsStore } = await import("../lib/projectStore");
@@ -60,7 +58,7 @@ describe("FeedbackDialog", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("sends the description and version to the webhook, then thanks the user", async () => {
+  it("sends the description and version to the relay, then thanks the user", async () => {
     open();
     await describeIt("The ruler is off by one");
     await submit();
@@ -69,15 +67,16 @@ describe("FeedbackDialog", () => {
       expect(screen.getByText(/Feedback sent successfully/)).toBeTruthy(),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe("https://discord.test/issues");
-    const embed = sentBody().embeds[0];
-    expect(embed.description).toBe("The ruler is off by one");
-    expect(embed.fields).toEqual([
-      { name: "Version", value: `v${pkg.version}`, inline: true },
-    ]);
+    expect(fetchMock.mock.calls[0][0]).toBe(FEEDBACK_URL);
+    expect(sentBody()).toEqual({
+      kind: "issue",
+      version: pkg.version,
+      description: "The ruler is off by one",
+      contact: "",
+    });
   });
 
-  it("adds contact info only when given", async () => {
+  it("sends the contact info", async () => {
     open();
     await describeIt("Something");
     await fireEvent.input(screen.getByLabelText(/Optional Contact Info/), {
@@ -85,11 +84,7 @@ describe("FeedbackDialog", () => {
     });
     await submit();
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(sentBody().embeds[0].fields.at(-1)).toEqual({
-      name: "Contact Info",
-      value: "me@example.com",
-      inline: true,
-    });
+    expect(sentBody().contact).toBe("  me@example.com ");
   });
 
   it("remembers when it was sent, to limit how often it can be sent", async () => {
@@ -101,7 +96,7 @@ describe("FeedbackDialog", () => {
     );
   });
 
-  it("shows the webhook's refusal", async () => {
+  it("shows the relay's refusal", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 500 });
     open();
     await describeIt("Something");
@@ -186,51 +181,36 @@ describe("RatingDialog", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("sends the stars, colour-coded, and remembers this version was rated", async () => {
+  it("sends the stars and remembers this version was rated", async () => {
     open();
     await rate(5);
     await submit();
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(fetchMock.mock.calls[0][0]).toBe("https://discord.test/ratings");
-    const embed = sentBody().embeds[0];
-    expect(embed.color).toBe(65280);
-    expect(embed.fields).toEqual([
-      { name: "Rating", value: "Stars: 5 / 5", inline: true },
-      { name: "Version", value: `v${pkg.version}`, inline: true },
-    ]);
+    expect(fetchMock.mock.calls[0][0]).toBe(FEEDBACK_URL);
+    expect(sentBody()).toEqual({
+      kind: "rating",
+      version: pkg.version,
+      rating: 5,
+      description: "",
+    });
     expect(get(settingsStore).submittedRatings).toEqual({
       [pkg.version]: true,
     });
   });
 
-  it.each([
-    [1, 16711680],
-    [2, 16711680],
-    [3, 16753920],
-    [4, 65280],
-  ])("colours a %i star rating %i", async (stars, color) => {
-    open();
-    await rate(stars);
-    await submit();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(sentBody().embeds[0].color).toBe(color);
-  });
-
-  it("includes written feedback, shortened if very long", async () => {
+  it("sends written feedback", async () => {
     open();
     await rate(3);
     await fireEvent.input(screen.getByLabelText(/What could we improve/), {
-      target: { value: "x".repeat(1200) },
+      target: { value: "Needs dark mode" },
     });
     await submit();
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    const field = sentBody().embeds[0].fields.at(-1);
-    expect(field.name).toBe("Additional Feedback");
-    expect(field.value).toBe("x".repeat(1000) + "...");
+    expect(sentBody().description).toBe("Needs dark mode");
   });
 
-  it("shows the webhook's refusal and doesn't mark the version as rated", async () => {
+  it("shows the relay's refusal and doesn't mark the version as rated", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 429 });
     open();
     await rate(4);
