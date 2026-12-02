@@ -1,19 +1,39 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
-import { ipcMain, BrowserWindow, dialog, shell } from "electron";
+import { app, ipcMain, BrowserWindow, dialog, shell } from "electron";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  allowChosenFile,
   isProjectFilePath,
+  loadDirectorySettings,
   validateArbitraryPath,
+  validateFilePath,
   writeFileAtomic,
 } from "../utils.js";
 import { getGitStatuses } from "./gitHandlers.js";
 import { isCodeFilePath, offerJavaFile } from "./offeredJavaFiles.js";
 
+/** Whether a folder is inside the paths folder: the saved one, or the default. */
+async function isInsidePathsFolder(folder) {
+  const { autoPathsDirectory } = await loadDirectorySettings();
+  const roots = [
+    autoPathsDirectory,
+    path.join(app.getPath("documents"), "AutoPaths"),
+  ].filter(Boolean);
+  return roots.some((root) => {
+    const relative = path.relative(root, folder);
+    return (
+      relative !== "" &&
+      !relative.startsWith("..") &&
+      !path.isAbsolute(relative)
+    );
+  });
+}
+
 export function registerFileHandlers() {
   ipcMain.handle("file:copy", async (event, srcPath, destPath) => {
-    const resolvedSrc = validateArbitraryPath(srcPath);
-    const resolvedDest = validateArbitraryPath(destPath);
+    const resolvedSrc = validateFilePath(srcPath);
+    const resolvedDest = validateFilePath(destPath);
     try {
       await fs.copyFile(resolvedSrc, resolvedDest);
       return true;
@@ -24,8 +44,8 @@ export function registerFileHandlers() {
   });
 
   ipcMain.handle("file:rename", async (event, oldPath, newPath) => {
-    const resolvedOld = validateArbitraryPath(oldPath);
-    const resolvedNew = validateArbitraryPath(newPath);
+    const resolvedOld = validateFilePath(oldPath);
+    const resolvedNew = validateFilePath(newPath);
     try {
       const exists = await fs
         .access(resolvedNew)
@@ -113,7 +133,7 @@ export function registerFileHandlers() {
   });
 
   ipcMain.handle("file:read", async (event, filePath) => {
-    const resolvedPath = validateArbitraryPath(filePath);
+    const resolvedPath = validateFilePath(filePath);
     try {
       const content = await fs.readFile(resolvedPath, "utf-8");
       return content;
@@ -124,7 +144,7 @@ export function registerFileHandlers() {
   });
 
   ipcMain.handle("file:write", async (event, filePath, content) => {
-    const resolvedPath = validateArbitraryPath(filePath);
+    const resolvedPath = validateFilePath(filePath);
     try {
       await writeFileAtomic(resolvedPath, content, "utf-8");
       return true;
@@ -139,6 +159,7 @@ export function registerFileHandlers() {
       const win = BrowserWindow.fromWebContents(event.sender);
       const result = await dialog.showSaveDialog(win, options || {});
       if (result.canceled) return null;
+      if (result.filePath) allowChosenFile(result.filePath);
       return result.filePath;
     } catch (error) {
       console.error("Error showing save dialog:", error);
@@ -149,7 +170,7 @@ export function registerFileHandlers() {
   ipcMain.handle(
     "file:write-base64",
     async (event, filePath, base64Content) => {
-      const resolvedPath = validateArbitraryPath(filePath);
+      const resolvedPath = validateFilePath(filePath);
       try {
         const buffer = Buffer.from(base64Content, "base64");
         await writeFileAtomic(resolvedPath, buffer);
@@ -175,6 +196,7 @@ export function registerFileHandlers() {
         };
         const result = await dialog.showSaveDialog(win, options);
         if (result.canceled || !result.filePath) return null;
+        allowChosenFile(result.filePath);
         const resolvedPath = validateArbitraryPath(result.filePath);
         await writeFileAtomic(resolvedPath, content, "utf-8");
         return result.filePath;
@@ -190,8 +212,13 @@ export function registerFileHandlers() {
     try {
       const stats = await fs.stat(resolvedPath);
       if (stats.isDirectory()) {
+        // Only folders inside the paths folder, which is all the app shows.
+        if (!(await isInsidePathsFolder(resolvedPath))) {
+          throw new Error("Invalid path: folder is outside the paths folder");
+        }
         await fs.rm(resolvedPath, { recursive: true, force: true });
       } else {
+        validateFilePath(resolvedPath);
         await fs.unlink(resolvedPath);
       }
       return true;

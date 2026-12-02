@@ -50,6 +50,40 @@ export function validateArbitraryPath(inputPath) {
   return normalized;
 }
 
+// The kinds of file the app reads, writes and deletes. The page is not trusted
+// with the rest (shell profiles, SSH keys, launch agents, scripts, ...).
+const FILE_EXTENSIONS = new Set(
+  (
+    ".turt .pp .java .kt .json .csv .txt .md .html .xml .properties .toml " +
+    ".gradle .kts .pdf .png .jpg .jpeg .gif .webp .svg .zip"
+  ).split(" "),
+);
+
+/** Files the user picked in a save dialog, whatever their extension. */
+const savedByUser = new Set();
+
+/** Lets the page use a file the user just chose in a save dialog. */
+export function allowChosenFile(filePath) {
+  savedByUser.add(path.normalize(filePath));
+}
+
+/**
+ * Validates the path of a file whose content the page reads or changes:
+ * absolute, and either a kind of file the app uses or one the user chose.
+ * @param {string} inputPath
+ * @returns {string} The normalized absolute path.
+ */
+export function validateFilePath(inputPath) {
+  const normalized = validateArbitraryPath(inputPath);
+  if (
+    savedByUser.has(normalized) ||
+    FILE_EXTENSIONS.has(path.extname(normalized).toLowerCase())
+  ) {
+    return normalized;
+  }
+  throw new Error("Invalid path: that kind of file can't be used");
+}
+
 /**
  * Writes a file so a crash, a full disk or a killed app can't leave it empty
  * or half-written: the data goes to a temporary file next to it, which then
