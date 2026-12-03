@@ -4,7 +4,8 @@ Plugins have been removed. The themes they offered are now built into the app.
 
 ## **Features:**
 
-- Solarized Light, Solarized Dark and Pink are now built-in themes. Pick them from the **Theme** menu in **Settings → Interface**. If you were using the Pink plugin theme, you're moved to the built-in Pink theme automatically.
+- New built-in themes: Solarized Light, Solarized Dark, Light Pink and Dark Pink. Pick them from the **Theme** menu in **Settings → Interface**. They now recolour the whole app, including buttons, highlights and borders.
+- If you were using the Pink plugin theme, you're moved to Dark Pink automatically.
 
 ## **Removed:**
 

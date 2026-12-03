@@ -5,6 +5,8 @@ import {
   type ShortcutActionContext,
 } from "./shortcutActions";
 import { DEFAULT_KEY_BINDINGS } from "../../../config/keybindings";
+import { settingsStore } from "../../projectStore";
+import { get } from "svelte/store";
 
 describe("shortcutActions", () => {
   let mockCtx: ShortcutActionContext;
@@ -115,5 +117,37 @@ describe("shortcutActions", () => {
     handlers.deselectAll();
     expect(mockCtx.closeCommandPalette).toHaveBeenCalled();
     expect(mockCtx.isCommandPaletteOpen()).toBe(false);
+  });
+
+  it("cycles every theme, keeps the family for light/dark, and sets any theme", () => {
+    const handlers = buildActionHandlers(mockCtx);
+    const theme = () => get(settingsStore).theme;
+    const seen = [];
+    handlers["setTheme:auto"]!();
+    for (let i = 0; i < 7; i++) {
+      handlers.cycleTheme!();
+      seen.push(theme());
+    }
+    expect(seen).toEqual([
+      "light",
+      "dark",
+      "Solarized Light",
+      "Solarized Dark",
+      "Light Pink",
+      "Dark Pink",
+      "auto",
+    ]);
+
+    handlers["setTheme:Solarized Light"]!();
+    handlers.setThemeDark!();
+    expect(theme()).toBe("Solarized Dark");
+    handlers.setThemeLight!();
+    expect(theme()).toBe("Solarized Light");
+    handlers["setTheme:Dark Pink"]!();
+    handlers.setThemeLight!();
+    expect(theme()).toBe("Light Pink");
+    handlers["setTheme:auto"]!();
+    handlers.setThemeDark!();
+    expect(theme()).toBe("dark");
   });
 });

@@ -3,6 +3,7 @@ import { tuningFromProfile } from "../../../utils/robotProfile";
 import { get } from "svelte/store";
 import type ControlTab from "../../ControlTab.svelte";
 import type { Settings } from "../../../types";
+import { THEME_OPTIONS, themeForMode } from "../../../utils/builtInThemes";
 import {
   showGrid,
   snapToGrid,
@@ -518,16 +519,28 @@ export function buildActionHandlers(
     resetSettings: () => {
       settingsStore.set({ ...DEFAULT_SETTINGS });
     },
-    cycleTheme: () => {
+    cycleTheme: () =>
       settingsStore.update((s) => {
-        const themes: ("light" | "dark" | "auto")[] = ["light", "dark", "auto"];
-        const currentIndex = themes.indexOf(s.theme as (typeof themes)[number]);
-        const nextIndex = (currentIndex + 1) % themes.length;
-        return { ...s, theme: themes[nextIndex] };
-      });
-    },
-    setThemeLight: () => handlers.setTheme("light"),
-    setThemeDark: () => handlers.setTheme("dark"),
+        const next = THEME_OPTIONS.indexOf(s.theme) + 1;
+        return { ...s, theme: THEME_OPTIONS[next % THEME_OPTIONS.length]! };
+      }),
+    // Keep the theme's family: Solarized Light goes to Solarized Dark.
+    setThemeLight: () =>
+      settingsStore.update((s) => ({
+        ...s,
+        theme: themeForMode(s.theme, false),
+      })),
+    setThemeDark: () =>
+      settingsStore.update((s) => ({
+        ...s,
+        theme: themeForMode(s.theme, true),
+      })),
+    ...Object.fromEntries(
+      THEME_OPTIONS.map((theme) => [
+        `setTheme:${theme}`,
+        () => handlers.setTheme(theme),
+      ]),
+    ),
     setAutoSaveNever: () => handlers.setAutosave("never"),
     setAutoSave1m: () => handlers.setAutosave("time", 1),
     setAutoSave5m: () => handlers.setAutosave("time", 5),

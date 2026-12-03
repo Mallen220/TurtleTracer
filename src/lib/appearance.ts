@@ -56,8 +56,8 @@ export function applyTheme(settings: Settings) {
   if (custom) {
     setCustomStyle(custom.css);
     setCustomThemeClass(themeClass(theme));
-    // CSS themes are written on top of the dark theme.
-    root.classList.add("dark");
+    // Each CSS theme is written on top of light or dark mode.
+    root.classList.toggle("dark", custom.dark);
     return;
   }
 

@@ -184,8 +184,10 @@ describe("mergeSettings", () => {
     }
   });
 
-  it("moves the old pink plugin theme to the built-in one", () => {
-    expect(mergeSettings({ theme: "Pink Plugin Theme" }).theme).toBe("Pink");
+  it("moves the old pink themes to Dark Pink", () => {
+    for (const theme of ["Pink Plugin Theme", "Pink"]) {
+      expect(mergeSettings({ theme }).theme).toBe("Dark Pink");
+    }
   });
 
   it("falls back to auto when the theme no longer exists", () => {

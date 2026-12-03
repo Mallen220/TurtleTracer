@@ -101,7 +101,8 @@ function mergeKeyBindings(stored: KeyBinding[]): KeyBinding[] {
   const storedById = new Map(stored.map((b) => [b.id, b]));
   const defaultIds = new Set(defaults.map((d) => d.id));
   return [
-    ...defaults.map((d) => ({ ...d, ...storedById.get(d.id) })),
+    // Only the key is the user's; names and actions follow the app.
+    ...defaults.map((d) => ({ ...d, key: storedById.get(d.id)?.key ?? d.key })),
     ...stored.filter((b) => !defaultIds.has(b.id)),
   ];
 }

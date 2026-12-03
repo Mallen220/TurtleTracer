@@ -1,8 +1,77 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
-// Themes that ship with the app. Each is drawn on top of the dark theme and
-// scoped by an `html.theme-<name>` class (see appearance.ts).
+// Themes that ship with the app. Each sets the `--tt-*` colour variables every
+// Tailwind colour class reads (see tailwind.config.js), scoped by an
+// `html.theme-<name>` class, on top of light or dark mode (see appearance.ts).
 
-const solarized = {
+const rgb = (hex: string) =>
+  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+
+/** `from` moved `t` of the way to `to`. */
+function mix(from: string, to: string, t: number) {
+  const [a, b] = [rgb(from), rgb(to)];
+  const channels = a.map((v, i) => Math.round(v + (b[i]! - v) * t));
+  return `#${channels.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+interface Palette {
+  /** White, black and Tailwind's grey shades, matched by lightness so light
+   * and dark mode keep their contrast and only the hue changes. */
+  greys: Record<string, string>;
+  /** Tailwind colour family → the theme's colour for it. Families left out
+   * keep Tailwind's own colours. */
+  accents: Record<string, string>;
+  selection: string;
+}
+
+/** An accent's tints (toward white) and shades (toward grey 950). Text shades
+ * 400 and 600 keep 4.5:1 on the dark and light panels. */
+function accentShades(accent: string, light: string, dark: string) {
+  return {
+    50: mix(light, accent, 0.08),
+    100: mix(light, accent, 0.15),
+    200: mix(light, accent, 0.25),
+    300: mix(light, accent, 0.42),
+    400: mix(light, accent, 0.6),
+    500: accent,
+    600: mix(accent, dark, 0.36),
+    700: mix(accent, dark, 0.47),
+    800: mix(accent, dark, 0.55),
+    900: mix(accent, dark, 0.66),
+    950: mix(accent, dark, 0.78),
+  };
+}
+
+const GREY_FAMILIES = ["slate", "gray", "zinc", "neutral", "stone"];
+
+function paletteCss(name: string, dark: boolean, p: Palette) {
+  const { white, black, ...greys } = p.greys;
+  const vars: [string, string][] = [
+    ["white", white!],
+    ["black", black!],
+    ...GREY_FAMILIES.flatMap((family) =>
+      Object.entries(greys).map(
+        ([shade, hex]) => [`${family}-${shade}`, hex] as [string, string],
+      ),
+    ),
+    ...Object.entries(p.accents).flatMap(([family, accent]) =>
+      Object.entries(accentShades(accent, white!, greys["950"]!)).map(
+        ([shade, hex]) => [`${family}-${shade}`, hex] as [string, string],
+      ),
+    ),
+  ];
+  const cls = themeClass(name);
+  return `
+html.${cls} {
+  color-scheme: ${dark ? "dark" : "light"};
+  ${vars.map(([v, hex]) => `--tt-${v}: ${rgb(hex).join(" ")};`).join("\n  ")}
+}
+html.${cls} ::selection {
+  background-color: rgb(${rgb(p.selection).join(" ")} / 0.3);
+}
+`;
+}
+
+const s = {
   base03: "#002b36",
   base02: "#073642",
   base01: "#586e75",
@@ -21,252 +90,112 @@ const solarized = {
   green: "#859900",
 };
 
-const solarizedLightCss = `
-/* Solarized Light Theme */
-html.theme-solarized-light,
-html.theme-solarized-light body {
-  background-color: ${solarized.base3} !important;
-  color: ${solarized.base00} !important;
-}
+// Solarized's base tones, and every colour family on its nearest accent.
+const solarized: Palette = {
+  greys: {
+    white: s.base3,
+    50: mix(s.base3, s.base2, 0.4),
+    100: s.base2,
+    200: mix(s.base2, s.base1, 0.2),
+    300: mix(s.base2, s.base1, 0.4),
+    400: s.base1,
+    500: s.base01,
+    600: mix(s.base01, s.base02, 0.3),
+    700: mix(s.base01, s.base02, 0.55),
+    800: s.base02,
+    900: s.base03,
+    950: mix(s.base03, "#000000", 0.3),
+    black: mix(s.base03, "#000000", 0.45),
+  },
+  accents: {
+    red: s.red,
+    rose: s.red,
+    orange: s.orange,
+    amber: s.yellow,
+    yellow: s.yellow,
+    lime: s.green,
+    green: s.green,
+    emerald: s.green,
+    teal: s.cyan,
+    cyan: s.cyan,
+    sky: s.blue,
+    blue: s.blue,
+    indigo: s.violet,
+    violet: s.violet,
+    purple: s.violet,
+    fuchsia: s.magenta,
+    pink: s.magenta,
+  },
+  selection: s.blue,
+};
 
-/* Surface / Panels */
-html.theme-solarized-light .bg-white,
-html.theme-solarized-light .bg-neutral-50,
-html.theme-solarized-light .bg-neutral-100 {
-  background-color: ${solarized.base2} !important;
-}
-html.theme-solarized-light .bg-neutral-200,
-html.theme-solarized-light .bg-neutral-300,
-html.theme-solarized-light .bg-neutral-400 {
-  background-color: ${solarized.base1} !important;
-}
-
-/* Borders */
-html.theme-solarized-light .border-neutral-200,
-html.theme-solarized-light .border-neutral-300,
-html.theme-solarized-light .border-neutral-400,
-html.theme-solarized-light .border-neutral-500 {
-  border-color: ${solarized.base1} !important;
-}
-
-/* Text */
-html.theme-solarized-light .text-neutral-900,
-html.theme-solarized-light .text-black {
-  color: ${solarized.base00} !important;
-}
-html.theme-solarized-light .text-neutral-700,
-html.theme-solarized-light .text-neutral-800 {
-  color: ${solarized.base01} !important;
-}
-html.theme-solarized-light .text-neutral-500,
-html.theme-solarized-light .text-neutral-600 {
-  color: ${solarized.base0} !important;
-}
-
-/* Interactive Accent Colors */
-html.theme-solarized-light .bg-blue-500,
-html.theme-solarized-light .bg-sky-500,
-html.theme-solarized-light .bg-indigo-500 {
-  background-color: ${solarized.blue} !important;
-}
-html.theme-solarized-light .text-blue-500,
-html.theme-solarized-light .text-sky-500,
-html.theme-solarized-light .text-indigo-500 {
-  color: ${solarized.blue} !important;
-}
-html.theme-solarized-light .border-blue-500,
-html.theme-solarized-light .border-indigo-500 {
-  border-color: ${solarized.blue} !important;
-}
-html.theme-solarized-light .ring-blue-500,
-html.theme-solarized-light .ring-indigo-500,
-html.theme-solarized-light .focus\\:ring-blue-500:focus,
-html.theme-solarized-light .focus\\:ring-indigo-500:focus {
-  --tw-ring-color: ${solarized.blue} !important;
-}
-
-/* Selection */
-html.theme-solarized-light ::selection {
-  background-color: rgba(38, 139, 210, 0.2);
-  color: ${solarized.base03};
-}
-`;
-
-const solarizedDarkCss = `
-/* Solarized Dark Theme */
-html.theme-solarized-dark,
-html.theme-solarized-dark body {
-  background-color: ${solarized.base03} !important;
-  color: ${solarized.base0} !important;
-}
-
-/* Surface / Panels */
-html.theme-solarized-dark .bg-white,
-html.theme-solarized-dark .bg-neutral-50,
-html.theme-solarized-dark .bg-neutral-100 {
-  background-color: ${solarized.base02} !important;
-}
-html.theme-solarized-dark .bg-neutral-200,
-html.theme-solarized-dark .bg-neutral-300,
-html.theme-solarized-dark .bg-neutral-400 {
-  background-color: ${solarized.base01} !important;
-}
-
-/* Borders */
-html.theme-solarized-dark .border-neutral-200,
-html.theme-solarized-dark .border-neutral-300,
-html.theme-solarized-dark .border-neutral-400,
-html.theme-solarized-dark .border-neutral-500 {
-  border-color: ${solarized.base01} !important;
-}
-
-/* Text */
-html.theme-solarized-dark .text-neutral-100,
-html.theme-solarized-dark .text-white {
-  color: ${solarized.base0} !important;
-}
-html.theme-solarized-dark .text-neutral-200,
-html.theme-solarized-dark .text-neutral-300 {
-  color: ${solarized.base1} !important;
-}
-html.theme-solarized-dark .text-neutral-400,
-html.theme-solarized-dark .text-neutral-500 {
-  color: ${solarized.base00} !important;
-}
-
-/* Interactive Accent Colors */
-html.theme-solarized-dark .bg-blue-500,
-html.theme-solarized-dark .bg-sky-500,
-html.theme-solarized-dark .bg-indigo-500 {
-  background-color: ${solarized.blue} !important;
-}
-html.theme-solarized-dark .text-blue-500,
-html.theme-solarized-dark .text-sky-500,
-html.theme-solarized-dark .text-indigo-500 {
-  color: ${solarized.blue} !important;
-}
-html.theme-solarized-dark .border-blue-500,
-html.theme-solarized-dark .border-indigo-500 {
-  border-color: ${solarized.blue} !important;
-}
-html.theme-solarized-dark .ring-blue-500,
-html.theme-solarized-dark .ring-indigo-500,
-html.theme-solarized-dark .focus\\:ring-blue-500:focus,
-html.theme-solarized-dark .focus\\:ring-indigo-500:focus {
-  --tw-ring-color: ${solarized.blue} !important;
-}
-
-/* Selection */
-html.theme-solarized-dark ::selection {
-  background-color: rgba(38, 139, 210, 0.25);
-  color: ${solarized.base3};
-}
-`;
-
-const pinkCss = `
-/* Global Backgrounds */
-html.dark body,
-html.dark .bg-neutral-900,
-html.dark .dark\\:bg-neutral-900 {
-    background-color: #2a0a18 !important; /* Deepest Pink/Black */
-}
-
-html.dark .bg-neutral-800,
-html.dark .dark\\:bg-neutral-800 {
-    background-color: #4a0e22 !important; /* Deep Pink panel */
-}
-
-html.dark .bg-neutral-700,
-html.dark .dark\\:bg-neutral-700 {
-    background-color: #6d1533 !important;
-}
-
-/* Interactive Elements */
-html.dark .hover\\:bg-neutral-800:hover,
-html.dark .dark\\:hover\\:bg-neutral-800:hover {
-    background-color: #6d1533 !important;
-}
-html.dark .hover\\:bg-neutral-700:hover,
-html.dark .dark\\:hover\\:bg-neutral-700:hover {
-    background-color: #891d41 !important;
-}
-
-/* Borders */
-html.dark .border-neutral-800,
-html.dark .dark\\:border-neutral-800,
-html.dark .border-neutral-700,
-html.dark .dark\\:border-neutral-700,
-html.dark .border-neutral-600,
-html.dark .dark\\:border-neutral-600,
-html.dark .border-neutral-500,
-html.dark .dark\\:border-neutral-500 {
-    border-color: #831843 !important;
-}
-
-/* Text Colors */
-html.dark .text-neutral-100,
-html.dark .dark\\:text-neutral-100,
-html.dark .text-white,
-html.dark .dark\\:text-white {
-    color: #ffe4e6 !important; /* Rose 100 */
-}
-
-html.dark .text-neutral-200,
-html.dark .dark\\:text-neutral-200,
-html.dark .text-neutral-300,
-html.dark .dark\\:text-neutral-300 {
-    color: #fecdd3 !important; /* Rose 200 */
-}
-
-html.dark .text-neutral-400,
-html.dark .dark\\:text-neutral-400,
-html.dark .text-neutral-500,
-html.dark .dark\\:text-neutral-500 {
-    color: #fda4af !important; /* Rose 300 */
-}
-
-/* Accents (Blue, Indigo, Purple -> Hot Pink) */
-.bg-blue-500, .bg-blue-600, .bg-indigo-500, .bg-purple-500, .bg-purple-600 {
-    background-color: #ec4899 !important; /* Pink 500 */
-}
-
-.text-blue-500, .text-blue-600, .text-indigo-500, .text-purple-500, .text-purple-400 {
-    color: #f472b6 !important; /* Pink 400 */
-}
-
-.border-blue-500, .border-indigo-500, .border-purple-500 {
-    border-color: #ec4899 !important;
-}
-
-.ring-blue-500, .ring-indigo-500, .ring-purple-500,
-.focus\\:ring-blue-500:focus, .focus\\:ring-indigo-500:focus {
-    --tw-ring-color: #ec4899 !important;
-}
-
-/* Selection */
-::selection {
-    background-color: #fce7f3;
-    color: #831843;
-}
-`;
+// Rose-tinted greys, with hot pink in place of the app's emerald and blue
+// accents. Purple and pink stay as they are so Path and Rotate still differ,
+// and red, amber and green keep their meaning (errors, warnings, success).
+const hotPink = "#ec4899";
+const pink: Palette = {
+  greys: {
+    white: "#fff8fb",
+    50: "#fff0f5",
+    100: "#fce4ed",
+    200: "#f5d0de",
+    300: "#e8b4c8",
+    400: "#c98ba4",
+    500: "#9b5c76",
+    600: "#7a3f59",
+    700: "#5c2a41",
+    800: "#3f1a2c",
+    900: "#2b0f1d",
+    950: "#1c0812",
+    black: "#12040b",
+  },
+  accents: Object.fromEntries(
+    ["emerald", "sky", "blue", "indigo"].map((family) => [family, hotPink]),
+  ),
+  selection: hotPink,
+};
 
 export const BUILT_IN_THEMES = [
-  { name: "Solarized Light", css: solarizedLightCss },
-  { name: "Solarized Dark", css: solarizedDarkCss },
-  { name: "Pink", css: pinkCss },
-];
+  ["Solarized Light", false, solarized],
+  ["Solarized Dark", true, solarized],
+  ["Light Pink", false, pink],
+  ["Dark Pink", true, pink],
+].map(([name, dark, palette]) => ({
+  name: name as string,
+  dark: dark as boolean,
+  css: paletteCss(name as string, dark as boolean, palette as Palette),
+}));
 
 /** The `theme` setting values that aren't CSS themes. */
-const BASE_THEMES = ["auto", "light", "dark"];
+const BASE_THEMES = new Set(["auto", "light", "dark"]);
 
 /** The class put on <html> while `name` is the theme. */
-export const themeClass = (name: string) =>
-  `theme-${name.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
+export function themeClass(name: string) {
+  return `theme-${name.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
+}
 
 /** The built-in CSS theme called `name`, if there is one. */
 export const findTheme = (name: string) =>
   BUILT_IN_THEMES.find((t) => t.name === name);
 
+/** Every `theme` setting value, in the order the theme toggle steps through. */
+export const THEME_OPTIONS = [
+  ...BASE_THEMES,
+  ...BUILT_IN_THEMES.map((t) => t.name),
+];
+
+/**
+ * The light or dark half of `current` (Solarized Light ↔ Solarized Dark), or
+ * plain light or dark when it has none.
+ */
+export function themeForMode(current: string, dark: boolean) {
+  const twin = dark
+    ? current.replace("Light", "Dark")
+    : current.replace("Dark", "Light");
+  if (findTheme(twin)?.dark === dark) return twin;
+  return dark ? "dark" : "light";
+}
+
 /** Whether the `theme` setting names a theme that exists. */
 export const isKnownTheme = (name: string) =>
-  BASE_THEMES.includes(name) || !!findTheme(name);
+  BASE_THEMES.has(name) || !!findTheme(name);
