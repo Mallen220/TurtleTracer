@@ -145,7 +145,6 @@ jobs:
 
       - run: npm ci --ignore-scripts
       - name: Build Web Bundle
-        env:
         run: npm run build
 
       - name: Build (Mac)
@@ -207,7 +206,6 @@ jobs:
 
       - run: npm ci --ignore-scripts
       - name: Build Web Bundle
-        env:
         run: npm run build
 
       - name: Decode Signing Certificate
@@ -304,7 +302,6 @@ jobs:
 
       - run: npm ci --ignore-scripts
       - name: Build Web Bundle
-        env:
         run: npm run build
 
       - name: Build (Linux)
