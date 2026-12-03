@@ -719,6 +719,8 @@ export class FieldInteractionController {
       fieldW,
       fieldH,
       existingLines: get(this.linesStore),
+      startPoint: get(this.startPointStore),
+      settings,
     });
 
     if (!newLine) return;

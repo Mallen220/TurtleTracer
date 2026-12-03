@@ -10,6 +10,8 @@ import type {
   TimePrediction,
 } from "../../../types/index";
 import { closestPointOnPath } from "../../../utils/geometry";
+import { getLineEndHeading } from "../../../utils/math";
+import { startingHeading } from "../../../utils/timeCalculator/startingHeading";
 import { updateLinkedWaypoints } from "../../../utils/pointLinking";
 import { nearestSnap, snapTargets } from "../../../utils/smartSnap";
 import {
@@ -29,6 +31,7 @@ export interface SnapAndBoundsParams {
   isAltKey: boolean;
   startPoint: Point;
   lines: Line[];
+  sequence?: SequenceItem[];
   shapes: Shape[];
   fieldW: number;
   fieldH: number;
@@ -38,6 +41,39 @@ export interface SnapAndBoundsParams {
 export interface SnapGuide {
   type: "vertical" | "horizontal";
   coord: number;
+}
+
+/**
+ * Where a robot's centre may go: the rotated robot's extent at `heading`, padded
+ * by the safety margin. The start only keeps clear of the wall (the black border),
+ * so it gets the start inset instead and may touch it.
+ */
+export function robotLimits(
+  heading: number,
+  settings: Settings,
+  isStart: boolean,
+  fieldW: number,
+  fieldH: number,
+) {
+  // The validator pads the whole rectangle by the safety margin, so on a
+  // slant it reaches further than `margin` along each axis. The start only
+  // keeps clear of the wall, so it isn't padded and gets the inset instead.
+  const margin = isStart ? 0 : settings.safetyMargin || 0;
+  const length = (settings.rLength || 18) + margin * 2;
+  const width = (settings.rWidth || 18) + margin * 2;
+  const c = Math.abs(Math.cos((heading * Math.PI) / 180));
+  const s = Math.abs(Math.sin((heading * Math.PI) / 180));
+  // An unresolved heading (NaN) falls back to a robot that fits at any angle.
+  const [hx, hy] = Number.isFinite(heading)
+    ? [(length * c + width * s) / 2, (length * s + width * c) / 2]
+    : [Math.hypot(length, width) / 2, Math.hypot(length, width) / 2];
+  const pad = isStart ? (settings.startWallInset ?? 1.25) : 0;
+  return {
+    minX: hx + pad,
+    maxX: fieldW - hx - pad,
+    minY: hy + pad,
+    maxY: fieldH - hy - pad,
+  };
 }
 
 export interface SnapAndBoundsResult {
@@ -62,6 +98,7 @@ export function calculateSmartSnapAndBounds(
     isAltKey,
     startPoint,
     lines,
+    sequence,
     shapes,
     fieldW,
     fieldH,
@@ -120,28 +157,25 @@ export function calculateSmartSnapAndBounds(
     minY = 0;
     maxY = fieldH;
 
-    if (id.startsWith("point-")) {
-      const parts = id.split("-");
-      const lineNum = Number(parts[1]);
-      const pointIdx = Number(parts[2]);
-
-      const robotMargin =
-        Math.min(settings.rLength || 18, settings.rWidth || 18) / 2;
-      const safety = settings.safetyMargin || 0;
-
-      let margin = 0;
-      if (lineNum === 0 && pointIdx === 0) {
-        margin = robotMargin;
-      } else if (lineNum > 0 && pointIdx === 0) {
-        margin = robotMargin + safety;
-      } else {
-        margin = 0;
-      }
-
-      minX = margin;
-      maxX = fieldW - margin;
-      minY = margin;
-      maxY = fieldH - margin;
+    // Only a line's endpoint (or the start) is a robot pose; control points
+    // may sit anywhere on the field.
+    const [, lineStr, idxStr] = id.split("-");
+    if (id.startsWith("point-") && Number(idxStr) === 0) {
+      const lineNum = Number(lineStr);
+      const heading =
+        lineNum === 0
+          ? startingHeading(startPoint, lines, sequence)
+          : getLineEndHeading(
+              lines[lineNum - 1],
+              lineNum === 1 ? startPoint : lines[lineNum - 2].endPoint,
+            );
+      ({ minX, maxX, minY, maxY } = robotLimits(
+        heading,
+        settings,
+        lineNum === 0,
+        fieldW,
+        fieldH,
+      ));
     }
   }
 
@@ -594,6 +628,7 @@ export function executeMultiDragIteration(
       isAltKey,
       startPoint,
       lines,
+      sequence,
       shapes,
       fieldW,
       fieldH,

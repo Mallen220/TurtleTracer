@@ -424,7 +424,12 @@ describe("calculateSmartSnapAndBounds", () => {
   });
 
   it("doesn't snap a control point to its own path's end point either way, but snaps to the start point", () => {
-    const res = snap({ id: "point-2-0", rawInchX: 10.4, rawInchY: 70 });
+    const res = snap({
+      id: "point-2-0",
+      rawInchX: 10.4,
+      rawInchY: 70,
+      settings: settings({ restrictDraggingToField: false }),
+    });
     expect(res.inchX).toBe(10);
   });
 
@@ -481,13 +486,20 @@ describe("calculateSmartSnapAndBounds", () => {
         ...over,
       });
 
-    it("keeps the start point a robot-radius in from the edge", () => {
-      // Half of the smaller robot dimension: 12 / 2 = 6.
-      expect(at("point-0-0")).toMatchObject({ inchX: 6, inchY: 138 });
+    it("lets the start touch the wall: robot extent plus the start inset", () => {
+      // The robot starts facing the first path, 45 deg here, so a 16 x 12
+      // robot reaches (16 + 12) * cos45 / 2 = 9.9 each way, plus the 1.25 inset.
+      const res = at("point-0-0");
+      expect(res.inchX).toBeCloseTo(11.15, 1);
+      expect(res.inchY).toBeCloseTo(132.85, 1);
     });
 
-    it("keeps an end point further in by the safety margin", () => {
-      expect(at("point-1-0")).toMatchObject({ inchX: 8, inchY: 136 });
+    it("keeps an end point in by the robot's rotated extent plus the safety margin", () => {
+      // Path a runs at 45 deg and the padded robot is 20 x 16, so it reaches
+      // (20 + 16) * cos45 / 2 = 12.7 each way.
+      const res = at("point-1-0");
+      expect(res.inchX).toBeCloseTo(12.73, 1);
+      expect(res.inchY).toBeCloseTo(131.27, 1);
     });
 
     it("lets control points go anywhere on the field", () => {
@@ -513,7 +525,8 @@ describe("calculateSmartSnapAndBounds", () => {
       const res = at("point-0-0", {
         settings: settings({ rLength: 0, rWidth: 0 }),
       });
-      expect(res.inchX).toBe(9);
+      // 18 x 18 at 45 deg: 18 * (cos45 + sin45) / 2 = 12.7, plus the 1.25 inset.
+      expect(res.inchX).toBeCloseTo(13.98, 1);
     });
   });
 });

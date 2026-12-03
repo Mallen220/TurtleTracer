@@ -1,8 +1,10 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
-import type { Line, Point } from "../../../types/index";
+import type { Line, Point, Settings } from "../../../types/index";
 import { getRandomColor } from "../../../utils";
 import { getTransformedCoordinates } from "./CoordinateTransform";
 import { makeId } from "../../../utils/nameGenerator";
+import { getLineEndHeading } from "../../../utils/math";
+import { robotLimits } from "./FieldDragHandler";
 
 export interface CreatePathAtPointOptions {
   inchX: number;
@@ -77,6 +79,8 @@ export interface CreatePathFromEventOptions {
   fieldW: number;
   fieldH: number;
   existingLines: Line[];
+  startPoint: Point;
+  settings: Settings;
 }
 
 /**
@@ -108,14 +112,24 @@ export function tryCreatePathFromDoubleClick(
     inchX = Math.round(inchX / options.gridSize) * options.gridSize;
     inchY = Math.round(inchY / options.gridSize) * options.gridSize;
   }
-  if (options.restrictDraggingToField) {
-    inchX = Math.max(0, Math.min(options.fieldW, inchX));
-    inchY = Math.max(0, Math.min(options.fieldH, inchY));
-  }
-
-  return createPathAtPoint({
+  const line = createPathAtPoint({
     inchX,
     inchY,
     existingLines: options.existingLines,
   });
+  if (options.restrictDraggingToField) {
+    // The new line's heading may follow the path (tangential), so clamp the
+    // point the line already has.
+    const prev = options.existingLines.at(-1)?.endPoint ?? options.startPoint;
+    const { minX, maxX, minY, maxY } = robotLimits(
+      getLineEndHeading(line, prev),
+      options.settings,
+      false,
+      options.fieldW,
+      options.fieldH,
+    );
+    line.endPoint.x = Math.max(minX, Math.min(maxX, inchX));
+    line.endPoint.y = Math.max(minY, Math.min(maxY, inchY));
+  }
+  return line;
 }

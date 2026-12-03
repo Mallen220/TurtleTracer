@@ -86,6 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rLength: DEFAULT_ROBOT_LENGTH,
   rWidth: DEFAULT_ROBOT_WIDTH,
   safetyMargin: 2,
+  startWallInset: 1.25,
   maxVelocity: 50,
   maxAcceleration: 60,
   maxDeceleration: 70, // robots brake harder than they accelerate

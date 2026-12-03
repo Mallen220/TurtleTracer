@@ -4,7 +4,8 @@ import {
   createPathAtPoint,
   tryCreatePathFromDoubleClick,
 } from "./FieldPathCreator";
-import type { Line } from "../../../types/index";
+import type { Line, Point } from "../../../types/index";
+import { DEFAULT_SETTINGS } from "../../../config/defaults";
 
 describe("FieldPathCreator", () => {
   it("creates a tangential line when there are no existing lines", () => {
@@ -73,6 +74,8 @@ describe("FieldPathCreator", () => {
   });
 
   describe("tryCreatePathFromDoubleClick", () => {
+    const startPoint: Point = { x: 20, y: 20, heading: "tangential" };
+    const settings = DEFAULT_SETTINGS;
     const domRect = {
       left: 0,
       top: 0,
@@ -95,8 +98,34 @@ describe("FieldPathCreator", () => {
         fieldW: 144,
         fieldH: 144,
         existingLines: [],
+        startPoint,
+        settings,
       });
       expect(line).toBeNull();
+    });
+
+    it("keeps a new endpoint clear of the wall by the robot's rotated extent", () => {
+      const line = tryCreatePathFromDoubleClick({
+        targetId: "field-canvas",
+        clientX: 0,
+        clientY: 0,
+        domRect,
+        fieldRotation: 0,
+        xInvert: (v) => v,
+        yInvert: (v) => v,
+        snapToGrid: false,
+        gridSize: 0,
+        restrictDraggingToField: true,
+        fieldW: 144,
+        fieldH: 144,
+        existingLines: [],
+        startPoint: { x: 20, y: 20, heading: "constant", degrees: 0 },
+        settings: { ...settings, rLength: 20, rWidth: 12, safetyMargin: 2 },
+      });
+      // Tangential from (20,20) to the corner faces 225 deg; the robot padded by
+      // 2 is 24 x 16, so it reaches (24 + 16) * .707 / 2 = 14.14.
+      expect(line?.endPoint.x).toBeCloseTo(14.14, 1);
+      expect(line?.endPoint.y).toBeCloseTo(14.14, 1);
     });
 
     it("creates a new path on empty field space", () => {
@@ -114,6 +143,8 @@ describe("FieldPathCreator", () => {
         fieldW: 144,
         fieldH: 144,
         existingLines: [],
+        startPoint,
+        settings,
       });
       expect(line).toBeDefined();
       expect(line?.endPoint.x).toBe(50);

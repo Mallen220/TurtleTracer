@@ -188,6 +188,30 @@
     />
   </SettingsItem>
 
+  {#if settings.restrictDraggingToField}
+    <SettingsItem
+      label="Start Wall Inset (in)"
+      {...resettable("startWallInset")}
+      description="How far the start point sits in from the field edge (width of the wall's black border). The start may touch it. Use 0 for fields without a border."
+      {searchQuery}
+      forId="start-wall-inset"
+    >
+      <input
+        id="start-wall-inset"
+        type="number"
+        value={settings.startWallInset}
+        oninput={(e) =>
+          set("startWallInset", Number.parseFloat(e.currentTarget.value) || 0)}
+        min="0"
+        max="12"
+        step="0.25"
+        onchange={(e) =>
+          setNumber("startWallInset", e.currentTarget.value, 0, 12)}
+        class="{ui.input} w-full"
+      />
+    </SettingsItem>
+  {/if}
+
   <SettingsItem
     label="Robot Image"
     isModified={settings.robotImage !== DEFAULT_SETTINGS.robotImage ||

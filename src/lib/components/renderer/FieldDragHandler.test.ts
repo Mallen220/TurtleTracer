@@ -80,6 +80,95 @@ describe("FieldDragHandler", () => {
       expect(res.inchX).toBe(11);
       expect(res.inchY).toBe(133);
     });
+
+    it("uses the robot's rotated extent, not its short side", () => {
+      const rect = { ...settings, rLength: 20, rWidth: 12 };
+      const clampAt = (heading: number, id = "point-1-0") =>
+        calculateSmartSnapAndBounds({
+          id,
+          rawInchX: 0,
+          rawInchY: 0,
+          snapToGrid: false,
+          gridSize: 0,
+          smartSnappingEnabled: false,
+          isAltKey: false,
+          startPoint,
+          lines: [
+            {
+              id: "l",
+              name: "l",
+              endPoint: { x: 50, y: 50, heading: "constant", degrees: heading },
+              controlPoints: [],
+              color: "#fff",
+            },
+          ],
+          shapes: [],
+          fieldW: 144,
+          fieldH: 144,
+          settings: rect,
+        });
+      // 10 along the length + 2 safety, 6 across the width + 2 safety.
+      expect(clampAt(0)).toMatchObject({ inchX: 12, inchY: 8 });
+      expect(clampAt(90)).toMatchObject({ inchX: 8, inchY: 12 });
+    });
+
+    it("lets the start touch the wall: extent plus start inset, no safety", () => {
+      const res = calculateSmartSnapAndBounds({
+        id: "point-0-0",
+        rawInchX: 0,
+        rawInchY: 0,
+        snapToGrid: false,
+        gridSize: 0,
+        smartSnappingEnabled: false,
+        isAltKey: false,
+        startPoint: { x: 20, y: 20, heading: "constant", degrees: 0 },
+        lines: [],
+        shapes: [],
+        fieldW: 144,
+        fieldH: 144,
+        settings: {
+          ...settings,
+          rLength: 20,
+          rWidth: 12,
+          startWallInset: 1.25,
+        },
+      });
+      expect(res).toMatchObject({ inchX: 11.25, inchY: 7.25 });
+    });
+
+    it("faces a tangential start along its first path", () => {
+      const res = calculateSmartSnapAndBounds({
+        id: "point-0-0",
+        rawInchX: 0,
+        rawInchY: 0,
+        snapToGrid: false,
+        gridSize: 0,
+        smartSnappingEnabled: false,
+        isAltKey: false,
+        startPoint,
+        // Straight along +y from (20, 20): the robot starts facing 90 deg.
+        lines: [
+          {
+            id: "l",
+            name: "l",
+            endPoint: { x: 20, y: 100, heading: "tangential" },
+            controlPoints: [],
+            color: "#fff",
+          },
+        ],
+        shapes: [],
+        fieldW: 144,
+        fieldH: 144,
+        settings: {
+          ...settings,
+          rLength: 20,
+          rWidth: 12,
+          startWallInset: 1.25,
+        },
+      });
+      expect(res.inchX).toBeCloseTo(7.25, 5);
+      expect(res.inchY).toBeCloseTo(11.25, 5);
+    });
   });
 
   describe("applyDragToElement", () => {
@@ -268,7 +357,7 @@ describe("FieldDragHandler", () => {
         currentElem: "point-0-0",
         fieldW: 144,
         fieldH: 144,
-        settings: {},
+        settings: { restrictDraggingToField: false },
       });
 
       expect(res.startPointChanged).toBe(true);

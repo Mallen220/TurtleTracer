@@ -309,6 +309,7 @@ export interface Settings {
   rLength: number;
   rWidth: number;
   safetyMargin: number;
+  startWallInset?: number;
   maxVelocity: number; // inches/sec
   maxAcceleration: number; // inches/sec²
   maxDeceleration?: number; // inches/sec²
