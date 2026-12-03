@@ -122,7 +122,7 @@
     <SettingsItem
       label="Safety Margin (in)"
       {...resettable("safetyMargin")}
-      description="Buffer around obstacles and field boundaries"
+      description="Buffer around obstacles and field boundaries. Setting this to 1.25 will respect the size of field walls and 0 will allow the robot to go to the edge."
       {searchQuery}
       forId="safety-margin"
     >
