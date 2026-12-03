@@ -26,8 +26,6 @@
     "src/**/*.svelte",
     "src/**/*.svelte.ts",
     "e2e/**/*.ts",
-    "plugins/**/*.ts",
-    "plugins/**/*.d.ts",
     "scripts/**/*.ts",
     "*.ts",
     "playwright.config.ts",

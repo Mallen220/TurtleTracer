@@ -141,13 +141,7 @@ export const loadDirectorySettings = async () => {
     return JSON.parse(data);
   } catch {
     // Return default settings if file doesn't exist
-    return {
-      autoPathsDirectory: "",
-      plugins: {
-        "Example-csv-exporter.js": false,
-        "Example-pink-theme.js": false,
-      },
-    };
+    return { autoPathsDirectory: "" };
   }
 };
 
@@ -169,10 +163,4 @@ export const saveDirectorySettings = async (settings) => {
     console.error("Error saving directory settings:", error);
     return false;
   }
-};
-
-export const getPluginsDirectory = () => {
-  const basePath = app.getPath("userData");
-  const pluginsDir = path.join(basePath, "plugins");
-  return validateSafePath(pluginsDir, basePath);
 };

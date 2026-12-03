@@ -1,9 +1,7 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { tabRegistry } from "../lib/registries";
 import { DEFAULT_SETTINGS } from "../config/defaults";
-import { get } from "svelte/store";
-import { registerDefaultControlTabs } from "../lib/ControlTab.svelte";
+import { CONTROL_TABS } from "../lib/ControlTab.svelte";
 import * as platform from "../utils/platform";
 
 vi.mock("../utils/platform", () => ({
@@ -14,9 +12,6 @@ describe("Telemetry tab visibility setting", () => {
   let originalOnLine: boolean;
 
   beforeEach(() => {
-    // clear any previously registered tabs
-    tabRegistry.reset();
-    registerDefaultControlTabs();
     originalOnLine = navigator.onLine;
   });
 
@@ -32,14 +27,14 @@ describe("Telemetry tab visibility setting", () => {
     const settings = { ...DEFAULT_SETTINGS, showTelemetryTab: true } as any;
     expect(settings.showTelemetryTab).toBe(true);
 
-    const tabs = get(tabRegistry);
+    const tabs = CONTROL_TABS;
     const hasTelemetry = tabs.some((t) => t.id === "telemetry");
     expect(hasTelemetry).toBe(true);
   });
 
   it("filters telemetry tab when disabled via settings", () => {
     const settings = { ...DEFAULT_SETTINGS, showTelemetryTab: false } as any;
-    const allTabs = get(tabRegistry);
+    const allTabs = CONTROL_TABS;
     const visible = allTabs.filter(
       (t) => t.id !== "telemetry" || settings.showTelemetryTab,
     );
@@ -59,7 +54,7 @@ describe("Telemetry tab visibility setting", () => {
     const shouldShowTelemetry =
       settings.showTelemetryTab && !(platform.isBrowser && isOnline);
 
-    const allTabs = get(tabRegistry);
+    const allTabs = CONTROL_TABS;
     const visible = allTabs.filter(
       (t) => t.id !== "telemetry" || shouldShowTelemetry,
     );
@@ -79,7 +74,7 @@ describe("Telemetry tab visibility setting", () => {
     const shouldShowTelemetry =
       settings.showTelemetryTab && !(platform.isBrowser && isOnline);
 
-    const allTabs = get(tabRegistry);
+    const allTabs = CONTROL_TABS;
     const visible = allTabs.filter(
       (t) => t.id !== "telemetry" || shouldShowTelemetry,
     );

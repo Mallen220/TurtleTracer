@@ -17,7 +17,6 @@ import {
   exportDialogState,
   showFileManager,
   fileManagerKeys,
-  showPluginManager,
   showRuler,
   settingsActiveTab,
   showStrategySheet,
@@ -540,7 +539,6 @@ export function buildActionHandlers(
         .catch((err) => console.warn("Failed to start the tutorial", err));
     },
     toggleDiff: () => toggleDiff(),
-    togglePluginManager: () => showPluginManager.update((v) => !v),
     toggleRuler: () => showRuler.update((v) => !v),
     cycleFieldMap: () => cycleFieldMap(),
     rotateField: () => rotateField(),

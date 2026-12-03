@@ -3,7 +3,6 @@ import { get } from "svelte/store";
 import {
   showSettings,
   showFileManager,
-  showPluginManager,
   showShortcuts,
   showExportImage,
   showWhatsNew,
@@ -29,10 +28,6 @@ export function dismissOpenDialog(): boolean {
   }
   if (get(showFileManager)) {
     showFileManager.set(false);
-    return true;
-  }
-  if (get(showPluginManager)) {
-    showPluginManager.set(false);
     return true;
   }
   if (get(showShortcuts)) {

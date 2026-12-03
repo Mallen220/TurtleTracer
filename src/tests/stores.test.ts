@@ -38,13 +38,11 @@ describe("Global Stores", () => {
       stores.exportDialogState.set({
         isOpen: true,
         format: "json",
-        exporterName: "testExporter",
       });
 
       const updatedState = get(stores.exportDialogState);
       expect(updatedState.isOpen).toBe(true);
       expect(updatedState.format).toBe("json");
-      expect(updatedState.exporterName).toBe("testExporter");
 
       // Reset
       stores.exportDialogState.set(initialState);
@@ -71,30 +69,6 @@ describe("Global Stores", () => {
       // Reset
       stores.fileManagerSessionState.set(initialState);
     });
-
-    it("fieldViewStore should initialize and update correctly", () => {
-      const initialState = get(stores.fieldViewStore);
-      expect(initialState.width).toBe(0);
-      expect(initialState.height).toBe(0);
-      expect(initialState.xScale(5)).toBe(5);
-      expect(initialState.yScale(10)).toBe(10);
-
-      stores.fieldViewStore.set({
-        width: 100,
-        height: 200,
-        xScale: (v) => v * 2,
-        yScale: (v) => v * 3,
-      });
-
-      const updatedState = get(stores.fieldViewStore);
-      expect(updatedState.width).toBe(100);
-      expect(updatedState.height).toBe(200);
-      expect(updatedState.xScale(5)).toBe(10);
-      expect(updatedState.yScale(10)).toBe(30);
-
-      // Reset
-      stores.fieldViewStore.set(initialState);
-    });
   });
 
   describe("Consolidated Dialog & Selection Helpers", () => {
@@ -120,10 +94,8 @@ describe("Global Stores", () => {
       expect(stores.closeAllDialogs()).toBe(false);
 
       stores.showFileManager.set(true);
-      stores.showPluginManager.set(true);
       expect(stores.closeAllDialogs()).toBe(true);
       expect(get(stores.showFileManager)).toBe(false);
-      expect(get(stores.showPluginManager)).toBe(false);
     });
 
     it("clearAllSelections deselects points and lines simultaneously", () => {

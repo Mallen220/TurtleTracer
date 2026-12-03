@@ -63,13 +63,7 @@
         role="menuitem"
       >
         <span class="flex items-center gap-2">
-          {#if typeof item.icon === "string"}
-            <!-- Plugin icons, like the navbar's; plugins already run their own code. -->
-            <span class="size-4 flex items-center" aria-hidden="true">
-              <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-              {@html item.icon}
-            </span>
-          {:else if item.icon}
+          {#if item.icon}
             <item.icon class="size-4" />
           {/if}
           {item.label}

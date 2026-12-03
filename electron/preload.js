@@ -105,13 +105,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // Open external URL in the user's default browser
   openExternal: (url) => ipcRenderer.invoke("app:open-external", url),
 
-  // Plugin System
-  listPlugins: () => ipcRenderer.invoke("plugins:list"),
-  readPlugin: (filename) => ipcRenderer.invoke("plugins:read", filename),
-  deletePlugin: (filename) => ipcRenderer.invoke("plugins:delete", filename),
-  openPluginsFolder: () => ipcRenderer.invoke("plugins:open-folder"),
-  transpilePlugin: (code) => ipcRenderer.invoke("plugins:transpile", code),
-
   // Telemetry
   telemetry: {
     connect: (ip, port, protocol) =>

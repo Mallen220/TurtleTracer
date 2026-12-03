@@ -19,7 +19,6 @@ import {
 } from "../config/defaults";
 import { getRandomColor } from "../utils";
 import { regenerateProjectMacros } from "./macroUtils";
-import { hookRegistry } from "./registries";
 import {
   notification,
   currentFilePath,
@@ -393,8 +392,6 @@ export async function loadProjectData(data: any, projectFilePath?: string) {
   selectedLineId?.set?.(null);
   multiSelectedPointIds?.set?.([]);
   multiSelectedLineIds?.set?.([]);
-
-  await hookRegistry.run("onLoad", data);
 
   // Saving a file from a repository mustn't quietly replace a version
   // someone commits after this, so remember which version this is.

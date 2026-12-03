@@ -766,13 +766,6 @@ export const DEFAULT_KEY_BINDINGS: KeyBinding[] = [
     category: "View",
   },
   {
-    id: "toggle-plugin-manager",
-    key: "cmd+shift+p, ctrl+shift+p",
-    description: "Toggle Plugin Manager",
-    action: "togglePluginManager",
-    category: "View",
-  },
-  {
     id: "toggle-ruler",
     key: "alt+m",
     description: "Toggle Ruler",

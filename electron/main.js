@@ -5,9 +5,8 @@ import http from "node:http";
 import { fileURLToPath } from "node:url";
 import fsSync from "node:fs";
 import AppUpdater from "./updater.js";
-import { isProjectFilePath, getPluginsDirectory } from "./utils.js";
+import { isProjectFilePath } from "./utils.js";
 import { createStaticHandler } from "./staticServer.js";
-import { syncDefaultPlugins } from "./defaultPlugins.js";
 import { registerIpcHandlers } from "./ipc/index.js";
 import { openFileInWindow } from "./ipc/appHandlers.js";
 
@@ -115,8 +114,6 @@ if (gotTheLock) {
     createMenu();
     updateDockMenu();
     updateJumpList();
-    // Logs its own failures.
-    void ensureDefaultPlugins();
 
     // Check for updates (only once)
     setTimeout(() => {
@@ -577,15 +574,3 @@ const ipcState = {
   },
 };
 registerIpcHandlers(ipcState);
-
-/** Keeps the bundled plugins in the user's plugins folder up to date. */
-async function ensureDefaultPlugins() {
-  try {
-    await syncDefaultPlugins(
-      path.join(__dirname, "../plugins"),
-      getPluginsDirectory(),
-    );
-  } catch (err) {
-    console.error("Failed to ensure default plugins", err);
-  }
-}

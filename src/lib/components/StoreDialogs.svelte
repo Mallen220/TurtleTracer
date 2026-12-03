@@ -5,7 +5,6 @@
     showSettings,
     showShortcuts,
     showFileManager,
-    showPluginManager,
     showTelemetryDialog,
     showTransformDialog,
     showUpdateAvailableDialog,
@@ -17,7 +16,6 @@
   import TelemetryDialog from "./dialogs/TelemetryDialog.svelte";
   import TransformDialog from "./dialogs/TransformDialog.svelte";
   import KeyboardShortcutsDialog from "./dialogs/KeyboardShortcutsDialog.svelte";
-  import PluginManagerDialog from "./dialogs/PluginManagerDialog.svelte";
 </script>
 
 <UpdateAvailableDialog bind:show={$showUpdateAvailableDialog} />
@@ -29,7 +27,6 @@
   bind:isOpen={$showShortcuts}
   bind:settings={$settingsStore}
 />
-<PluginManagerDialog bind:isOpen={$showPluginManager} />
 
 {#if $showFileManager}
   <FileManager bind:isOpen={$showFileManager} bind:settings={$settingsStore} />

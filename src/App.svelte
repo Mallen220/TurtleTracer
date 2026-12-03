@@ -23,7 +23,6 @@
   import WhatsNewDialog from "./lib/components/whats-new/WhatsNewDialog.svelte";
   import ExportCodeDialog from "./lib/components/dialogs/ExportCodeDialog.svelte";
   import StrategySheetPreview from "./lib/components/dialogs/StrategySheetPreview.svelte";
-  import DialogHost from "./lib/components/DialogHost.svelte";
   import FeedbackDialog from "./lib/components/dialogs/FeedbackDialog.svelte";
   import RatingDialog from "./lib/components/dialogs/RatingDialog.svelte";
 
@@ -81,10 +80,7 @@
     startRatingChecks,
     tryShowRatingDialog,
   } from "./lib/usageTracking";
-  import { PluginManager } from "./lib/pluginManager";
-  import { themesStore } from "./lib/pluginsStore";
   import { registerCoreUI } from "./lib/coreRegistrations";
-  import { componentRegistry } from "./lib/registries";
   import { applyTheme, applyFontSize } from "./lib/appearance";
   import { loadSettings, saveSettings } from "./utils/settingsPersistence";
   import { createHistory, type AppState } from "./utils/history";
@@ -121,19 +117,10 @@
   import type { Line } from "./types/index";
   import pkg from "../package.json";
 
-  // Register Default Components/Tabs
+  // Register built-in actions and exporters
   registerCoreUI();
 
   const electronAPI = getElectronAPI();
-
-  // Plugins can replace these components.
-  const NavbarComponent = $derived($componentRegistry.Navbar || Navbar);
-  const FieldRendererComponent = $derived(
-    $componentRegistry.FieldRenderer || FieldRenderer,
-  );
-  const ControlTabComponent = $derived(
-    $componentRegistry.ControlTab || ControlTab,
-  );
 
   const layout = new FieldLayout(() => $isPresentationMode);
   const playback = new Playback();
@@ -454,7 +441,6 @@
   });
 
   async function startUp() {
-    if (!isBrowser) await PluginManager.init();
     void loadDesktopToken();
 
     const savedSettings = await loadSettings();
@@ -579,7 +565,7 @@
 
   $effect(() => {
     if (!settings) return;
-    applyTheme(settings, $themesStore);
+    applyTheme(settings);
     applyFontSize(settings);
   });
 
@@ -682,10 +668,7 @@
   // Opens the export dialog when something sets `exportDialogState`.
   $effect(() => {
     if ($exportDialogState.isOpen && exportDialog) {
-      exportDialog.openWithFormat(
-        $exportDialogState.format,
-        $exportDialogState.exporterName,
-      );
+      exportDialog.openWithFormat($exportDialogState.format);
       // Reset the trigger so Svelte reactivity doesn't re-open it unintentionally
       exportDialogState.update((s) => ({ ...s, isOpen: false }));
     }
@@ -815,7 +798,6 @@
   bind:shapes={$shapesStore}
 />
 
-<DialogHost />
 <BatchProgressDialog />
 <FeedbackDialog />
 <RatingDialog />
@@ -832,26 +814,15 @@
   {#if !$isPresentationMode}
     <div class="flex-none z-50" role="banner">
       <h1 class="sr-only">Turtle Tracer</h1>
-      <NavbarComponent
-        bind:lines={$linesStore}
-        bind:startPoint={$startPointStore}
-        bind:shapes={$shapesStore}
-        bind:sequence={$sequenceStore}
+      <Navbar
         bind:settings={$settingsStore}
         {robotLength}
         {robotWidth}
         bind:showSidebar={layout.showSidebar}
         isLargeScreen={layout.isLargeScreen}
         saveProject={handleSaveProject}
-        resetProject={handleResetProject}
         {saveFileAs}
         exportGif={() => showExportGif.set(true)}
-        {undoAction}
-        {redoAction}
-        {recordChange}
-        {canUndo}
-        {canRedo}
-        {history}
       />
     </div>
   {/if}
@@ -899,7 +870,7 @@
             title="Field workspace tutorial target"
             tabindex={$startTutorial ? 0 : -1}
           ></button>
-          <FieldRendererComponent
+          <FieldRenderer
             bind:this={fieldRenderer}
             width={layout.fieldRenderWidth}
             height={layout.fieldRenderHeight}
@@ -952,7 +923,7 @@
           ></div>
         {/if}
 
-        <ControlTabComponent
+        <ControlTab
           bind:this={controlTabRef}
           bind:playing={$playingStore}
           play={playback.play}

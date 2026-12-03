@@ -7,7 +7,6 @@
   import SettingsItem from "../../dialogs/SettingsItem.svelte";
   import type { Settings } from "../../../../types/index";
   import {
-    showPluginManager,
     showShortcuts,
     startTutorial,
     notification,
@@ -260,23 +259,6 @@
   </SettingsItem>
 
   {#if !isBrowser}
-    <SettingsItem
-      label="Plugin Manager"
-      description="Manage installed plugins"
-      {searchQuery}
-      layout="row"
-    >
-      <button
-        onclick={() => {
-          isOpen = false;
-          showPluginManager.set(true);
-        }}
-        class={ui.link}
-      >
-        Open Manager
-      </button>
-    </SettingsItem>
-
     <SettingsItem
       label="Git Integration"
       {...resettable("gitIntegration")}

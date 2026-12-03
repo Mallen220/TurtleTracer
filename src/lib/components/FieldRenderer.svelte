@@ -18,17 +18,10 @@
     fieldPan,
     fieldPointer,
     hoveredMarkerId,
-    fieldViewStore,
-    pluginRedrawTrigger,
     notification,
     showRobot,
     isDrawingMode,
   } from "../../stores";
-  import {
-    hookRegistry,
-    fieldContextMenuRegistry,
-    fieldRenderRegistry,
-  } from "../registries";
   import ContextMenu from "./tools/ContextMenu.svelte";
   import VelocityTooltip from "./VelocityTooltip.svelte";
   import {
@@ -174,7 +167,6 @@
 
   let twoElement: HTMLDivElement | undefined = $state();
   let wrapperDiv: HTMLDivElement | undefined = $state();
-  let overlayContainer: HTMLDivElement | undefined = $state();
 
   // Smart Snapping State
   let snapGuides: InstanceType<typeof Two.Line>[] = $state([]);
@@ -249,9 +241,6 @@
     }
     scene = new FieldScene(two);
 
-    // Trigger hook for plugins to initialize overlays
-    hookRegistry.run("fieldOverlayInit", overlayContainer);
-
     interactionController = new FieldInteractionController({
       domElement: two!.renderer.domElement,
       getWrapperDiv: () => wrapperDiv,
@@ -320,17 +309,12 @@
 
     const menu = buildContextMenuForEvent({
       event: e,
-      containerRect: twoElement!.getBoundingClientRect(),
-      fieldRotation: settings.fieldRotation || 0,
-      xInvert: editX.invert,
-      yInvert: editY.invert,
       currentElem: interactionController?.getCurrentElem() || null,
       multiSelectedPointIds: $multiSelectedPointIds,
       startPoint,
       lines,
       shapes,
       settings,
-      registryItems: get(fieldContextMenuRegistry),
       callbacks: createContextMenuStoreCallbacks({
         onRecordChange,
         linesStore,
@@ -377,9 +361,6 @@
   );
   let x = $derived(scales.x);
   let y = $derived(scales.y);
-  $effect(() => {
-    fieldViewStore.set({ xScale: x, yScale: y, width, height });
-  });
   let lines = $derived($linesStore);
   let sequencedLines = $derived(
     $sequenceStore
@@ -664,14 +645,6 @@
   // Render Loop
   $effect(() => {
     if (!scene) return;
-    const fieldRenderers = $fieldRenderRegistry;
-    $pluginRedrawTrigger; // Subscribe to plugin redraw requests
-    if (fieldRenderers.length > 0) {
-      // Plugins have always been redrawn on every frame of playback, so
-      // anything they draw at the robot keeps following it.
-      $percentStore;
-      robotXY;
-    }
     scene.sync({
       width,
       height,
@@ -683,7 +656,6 @@
         "collision-group": collisionElements,
         "snap-group": showEditingAids ? snapGuides : [],
       },
-      fieldRenderers,
     });
   });
 </script>
@@ -709,13 +681,6 @@
     style:transform={`rotate(${settings.fieldRotation || 0}deg)`}
     style:transition="transform 0.3s ease-in-out"
   >
-    <!-- Plugin Overlay Container -->
-    <div
-      bind:this={overlayContainer}
-      id="field-overlay-layer"
-      class="absolute inset-0 pointer-events-none z-30"
-    ></div>
-
     {#if isLiveTelemetryVisible}
       <LiveFieldLayer {x} {y} {width} {height} />
       <svg

@@ -32,8 +32,6 @@
     repoKey,
   } from "../utils/github/paths";
   import { githubRepos } from "../utils/github/repos";
-  import { customExportersStore } from "./pluginsStore";
-  import { navbarActionRegistry } from "./registries";
   import { menuNavigation } from "./actions/menuNavigation";
   import ValidationButton from "./components/tools/ValidationButton.svelte";
   import { ui } from "./ui";
@@ -99,12 +97,9 @@
     return `${seconds.toFixed(2)}s`;
   }
 
-  function handleExport(
-    format: "java" | "points" | "sequential" | "json" | "custom",
-    exporterName?: string,
-  ) {
+  function handleExport(format: "java" | "points" | "sequential" | "json") {
     exportMenuOpen = false;
-    exportDialogState.set({ isOpen: true, format, exporterName });
+    exportDialogState.set({ isOpen: true, format });
   }
 
   /** The plain OpMode, which needs no command library, in either language. */
@@ -179,22 +174,6 @@
       exportMenuOpen = false;
     }
   }
-
-  let leftActions = $derived(
-    $navbarActionRegistry
-      .filter((a) => a.location === "left")
-      .sort((a, b) => (a.order || 0) - (b.order || 0)),
-  );
-  let centerActions = $derived(
-    $navbarActionRegistry
-      .filter((a) => a.location === "center")
-      .sort((a, b) => (a.order || 0) - (b.order || 0)),
-  );
-  let rightActions = $derived(
-    $navbarActionRegistry
-      .filter((a) => !a.location || a.location === "right")
-      .sort((a, b) => (a.order || 0) - (b.order || 0)),
-  );
 
   onMount(() => {
     document.addEventListener("click", handleClickOutside);
@@ -353,18 +332,6 @@
         >
       {/if}
     </div>
-
-    {#each leftActions as action (action.id)}
-      <button
-        title={action.title}
-        aria-label={action.title}
-        onclick={action.onClick}
-        class={ui.iconBtn.neutral}
-      >
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        {@html action.icon}
-      </button>
-    {/each}
   </div>
 
   <!-- Center: Contextual Info -->
@@ -405,18 +372,6 @@
         )}</span
       >
     </div>
-
-    {#each centerActions as action (action.id)}
-      <button
-        title={action.title}
-        aria-label={action.title}
-        onclick={action.onClick}
-        class="{ui.iconBtn.neutral} hidden md:block"
-      >
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        {@html action.icon}
-      </button>
-    {/each}
   {/if}
 
   <!-- Right: Export + Sidebar Toggle -->
@@ -502,39 +457,9 @@
             class={ui.menuItem}
             title="Print Strategy Sheet">Strategy Sheet</button
           >
-
-          {#if $customExportersStore.length > 0}
-            <div class="h-px bg-neutral-200 dark:bg-neutral-700 my-1"></div>
-            <div
-              class="px-4 py-1 text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider"
-            >
-              Plugins
-            </div>
-            {#each $customExportersStore as exporter}
-              <button
-                onclick={() => handleExport("custom", exporter.name)}
-                class={ui.menuItem}
-              >
-                {exporter.name}
-              </button>
-            {/each}
-          {/if}
         </div>
       {/if}
     </div>
-
-    <!-- Plugin Actions (Right) -->
-    {#each rightActions as action (action.id)}
-      <button
-        title={action.title}
-        aria-label={action.title}
-        onclick={action.onClick}
-        class={ui.iconBtn.neutral}
-      >
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        {@html action.icon}
-      </button>
-    {/each}
 
     <!-- Sidebar Toggle (Rightmost) -->
     <button

@@ -29,7 +29,6 @@
     QuestionMarkIcon,
     PhotoIcon,
     ExportGifIcon,
-    PuzzleIcon,
     SearchIcon,
   } from "./icons";
   import SidebarButton from "./SidebarButton.svelte";
@@ -47,7 +46,6 @@
     protractorLockToRobot,
     gridSize,
     executeCommandBus,
-    showPluginManager,
     isPresentationMode,
     showWhatsNew,
     startTutorial,
@@ -107,7 +105,7 @@
   let sidebarExpanded = $derived(settings.sidebarExpanded || false);
 
   // These items don't work in the browser build.
-  const DESKTOP_ONLY = new Set(["pluginManager", "feedback", "autoExportCode"]);
+  const DESKTOP_ONLY = new Set(["feedback", "autoExportCode"]);
 
   let activeSidebarItems = $derived(
     (settings.sidebarItems || SIDEBAR_ITEMS.map((i) => i.id))
@@ -336,12 +334,6 @@
           title: "Presentation Mode",
           active: $isPresentationMode,
           onclick: toggle(isPresentationMode),
-        };
-      case "pluginManager":
-        return {
-          icon: icon ?? PuzzleIcon,
-          title: "Plugin Manager",
-          onclick: () => showPluginManager.set(true),
         };
       case "whatsNew":
         return {

@@ -671,10 +671,6 @@ export interface Notification {
   action?: () => void;
 }
 
-// ------------------------------------------------------------------
-// Plugin System Interfaces
-// ------------------------------------------------------------------
-
 export interface TurtleData {
   startPoint: Point;
   lines: Line[];
@@ -683,244 +679,22 @@ export interface TurtleData {
   extraData?: Record<string, any>;
 }
 
-// Registry Interfaces
-interface Registry<T> {
-  subscribe: (run: (value: any) => void) => () => void;
-  register: (item: T) => void;
-  unregister?: (id: string) => void;
-  get?: (name: string) => any;
-  reset: () => void;
-}
-
-export interface ComponentRegistryState {
-  [key: string]: any;
-}
-
-export interface TabDefinition {
-  id: string;
-  label: string;
-  component: any;
-  icon?: string;
-  iconComponent?: any;
-  order?: number;
-}
-
-export interface NavbarAction {
-  id: string;
-  icon: string; // SVG string
-  title?: string;
-  onClick: () => void;
-  location?: "left" | "right" | "center"; // Where to place it (default right)
-  order?: number;
-}
-
-export type HookCallback = (...args: any[]) => void | Promise<void>;
-
-interface HookRegistry {
-  register: (hookName: string, callback: HookCallback) => void;
-  run: (hookName: string, ...args: any[]) => Promise<void>;
-  clear: () => void;
-}
-
 /** One row of a right-click menu (ContextMenu.svelte). */
 export interface MenuEntry {
   label?: string;
   /** Passed to the menu's `onaction` when there's no `onClick`. */
   action?: string;
   onClick?: () => void;
-  /** A component, or an SVG string from a plugin. */
-  icon?: Component<{ class?: string }> | string;
+  icon?: Component<{ class?: string }>;
   separator?: boolean;
   danger?: boolean;
   disabled?: boolean;
   shortcut?: string;
 }
 
-export interface ContextMenuItem {
-  id: string;
-  label: string;
-  icon?: string; // SVG string
-  onClick: (args: { x: number; y: number }) => void;
-  condition?: (args: { x: number; y: number }) => boolean;
-}
-
-// Writable Store Interface (simplified from Svelte)
-interface Writable<T> {
-  set: (value: T) => void;
-  update: (updater: (value: T) => T) => void;
-  subscribe: (run: (value: T) => void) => () => void;
-}
-
-// Project Store Interface
-interface ProjectStore {
-  startPointStore: Writable<Point>;
-  linesStore: Writable<Line[]>;
-  shapesStore: Writable<Shape[]>;
-  sequenceStore: Writable<SequenceItem[]>;
-  settingsStore: Writable<Settings>;
-  extraDataStore: Writable<Record<string, any>>;
-}
-
 export type ScaleFunction = ((val: number) => number) & {
   invert?: (val: number) => number;
 };
-
-export interface FieldView {
-  xScale: ScaleFunction;
-  yScale: ScaleFunction;
-  width: number;
-  height: number;
-}
-
-interface AppStore {
-  fieldViewStore: Writable<FieldView>;
-  isUnsaved: Writable<boolean>;
-}
-
-export interface DialogDefinition {
-  id: string;
-  component: any;
-  props?: any;
-}
-
-interface PluginMetadata {
-  description?: string;
-  author?: string;
-  version?: string;
-}
-
-export interface PluginGraphicsOptions {
-  x: number;
-  y: number;
-  // Common visual properties
-  color?: string;
-  stroke?: string;
-  strokeWidth?: number;
-  fill?: string;
-  opacity?: number;
-  // Shape specific
-  width?: number; // Rect
-  height?: number; // Rect
-  radius?: number; // Circle
-  text?: string; // Text
-  fontSize?: number; // Text
-  align?: "left" | "center" | "right"; // Text
-  // Path specific
-  points?: { x: number; y: number }[]; // Path/Line
-  closed?: boolean; // Path
-}
-
-export interface PluginGraphicsContext {
-  two: any; // Raw Two instance
-  width: number; // Viewport width
-  height: number; // Viewport height
-
-  // Helpers
-  drawRect(options: PluginGraphicsOptions): any; // Returns Two.Rectangle
-  drawCircle(options: PluginGraphicsOptions): any; // Returns Two.Circle
-  drawLine(options: PluginGraphicsOptions): any; // Returns Two.Line or Path
-  drawText(options: PluginGraphicsOptions): any; // Returns Two.Text
-}
-
-export interface PluginFeature {
-  name: string;
-  navbar?: {
-    icon: string;
-    onClick: () => void;
-    title?: string;
-    location?: "left" | "right" | "center";
-  };
-  contextMenu?: {
-    id?: string;
-    label: string;
-    icon?: string;
-    onClick: (args: { x: number; y: number }) => void;
-    condition?: (args: { x: number; y: number }) => boolean;
-  };
-  render?: (ctx: PluginGraphicsContext) => void;
-}
-
-export interface TurtleAPI {
-  /**
-   * Register a custom code exporter.
-   * @param name The display name of the exporter.
-   * @param handler A function that takes the current project data and returns a string (code) or a Promise that resolves to a string.
-   */
-  registerMetadata(meta: PluginMetadata): void;
-
-  registerExporter(
-    name: string,
-    handler: (data: TurtleData) => string | Promise<string>,
-  ): void;
-
-  /**
-   * Register a custom theme.
-   * @param name The name of the theme.
-   * @param css The CSS string for the theme.
-   */
-  registerTheme(name: string, css: string): void;
-
-  /**
-   * Register a plugin feature (unified registration).
-   * @param feature The feature definition.
-   */
-  registerFeature(feature: PluginFeature): void;
-
-  /**
-   * Get the current snapshot of the project data.
-   */
-  getData(): TurtleData;
-
-  /**
-   * Access internal registries to extend the UI.
-   */
-  registries: {
-    components: any; // ComponentRegistry
-    tabs: Registry<TabDefinition>;
-    navbarActions: Registry<NavbarAction>;
-    hooks: HookRegistry;
-    contextMenuItems: Registry<ContextMenuItem>;
-    actions: Registry<ActionDefinition>;
-  };
-
-  /**
-   * Access internal Svelte stores.
-   */
-  stores: {
-    project: ProjectStore;
-    app: AppStore;
-    get: (store: Writable<any>) => any;
-  };
-
-  /**
-   * UI utilities.
-   */
-  ui: {
-    prompt: (options: {
-      title: string;
-      message: string;
-      defaultText?: string;
-    }) => Promise<string | null>;
-    confirm: (options: {
-      title: string;
-      message: string;
-      confirmText?: string;
-      cancelText?: string;
-    }) => Promise<boolean>;
-    toast: (
-      message: string,
-      type?: "success" | "warning" | "error" | "info",
-      timeout?: number,
-    ) => void;
-  };
-
-  /**
-   * Graphics utilities.
-   */
-  graphics: {
-    requestRedraw: () => void;
-  };
-}
 
 // Telemetry Types
 export interface RobotPose {
@@ -993,8 +767,6 @@ export interface CodeExportContext {
   stateStep?: number; // For state machine generation
   indent?: string;
   variableName?: string;
-  /** @deprecated Use targetLibrary. Kept so existing plugins keep working. */
-  isNextFTC?: boolean;
   targetLibrary?: CommandLibraryId; // For sequential generation target
   language?: CodeLanguage;
   /**
@@ -1104,13 +876,6 @@ export interface ActionDefinition {
     item: SequenceItem,
     context: CodeExportContext,
   ) => string;
-
-  /**
-   * Whether toJavaCode and toSequentialCommand write Kotlin when the context
-   * asks for it. Kotlin exports leave a TODO comment in place of actions
-   * without it.
-   */
-  supportsKotlin?: boolean;
 
   /**
    * Calculate timeline events and duration for this action.
@@ -1247,13 +1012,6 @@ export interface ElectronAPI {
   getAppVersion?: () => Promise<string>;
   isWindowsStore?: () => Promise<boolean>;
   openExternal?: (url: string) => Promise<boolean>;
-
-  // Plugin System
-  listPlugins?: () => Promise<any[]>;
-  readPlugin?: (filename: string) => Promise<string>;
-  deletePlugin?: (filename: string) => Promise<boolean>;
-  openPluginsFolder?: () => Promise<void>;
-  transpilePlugin?: (code: string) => Promise<string>;
 
   // Telemetry
   telemetry?: ElectronTelemetryAPI;

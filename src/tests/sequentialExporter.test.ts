@@ -9,7 +9,6 @@ vi.mock("prettier-plugin-java", () => ({ default: {} }));
 
 import { generateSequentialCommandCode } from "../lib/exporters/sequentialExporter";
 import { registerCoreUI } from "../lib/coreRegistrations";
-import { actionRegistry } from "../lib/actionRegistry";
 import type {
   CodeLanguage,
   CommandLibraryId,
@@ -790,30 +789,5 @@ describe("generateSequentialCommandCode in Kotlin", () => {
       { hardcode: true },
     );
     expect(code).toContain(String.raw`NamedCommands.getCommand("\$cash")`);
-  });
-
-  it("leaves a TODO where a plugin action can't write Kotlin", async () => {
-    actionRegistry.register({
-      kind: "javaOnly",
-      label: "Java Only",
-      component: null,
-      toSequentialCommand: () => "new JavaOnlyCommand()",
-    });
-    try {
-      const sequence = [
-        { kind: "path", lineId: "a" },
-        { kind: "javaOnly", id: "j" },
-        { kind: "path", lineId: "b" },
-      ] as SequenceItem[];
-      const code = await kotlin(scoreAndPark(), { sequence });
-      expect(code).toContain("// TODO: Java Only has no Kotlin export yet.");
-      expect(code).not.toContain("JavaOnlyCommand");
-      // Java still gets it.
-      expect(await generate(scoreAndPark(), { sequence })).toContain(
-        "new JavaOnlyCommand()",
-      );
-    } finally {
-      actionRegistry.unregister?.("javaOnly");
-    }
   });
 });

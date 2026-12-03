@@ -22,14 +22,9 @@ describe("command library registry", () => {
     expect(getCommandLibrary(null).id).toBe(DEFAULT_COMMAND_LIBRARY);
   });
 
-  it("picks the library for an action context, honouring legacy isNextFTC", () => {
+  it("picks the library for an action context", () => {
     expect(libraryForContext({ targetLibrary: "Ivy" }).id).toBe("Ivy");
-    expect(libraryForContext({ isNextFTC: true }).id).toBe("NextFTC");
     expect(libraryForContext({}).id).toBe("SolversLib");
-    // targetLibrary wins when both are present.
-    expect(
-      libraryForContext({ targetLibrary: "Ivy", isNextFTC: true }).id,
-    ).toBe("Ivy");
   });
 
   it("gives actions the commands for their context's library and language", () => {
@@ -42,9 +37,10 @@ describe("command library registry", () => {
       ),
     ).toBe("Commands.waitMs(500.0)");
     expect(
-      commandsForContext({ isNextFTC: true, language: "kotlin" }).instant(
-        "{ a(); }",
-      ),
+      commandsForContext({
+        targetLibrary: "NextFTC",
+        language: "kotlin",
+      }).instant("{ a(); }"),
     ).toBe("InstantCommand { a(); }");
   });
 });

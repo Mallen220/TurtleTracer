@@ -16,7 +16,6 @@
     FolderIcon,
   } from "../icons";
   import { ui } from "../../ui";
-  import { customExportersStore } from "../../pluginsStore";
   import { isSupportedProjectFileName } from "../../../utils/fileExtensions";
   import { isMac } from "../../../utils/platform";
 
@@ -61,7 +60,7 @@
   }: Props = $props();
 
   // The same formats as the Export menu in the navbar.
-  const exportGroups = $derived([
+  const exportGroups = [
     [
       ["java", "Java Code"],
       ["kotlin", "Kotlin Code"],
@@ -74,8 +73,7 @@
       ["gif", "Export Animated"],
       ["strategy", "Strategy Sheet"],
     ],
-    $customExportersStore.map((e) => [`custom:${e.name}`, e.name]),
-  ]);
+  ];
 
   const fileManagerName = isMac
     ? "Finder"
