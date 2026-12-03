@@ -184,6 +184,20 @@ describe("mergeSettings", () => {
     }
   });
 
+  it("moves the old pink themes to Dark Pink", () => {
+    for (const theme of ["Pink Plugin Theme", "Pink"]) {
+      expect(mergeSettings({ theme }).theme).toBe("Dark Pink");
+    }
+  });
+
+  it("falls back to auto when the theme no longer exists", () => {
+    expect(mergeSettings({ theme: "Some Plugin Theme" }).theme).toBe("auto");
+    expect(mergeSettings({ theme: "Solarized Light" }).theme).toBe(
+      "Solarized Light",
+    );
+    expect(mergeSettings({ theme: "dark" }).theme).toBe("dark");
+  });
+
   it("drops unknown keys and ignores null or undefined values", () => {
     const merged = mergeSettings({
       xVelocity: 12,

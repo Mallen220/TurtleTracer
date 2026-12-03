@@ -1,7 +1,6 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import { describe, expect, it } from "vitest";
-import resolveConfig from "tailwindcss/resolveConfig";
-import tailwindConfig from "../../tailwind.config.js";
+import colors from "tailwindcss/colors";
 import { ui } from "../lib/ui";
 
 /**
@@ -14,7 +13,9 @@ import { ui } from "../lib/ui";
  */
 
 type RGB = [number, number, number];
-const palette = resolveConfig(tailwindConfig as never).theme.colors as Record<
+// The config only routes these colours through CSS variables, so the default
+// palette is Tailwind's.
+const palette = colors as unknown as Record<
   string,
   string | Record<string, string>
 >;

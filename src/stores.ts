@@ -3,7 +3,6 @@ import { writable, derived, get } from "svelte/store";
 import type {
   CollisionMarker,
   Notification,
-  FieldView,
   UpdateData,
   CommandPaletteCommand,
 } from "./types";
@@ -25,7 +24,6 @@ export const fieldPointer = writable<{ x: number; y: number } | null>(null);
 export const showShortcuts = writable(false);
 export const showSettings = writable(false);
 export const settingsActiveTab = writable("general");
-export const showPluginManager = writable(false);
 export const showTelemetryDialog = writable(false);
 export const isPresentationMode = writable(false);
 export const showWhatsNew = writable(false);
@@ -61,8 +59,7 @@ export const showHistory = writable(false);
 export const showTransformDialog = writable(false);
 export const exportDialogState = writable<{
   isOpen: boolean;
-  format: "java" | "points" | "sequential" | "json" | "custom";
-  exporterName?: string;
+  format: "java" | "points" | "sequential" | "json";
 }>({ isOpen: false, format: "java" });
 
 // Global command execution bus
@@ -97,7 +94,6 @@ export const fileManagerNewFileMode = writable(false);
 const dialogStores = {
   settings: showSettings,
   fileManager: showFileManager,
-  pluginManager: showPluginManager,
   shortcuts: showShortcuts,
   exportImage: showExportImage,
   whatsNew: showWhatsNew,
@@ -116,7 +112,6 @@ export const isAnyDialogOpen = derived(
   [
     showSettings,
     showFileManager,
-    showPluginManager,
     showShortcuts,
     showExportImage,
     showWhatsNew,
@@ -130,7 +125,7 @@ export const isAnyDialogOpen = derived(
     showHistory,
     exportDialogState,
   ],
-  (dialogs) => dialogs.slice(0, 14).some(Boolean) || dialogs[14].isOpen,
+  (dialogs) => dialogs.some((d) => (typeof d === "boolean" ? d : d.isOpen)),
 );
 
 /**
@@ -216,14 +211,4 @@ export const gitStatusStore = writable<Record<string, string>>({});
 // Tutorial Trigger
 export const startTutorial = writable(false);
 
-// Field View State (exposed for plugins)
-export const fieldViewStore = writable<FieldView>({
-  xScale: (v) => v,
-  yScale: (v) => v,
-  width: 0,
-  height: 0,
-});
-
-// Plugin Redraw Trigger
-export const pluginRedrawTrigger = writable(0);
 export const dimmedLinesStore = writable<string[]>([]);

@@ -7,10 +7,9 @@
   let dialog: ExportCodeDialog | undefined = $state();
 
   export function openWithFormat(
-    format: "java" | "points" | "sequential" | "json" | "custom",
-    name?: string,
+    format: "java" | "points" | "sequential" | "json",
   ) {
-    return dialog!.openWithFormat(format, name);
+    return dialog!.openWithFormat(format);
   }
   export const isDialogOpen = () => isOpen;
 </script>

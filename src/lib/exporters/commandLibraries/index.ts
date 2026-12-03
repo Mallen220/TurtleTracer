@@ -35,23 +35,16 @@ export function getCommandLibrary(id?: string | null): CommandLibrary {
   );
 }
 
-/**
- * The library for an action's export context. Plugins written before
- * targetLibrary existed only set isNextFTC.
- */
+/** The library for an action's export context. */
 export function libraryForContext(context: {
   targetLibrary?: CommandLibraryId;
-  isNextFTC?: boolean;
 }): CommandLibrary {
-  return getCommandLibrary(
-    context.targetLibrary ?? (context.isNextFTC ? "NextFTC" : undefined),
-  );
+  return getCommandLibrary(context.targetLibrary);
 }
 
 /** How an action builds commands for its export context's library and language. */
 export function commandsForContext(context: {
   targetLibrary?: CommandLibraryId;
-  isNextFTC?: boolean;
   language?: CodeLanguage;
 }): CommandVocabulary {
   return libraryForContext(context)[context.language ?? "java"].commands;

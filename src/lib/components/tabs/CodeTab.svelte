@@ -36,7 +36,6 @@
   } from "../../../utils/htmlHighlighter";
   import LoadingSpinner from "../common/LoadingSpinner.svelte";
   import pkg from "../../../../package.json";
-  import { customExportersStore } from "../../pluginsStore";
   import { CogIcon, DownloadIcon, CheckIcon, ClipboardIcon } from "../icons";
   import { ui } from "../../ui";
 
@@ -95,9 +94,7 @@
   let code = $state("");
   let previousCode = "";
   let isGenerating = $state(false);
-  let format = $state<"java" | "sequential" | "points" | "json" | "custom">(
-    "java",
-  );
+  let format = $state<"java" | "sequential" | "points" | "json">("java");
   let targetLibrary: CommandLibraryId = $state("SolversLib");
   // The OpMode and sequential exports can be written in either language.
   let kotlinCode = $derived(
@@ -105,7 +102,7 @@
       settings?.codeLanguage === "kotlin",
   );
   let downloadExt = $derived(
-    format === "points" || format === "custom"
+    format === "points"
       ? "txt"
       : format === "json"
         ? "turt"
@@ -178,21 +175,12 @@
             { startPoint, lines, shapes, sequence, extraData: $extraDataStore },
             settingsObj,
           );
-        } else if (format === "custom") {
-          const exporters = get(customExportersStore);
-          if (exporters.length > 0) {
-            newCode =
-              "// Select a custom exporter in Auto Export settings to preview its code.";
-          } else {
-            newCode = "// No custom exporters available.";
-          }
         }
       }
 
       let codeLanguage = kotlinCode ? "kotlin" : "java";
       if (format === "points") codeLanguage = "plaintext";
       if (format === "json") codeLanguage = "json";
-      if (format === "custom") codeLanguage = "plaintext";
 
       // If first run, just set it
       if (code) {

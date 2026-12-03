@@ -11,7 +11,6 @@ export { default as SaveIcon } from "./SaveIcon.svelte";
 export { default as DownloadIcon } from "./DownloadIcon.svelte";
 export { default as MagnetIcon } from "./MagnetIcon.svelte";
 export { default as FolderIcon } from "./FolderIcon.svelte";
-export { default as PuzzleIcon } from "./PuzzleIcon.svelte";
 export { default as ListIcon } from "./ListIcon.svelte";
 export { default as ArrowRightIcon } from "./ArrowRightIcon.svelte";
 export { default as CodeIcon } from "./CodeIcon.svelte";

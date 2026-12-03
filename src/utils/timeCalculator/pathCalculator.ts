@@ -325,7 +325,7 @@ class TimelineBuilder {
     const chains = calculateGlobalChainMeta(seq, this.lines, this.lastPoint);
 
     seq.forEach((item, idx) => {
-      // Waits, turns and plugin actions time themselves.
+      // Waits and turns time themselves.
       const action = actionRegistry.get(item.kind);
       if (action?.calculateTime) {
         const res = action.calculateTime(item, {

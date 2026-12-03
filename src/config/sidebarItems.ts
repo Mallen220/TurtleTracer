@@ -32,7 +32,6 @@ import {
   FollowRobotIcon,
   ShowTelemetryTabIcon,
   PresentationModeIcon,
-  PuzzleIcon,
   QuestionMarkIcon,
   PhotoIcon,
   ExportGifIcon,
@@ -264,12 +263,6 @@ export const SIDEBAR_ITEMS: SidebarItemConfig[] = [
     label: "Presentation Mode",
     type: "system",
     iconComponent: PresentationModeIcon,
-  },
-  {
-    id: "pluginManager",
-    label: "Plugin Manager",
-    type: "system",
-    iconComponent: PuzzleIcon,
   },
   {
     id: "whatsNew",

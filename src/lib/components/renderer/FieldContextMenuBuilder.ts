@@ -8,7 +8,6 @@ import type {
   SequenceItem,
   KeyBinding,
   MenuEntry,
-  ContextMenuItem,
 } from "../../../types";
 import { toUser } from "../../../utils/coordinates";
 import { getDisplayShortcut } from "../../../utils/shortcuts";
@@ -19,7 +18,6 @@ import {
   type ParsedPoint,
   type ParsedObstacle,
 } from "./ElementIdParser";
-import { getTransformedCoordinates } from "./CoordinateTransform";
 import { makeId } from "../../../utils/nameGenerator";
 
 export interface BuildContextMenuCallbacks {
@@ -46,8 +44,6 @@ export interface BuildContextMenuParams {
   lines: Line[];
   shapes: Shape[];
   settings: Settings;
-  fieldCoordinates: { x: number; y: number };
-  registryItems?: ContextMenuItem[];
   callbacks: BuildContextMenuCallbacks;
 }
 
@@ -109,7 +105,7 @@ function headingModeItems(
 
 /**
  * Builds the context menu items for the FieldRenderer based on the target element,
- * current multi-selection state, registry contributions, and field click position.
+ * and current multi-selection state.
  */
 export function buildFieldContextMenuItems(
   params: BuildContextMenuParams,
@@ -121,8 +117,6 @@ export function buildFieldContextMenuItems(
     lines,
     shapes,
     settings,
-    fieldCoordinates,
-    registryItems,
     callbacks,
   } = params;
 
@@ -308,34 +302,8 @@ export function buildFieldContextMenuItems(
     }
   }
 
-  // Handle empty space or append global actions
+  // Empty space gets the global actions
   if (menuItems.length === 0) {
-    if (registryItems && registryItems.length > 0) {
-      const validItems = registryItems.filter((item) => {
-        if (item.condition) {
-          return item.condition(fieldCoordinates);
-        }
-        return true;
-      });
-
-      if (validItems.length > 0) {
-        menuItems.push(
-          ...validItems.map((item) => ({
-            label: item.label,
-            icon: item.icon,
-            onClick: () => {
-              item.onClick(fieldCoordinates);
-              callbacks.closeContextMenu();
-            },
-          })),
-        );
-      }
-    }
-
-    // Add global actions
-    if (menuItems.length > 0) {
-      menuItems.push({ separator: true });
-    }
     menuItems.push({
       label: "Transform Path",
       shortcut: getDisplayShortcut("toggleTransformDialog", keyBindings),
@@ -351,17 +319,12 @@ export function buildFieldContextMenuItems(
 
 export interface OpenContextMenuParams {
   event: MouseEvent;
-  containerRect: DOMRect;
-  fieldRotation: number;
-  xInvert: (px: number) => number;
-  yInvert: (py: number) => number;
   currentElem: string | null;
   multiSelectedPointIds: string[];
   startPoint: Point;
   lines: Line[];
   shapes: Shape[];
   settings: Settings;
-  registryItems: ContextMenuItem[];
   callbacks: BuildContextMenuCallbacks;
 }
 
@@ -371,28 +334,12 @@ export interface OpenContextMenuResult {
   y: number;
 }
 
-/**
- * Transforms client event coordinates into field coordinates and builds context menu items.
- */
+/** Builds the context menu items, placed where the menu was opened. */
 export function buildContextMenuForEvent(
   params: OpenContextMenuParams,
 ): OpenContextMenuResult | null {
-  const { event, containerRect, fieldRotation, xInvert, yInvert, ...rest } =
-    params;
-  const transformed = getTransformedCoordinates(
-    event.clientX,
-    event.clientY,
-    containerRect,
-    fieldRotation,
-  );
-  const fieldCoordinates = {
-    x: xInvert(transformed.x),
-    y: yInvert(transformed.y),
-  };
-  const items = buildFieldContextMenuItems({
-    ...rest,
-    fieldCoordinates,
-  });
+  const { event, ...rest } = params;
+  const items = buildFieldContextMenuItems(rest);
   if (items.length === 0) return null;
   return {
     items,

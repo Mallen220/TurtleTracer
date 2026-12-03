@@ -4,7 +4,7 @@ import { computePathStatistics } from "../utils/pathStatistics";
 import { DEFAULT_SETTINGS } from "../config/defaults";
 import type { Line, Point, SequenceItem, Settings } from "../types";
 
-// A travel event with no motion profile, as a plugin's own timeline might have.
+// A travel event with no motion profile.
 vi.mock("../utils/timeCalculator", async (original) => {
   const real = await original<typeof import("../utils/timeCalculator")>();
   return {

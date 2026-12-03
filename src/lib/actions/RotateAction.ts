@@ -126,7 +126,6 @@ export const RotateAction: ActionDefinition = {
   },
 
   // Both exports are written through helpers that know Kotlin too.
-  supportsKotlin: true,
 
   toSequentialCommand: (
     item: SequenceItem,

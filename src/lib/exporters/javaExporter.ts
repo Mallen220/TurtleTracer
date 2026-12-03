@@ -169,17 +169,6 @@ function stateMachineCode(
 
   for (const item of sequence) {
     const action = actionRegistry.get(item.kind);
-    if (action?.toJavaCode && kotlin && !action.supportsKotlin) {
-      // Its Java wouldn't compile here, so the state is only passed through.
-      code += stateCase(
-        state,
-        `// TODO: ${action.label} has no Kotlin export yet.
-          setPathState(${state + 1});`,
-        language,
-      );
-      state += 1;
-      continue;
-    }
     if (action?.toJavaCode) {
       const res = action.toJavaCode(item, {
         stateStep: state,

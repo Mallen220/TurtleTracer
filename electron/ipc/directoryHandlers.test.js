@@ -100,12 +100,12 @@ describe("choosing folders", () => {
   it("saving the folder keeps the other settings", async () => {
     await call("directory:save-settings", {
       autoPathsDirectory: "",
-      plugins: { "a.js": true },
+      other: { kept: true },
     });
     mocks.chosen = path.join(root, "x");
     await call("file:set-directory");
     const settings = await call("directory:get-settings");
-    expect(settings.plugins).toEqual({ "a.js": true });
+    expect(settings.other).toEqual({ kept: true });
     expect(settings.autoPathsDirectory).toBe(mocks.chosen);
     expect(await fs.readdir(mocks.userData)).toEqual([
       "directory-settings.json",

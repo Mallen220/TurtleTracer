@@ -2,7 +2,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { generateJavaCode } from "../lib/exporters/javaExporter";
 import { registerCoreUI } from "../lib/coreRegistrations";
-import { actionRegistry } from "../lib/actionRegistry";
 import type { Line, Point, SequenceItem } from "../types";
 
 beforeAll(() => registerCoreUI());
@@ -110,28 +109,5 @@ describe("the OpMode export in Kotlin", () => {
     const code = await kotlin({ full: false });
     expect(code).toContain("class Paths {");
     expect(code).not.toContain("OpMode");
-  });
-
-  it("leaves a TODO state where a plugin action can't write Kotlin", async () => {
-    actionRegistry.register({
-      kind: "javaOnlyState",
-      label: "Java Only",
-      component: null,
-      toJavaCode: () => ({ code: "case 9: weird(); break;", stepsUsed: 1 }),
-    });
-    try {
-      const code = await kotlin({
-        seq: [{ kind: "javaOnlyState", id: "j" } as any, sequence[0]!],
-      });
-      expect(code).toContain(
-        "0 -> {\n                // TODO: Java Only has no Kotlin export yet.\n                setPathState(1)",
-      );
-      expect(code).not.toContain("weird()");
-      expect(code).toContain(
-        "1 -> {\n                follower.follow(paths.Score)",
-      );
-    } finally {
-      actionRegistry.unregister("javaOnlyState");
-    }
   });
 });

@@ -61,7 +61,6 @@
     type OpenedRepo,
     type UpdateResult,
   } from "../utils/github/repos";
-  import { hookRegistry } from "./registries";
   import FileManagerToolbar from "./components/filemanager/FileManagerToolbar.svelte";
   import FileManagerBreadcrumbs from "./components/filemanager/FileManagerBreadcrumbs.svelte";
   import FileList from "./components/filemanager/FileList.svelte";
@@ -778,7 +777,6 @@
       newName = `${base}${n}${DEFAULT_PROJECT_EXTENSION}`;
     }
 
-    await hookRegistry.run("onSave", data);
     const newPath = joinPath(currentDirectory, newName);
     await electronAPI!.writeFile(newPath, JSON.stringify(data, null, 2));
     filePreviews.reload(newPath);

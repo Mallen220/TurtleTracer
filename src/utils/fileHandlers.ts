@@ -58,7 +58,6 @@ import {
 } from "./github/rules";
 import { githubRepos, StaleFileError } from "./github/repos";
 import { javaClassName } from "../lib/exporters/javaFormat";
-import { hookRegistry } from "../lib/registries";
 import pkg from "../../package.json";
 import { pathInMessage } from "./messagePaths";
 
@@ -188,16 +187,9 @@ async function buildProjectFile(targetPath?: string) {
   return data;
 }
 
-/** Project data to save at `targetPath`, after plugins' onSave hooks have run. */
-async function projectFileForSave(targetPath: string) {
-  const data = await buildProjectFile(targetPath);
-  await hookRegistry.run("onSave", data);
-  return data;
-}
-
 /** Writes the project to `path` without making it the open file. */
 export async function writeProjectCopy(path: string) {
-  const data = await projectFileForSave(path);
+  const data = await buildProjectFile(path);
   await getElectronAPI()!.writeFile(path, JSON.stringify(data, null, 2));
 }
 
@@ -373,7 +365,7 @@ export async function saveProject({
     targetPath = ensureDefaultProjectExtension(targetPath);
 
     ensureIds();
-    const projectData = await projectFileForSave(targetPath);
+    const projectData = await buildProjectFile(targetPath);
 
     const savedPath = await writeProjectFile(
       JSON.stringify(projectData, null, 2),

@@ -20,7 +20,6 @@ import {
   resolvedLinesStore,
 } from "../lib/projectStore";
 import { notification, currentFilePath } from "../stores";
-import { hookRegistry } from "../lib/registries";
 import { DEFAULT_SETTINGS } from "../config/defaults";
 import { getDefaultStartPoint } from "../config";
 import type {
@@ -224,7 +223,6 @@ describe("loadProjectData", () => {
   });
   afterEach(() => {
     delete (globalThis as any).electronAPI;
-    hookRegistry.reset();
     vi.restoreAllMocks();
   });
 
@@ -271,14 +269,6 @@ describe("loadProjectData", () => {
     expect(() => linesStore.set([b])).not.toThrow();
     stop();
     expect(seen).toHaveLength(2);
-  });
-
-  it("lets plugins change the data before it is loaded", async () => {
-    hookRegistry.register("onLoad", (data: any) => {
-      data.lines = [plainLine("from-plugin", 5)];
-    });
-    await loadProjectData({ lines: [plainLine("a", 10)] });
-    expect(get(linesStore).map((l) => l.id)).toEqual(["from-plugin"]);
   });
 
   it("removes the ' (2)' suffix that was added to keep linked names unique", async () => {

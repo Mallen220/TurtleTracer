@@ -49,14 +49,6 @@ vi.mock("../../../stores", async () => {
   };
 });
 
-// Mock pluginsStore
-vi.mock("../../pluginsStore", async () => {
-  const { writable } = await import("svelte/store");
-  return {
-    customExportersStore: writable([]),
-  };
-});
-
 // Mock projectStore
 vi.mock("../../../lib/projectStore", async () => {
   const { writable } = await import("svelte/store");

@@ -147,15 +147,9 @@ export async function generateSequentialCommandCode(
     // Registry Check
     const action = actionRegistry.get(item.kind);
     if (action?.toSequentialCommand) {
-      if (kotlin && !action.supportsKotlin) {
-        // Its Java wouldn't compile here; a line comment is a valid argument gap.
-        commands.push(`// TODO: ${action.label} has no Kotlin export yet.`);
-        return;
-      }
       commands.push(
         action.toSequentialCommand(item, {
           targetLibrary: library.id,
-          isNextFTC: library.id === "NextFTC",
           language,
           allianceMirroring: mirror,
         }),

@@ -1,5 +1,6 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import { DEFAULT_SETTINGS } from "../config/defaults";
+import { isKnownTheme } from "./builtInThemes";
 import { getElectronAPI as getPlatformElectronAPI } from "./platform";
 import type {
   ElectronAPI,
@@ -100,7 +101,8 @@ function mergeKeyBindings(stored: KeyBinding[]): KeyBinding[] {
   const storedById = new Map(stored.map((b) => [b.id, b]));
   const defaultIds = new Set(defaults.map((d) => d.id));
   return [
-    ...defaults.map((d) => ({ ...d, ...storedById.get(d.id) })),
+    // Only the key is the user's; names and actions follow the app.
+    ...defaults.map((d) => ({ ...d, key: storedById.get(d.id)?.key ?? d.key })),
     ...stored.filter((b) => !defaultIds.has(b.id)),
   ];
 }
@@ -139,6 +141,9 @@ export function mergeSettings(source: unknown): Settings {
       merged[key] = value;
     }
   }
+  // The pink plugin theme is built in now. Themes from removed plugins are gone.
+  if (merged.theme === "Pink Plugin Theme") merged.theme = "Pink";
+  if (!isKnownTheme(merged.theme)) merged.theme = "auto";
   return merged;
 }
 

@@ -3,8 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { CollisionMarker } from "../../types";
 import { render } from "@testing-library/svelte";
 import FieldRenderer from "./FieldRenderer.svelte";
-import { get } from "svelte/store";
-import { fieldViewStore } from "../../stores";
 import * as d3 from "d3";
 import { generateCollisionElements } from "./renderer/CollisionMarkerGenerator";
 
@@ -41,21 +39,12 @@ describe("FieldRenderer", () => {
     vi.clearAllMocks();
   });
 
-  it("reacts to prop changes and updates dimension stores", async () => {
+  it("renders and re-renders at a new size", async () => {
     const { component, rerender } = render(FieldRenderer, {
       props: { onRecordChange: vi.fn(), width: 500, height: 500 },
     });
     expect(component).toBeTruthy();
-
-    // Assert width and height update correctly when changing props
     await rerender({ width: 1000, height: 800 });
-
-    // Wait a tick for derived updates
-    await new Promise((r) => setTimeout(r, 0));
-
-    const storeValue = get(fieldViewStore);
-    expect(storeValue.width).toBe(1000);
-    expect(storeValue.height).toBe(800);
   });
 
   it("tests boundary collision logic via generateCollisionElements", () => {

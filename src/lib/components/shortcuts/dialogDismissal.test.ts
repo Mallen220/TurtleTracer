@@ -4,7 +4,6 @@ import { dismissOpenDialog, deselectAllElements } from "./dialogDismissal";
 import {
   showSettings,
   showFileManager,
-  showPluginManager,
   showShortcuts,
   showExportImage,
   showWhatsNew,
@@ -64,7 +63,6 @@ describe("dialogDismissal", () => {
     const flags = [
       ["settings", showSettings],
       ["file manager", showFileManager],
-      ["plugin manager", showPluginManager],
       ["keyboard shortcuts", showShortcuts],
       ["export image", showExportImage],
       ["what's new", showWhatsNew],

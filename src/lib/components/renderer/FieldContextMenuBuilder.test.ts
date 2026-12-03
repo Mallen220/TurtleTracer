@@ -61,7 +61,6 @@ describe("FieldContextMenuBuilder", () => {
       lines,
       shapes,
       settings: defaultSettings,
-      fieldCoordinates: { x: 50, y: 50 },
       callbacks,
     });
 
@@ -69,34 +68,6 @@ describe("FieldContextMenuBuilder", () => {
     const transformItem = items.find((i) => i.label === "Transform Path");
     transformItem?.onClick?.();
     expect(callbacks.openTransformDialog).toHaveBeenCalled();
-    expect(callbacks.closeContextMenu).toHaveBeenCalled();
-  });
-
-  it("includes registry items in empty space context menu", () => {
-    const callbacks = createMockCallbacks();
-    const registryOnClick = vi.fn();
-    const items = buildFieldContextMenuItems({
-      currentElem: null,
-      multiSelectedPointIds: [],
-      startPoint,
-      lines,
-      shapes,
-      settings: defaultSettings,
-      fieldCoordinates: { x: 72, y: 72 },
-      registryItems: [
-        {
-          id: "custom",
-          label: "Custom Action",
-          onClick: registryOnClick,
-        },
-      ],
-      callbacks,
-    });
-
-    const customItem = items.find((i) => i.label === "Custom Action");
-    expect(customItem).toBeDefined();
-    customItem?.onClick?.();
-    expect(registryOnClick).toHaveBeenCalledWith({ x: 72, y: 72 });
     expect(callbacks.closeContextMenu).toHaveBeenCalled();
   });
 
@@ -109,7 +80,6 @@ describe("FieldContextMenuBuilder", () => {
       lines,
       shapes,
       settings: defaultSettings,
-      fieldCoordinates: { x: 10, y: 20 },
       callbacks,
     });
 
@@ -133,7 +103,6 @@ describe("FieldContextMenuBuilder", () => {
       lines,
       shapes,
       settings: defaultSettings,
-      fieldCoordinates: { x: 30, y: 40 },
       callbacks,
     });
 
@@ -157,7 +126,6 @@ describe("FieldContextMenuBuilder", () => {
       lines,
       shapes,
       settings: defaultSettings,
-      fieldCoordinates: { x: 50, y: 50 },
       callbacks,
     });
 
@@ -180,36 +148,24 @@ describe("FieldContextMenuBuilder", () => {
       lines,
       shapes,
       settings: defaultSettings,
-      fieldCoordinates: { x: 10, y: 20 },
       callbacks,
     });
 
     expect(items.some((i) => i.label === "Align Horizontal (Y)")).toBe(true);
   });
 
-  it("buildContextMenuForEvent transforms coordinates and returns null if no items", () => {
+  it("buildContextMenuForEvent opens the menu where the click was", () => {
     const callbacks = createMockCallbacks();
     const mockEvent = { clientX: 200, clientY: 200 } as MouseEvent;
-    const mockRect = {
-      left: 100,
-      top: 100,
-      width: 500,
-      height: 500,
-    } as DOMRect;
 
     const result = buildContextMenuForEvent({
       event: mockEvent,
-      containerRect: mockRect,
-      fieldRotation: 0,
-      xInvert: (v: number) => v / 2,
-      yInvert: (v: number) => v / 2,
       currentElem: null,
       multiSelectedPointIds: [],
       startPoint,
       lines,
       shapes,
       settings: defaultSettings,
-      registryItems: [],
       callbacks,
     });
 

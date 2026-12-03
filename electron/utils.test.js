@@ -7,7 +7,6 @@ import {
   getDirectorySettingsPath,
   loadDirectorySettings,
   saveDirectorySettings,
-  getPluginsDirectory,
 } from "./utils.js";
 import fs from "node:fs/promises";
 
@@ -122,8 +121,7 @@ describe("utils.js", () => {
       fs.readFile.mockRejectedValueOnce(new Error("File not found"));
 
       const settings = await loadDirectorySettings();
-      expect(settings.autoPathsDirectory).toBe("");
-      expect(settings.plugins).toBeDefined();
+      expect(settings).toEqual({ autoPathsDirectory: "" });
     });
   });
 
@@ -143,12 +141,6 @@ describe("utils.js", () => {
       const result = await saveDirectorySettings({ test: "data" });
       expect(result).toBe(false);
       cSpy.mockRestore();
-    });
-  });
-
-  describe("getPluginsDirectory", () => {
-    it("returns valid path", () => {
-      expect(getPluginsDirectory()).toBe("/fake/userData/plugins");
     });
   });
 });

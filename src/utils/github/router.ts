@@ -22,7 +22,7 @@ export function withGitHubRepos(
 }
 
 function createRouter(base: ElectronAPI, repos: GitHubRepos): ElectronAPI {
-  // Anything not overridden here (dialogs, plugins, updates...) is looked up
+  // Anything not overridden here (dialogs, updates...) is looked up
   // on `base` when it's used.
   const router: ElectronAPI = Object.create(base);
   const gh = isGitHubPath;

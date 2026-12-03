@@ -65,12 +65,6 @@ export function openExport(id: string) {
   else if (id === "java" || id === "kotlin") {
     settingsStore.update((s) => ({ ...s, codeLanguage: id }));
     exportDialogState.set({ isOpen: true, format: "java" });
-  } else if (id.startsWith("custom:")) {
-    exportDialogState.set({
-      isOpen: true,
-      format: "custom",
-      exporterName: id.slice("custom:".length),
-    });
   } else {
     exportDialogState.set({ isOpen: true, format: id as any });
   }

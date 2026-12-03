@@ -1,5 +1,6 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import type { KeyBinding } from "../types";
+import { THEME_OPTIONS, themeClass } from "../utils/builtInThemes";
 
 /**
  * Default settings
@@ -766,13 +767,6 @@ export const DEFAULT_KEY_BINDINGS: KeyBinding[] = [
     category: "View",
   },
   {
-    id: "toggle-plugin-manager",
-    key: "cmd+shift+p, ctrl+shift+p",
-    description: "Toggle Plugin Manager",
-    action: "togglePluginManager",
-    category: "View",
-  },
-  {
     id: "toggle-ruler",
     key: "alt+m",
     description: "Toggle Ruler",
@@ -874,7 +868,7 @@ export const DEFAULT_KEY_BINDINGS: KeyBinding[] = [
   {
     id: "cycle-theme",
     key: "shift+t",
-    description: "Cycle Light/Dark Mode",
+    description: "Cycle Theme",
     action: "cycleTheme",
     category: "View",
   },
@@ -1007,17 +1001,24 @@ export const DEFAULT_KEY_BINDINGS: KeyBinding[] = [
   {
     id: "theme-light",
     key: "",
-    description: "Set Theme: Light",
+    description: "Switch to Light Mode",
     action: "setThemeLight",
     category: "Settings",
   },
   {
     id: "theme-dark",
     key: "",
-    description: "Set Theme: Dark",
+    description: "Switch to Dark Mode",
     action: "setThemeDark",
     category: "Settings",
   },
+  ...THEME_OPTIONS.map((theme) => ({
+    id: `set-${themeClass(theme)}`,
+    key: "",
+    description: `Set Theme: ${theme === "auto" ? "Auto (System)" : theme.charAt(0).toUpperCase() + theme.slice(1)}`,
+    action: `setTheme:${theme}`,
+    category: "Settings",
+  })),
   {
     id: "auto-save-never",
     key: "",

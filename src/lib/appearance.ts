@@ -1,13 +1,13 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 // Applies the chosen colour theme, font size and corner style to the document.
 import type { Settings } from "../types";
-import type { CustomTheme } from "./pluginsStore";
 import { POTATO_THEME_CSS } from "../utils/potatoTheme";
+import { findTheme, themeClass } from "../utils/builtInThemes";
 
 const CUSTOM_STYLE_ID = "custom-theme-style";
 const POTATO_ROBOT_IMAGE = "/JefferyThePotato.png";
 
-// Class added for the active plugin theme so its CSS can be scoped.
+// Class added for the active CSS theme so its CSS can be scoped.
 let customThemeClass: string | null = null;
 
 function isPotatoMode(settings: Settings): boolean {
@@ -36,9 +36,9 @@ function setCustomThemeClass(className: string | null) {
 
 /**
  * Applies `settings.theme`: "light", "dark", "auto" (follow the OS) or the
- * name of a theme registered by a plugin.
+ * name of a built-in CSS theme.
  */
-export function applyTheme(settings: Settings, customThemes: CustomTheme[]) {
+export function applyTheme(settings: Settings) {
   const root = document.documentElement;
 
   if (isPotatoMode(settings)) {
@@ -52,14 +52,12 @@ export function applyTheme(settings: Settings, customThemes: CustomTheme[]) {
   root.classList.remove("potato-mode");
 
   const theme = settings.theme || "auto";
-  const custom = customThemes.find((t) => t.name === theme);
+  const custom = findTheme(theme);
   if (custom) {
     setCustomStyle(custom.css);
-    setCustomThemeClass(
-      `theme-${theme.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`,
-    );
-    // Plugin themes are written on top of the dark theme.
-    root.classList.add("dark");
+    setCustomThemeClass(themeClass(theme));
+    // Each CSS theme is written on top of light or dark mode.
+    root.classList.toggle("dark", custom.dark);
     return;
   }
 

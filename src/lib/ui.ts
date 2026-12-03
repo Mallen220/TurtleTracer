@@ -235,7 +235,7 @@ const checkLabel =
   "flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300 cursor-pointer select-none";
 
 // ── Action colours ────────────────────────────────────────────────────────
-// Each kind of step (path, wait, rotate, macro, plugin actions) names a colour,
+// Each kind of step (path, wait, rotate, macro) names a colour,
 // see `buttonColor` on an action. These build the buttons that use it.
 
 const KIND_BUTTON_BASE =

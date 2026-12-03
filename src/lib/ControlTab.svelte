@@ -1,6 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script module lang="ts">
-  import { tabRegistry as tabRegistryModule } from "./registries";
+  import type { Component } from "svelte";
   import PathTab from "./components/tabs/PathTab.svelte";
   import FieldTab from "./components/tabs/FieldTab.svelte";
   import TableTab from "./components/tabs/TableTab.svelte";
@@ -17,47 +17,39 @@
     StatsIcon,
   } from "./components/icons";
 
-  // Register default tabs; callable so plugin reloads can restore baseline tabs
-  export const registerDefaultControlTabs = () => {
-    tabRegistryModule.register({
+  // Typed loosely: each tab takes its own subset of the props passed below.
+  export const CONTROL_TABS: {
+    id: string;
+    label: string;
+    component: Component<any>;
+    iconComponent: Component<any>;
+  }[] = [
+    {
       id: "path",
       label: "Paths",
       component: PathTab,
-      order: 0,
       iconComponent: PathTabIcon,
-    });
-    tabRegistryModule.register({
+    },
+    {
       id: "field",
       label: "Field",
       component: FieldTab,
-      order: 1,
       iconComponent: FieldTabIcon,
-    });
-    tabRegistryModule.register({
+    },
+    {
       id: "table",
       label: "Table",
       component: TableTab,
-      order: 2,
       iconComponent: TableTabIcon,
-    });
-    tabRegistryModule.register({
+    },
+    {
       id: "telemetry",
       label: "Telemetry",
       component: TelemetryTab,
-      order: 3,
       iconComponent: ZapIcon,
-    });
-    tabRegistryModule.register({
-      id: "code",
-      label: "Code",
-      component: CodeTab,
-      order: 3,
-      iconComponent: CodeIcon,
-    });
-  };
-
-  // Ensure defaults are present for initial render
-  registerDefaultControlTabs();
+    },
+    { id: "code", label: "Code", component: CodeTab, iconComponent: CodeIcon },
+  ];
 </script>
 
 <script lang="ts">
@@ -75,7 +67,6 @@
   import PlaybackControls from "./components/PlaybackControls.svelte";
   import { getShortcutFromSettings } from "../utils";
   import { timePredictionStore } from "./projectStore";
-  import { tabRegistry, timelineTransformerRegistry } from "./registries";
   import { diffMode } from "./diffStore";
 
   // Optimization Interface
@@ -462,22 +453,7 @@
         }
       });
 
-      // Apply transformers
-      let transformedItems = items;
-      $timelineTransformerRegistry.forEach((entry) => {
-        try {
-          transformedItems = entry.fn(transformedItems, {
-            timePrediction,
-            sequence,
-            lines,
-            settings,
-          });
-        } catch (e) {
-          console.error(`Error in timeline transformer ${entry.id}:`, e);
-        }
-      });
-
-      return transformedItems;
+      return items;
     })(),
   );
   let shouldShowTelemetry = $derived(
@@ -514,7 +490,7 @@
         role="tablist"
         aria-label="Editor View Selection"
       >
-        {#each $tabRegistry as tab (tab.id)}
+        {#each CONTROL_TABS as tab (tab.id)}
           {#if (tab.id !== "code" || (!isBrowser && settings?.autoExportCode)) && (tab.id !== "telemetry" || shouldShowTelemetry)}
             <button
               role="tab"
@@ -524,12 +500,7 @@
               class="{ui.tab(activeTab === tab.id)} flex-1 min-w-[80px]"
               onclick={() => (activeTab = tab.id)}
             >
-              {#if tab.icon}
-                <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-                {@html tab.icon}
-              {:else if tab.iconComponent}
-                <tab.iconComponent className="size-4" />
-              {/if}
+              <tab.iconComponent className="size-4" />
               {tab.label}
             </button>
           {/if}
@@ -554,7 +525,7 @@
       id="{activeTab}-panel"
       aria-labelledby="{activeTab}-tab"
     >
-      {#each $tabRegistry as tab (tab.id)}
+      {#each CONTROL_TABS as tab (tab.id)}
         {#if (tab.id !== "code" || (!isBrowser && settings?.autoExportCode)) && (tab.id !== "telemetry" || shouldShowTelemetry)}
           <div class:hidden={activeTab !== tab.id} class="w-full h-full">
             <tab.component

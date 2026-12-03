@@ -34,7 +34,7 @@ const CONTENT_TYPES = {
 /**
  * No script from another site may run in the app window, which has file system
  * access. Inline and eval'd script stay allowed: the page has inline scripts
- * and plugins are compiled with `new Function`.
+ * and a bundled Emscripten loader can use `eval`.
  */
 const CONTENT_SECURITY_POLICY =
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'; object-src 'none'; base-uri 'self'";
