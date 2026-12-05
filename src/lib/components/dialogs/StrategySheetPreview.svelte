@@ -1070,7 +1070,7 @@
                       <div
                         class="absolute inset-0 pointer-events-none z-[-1] print:block hidden flex-col"
                       >
-                        {#each Array(6) as _, _i}
+                        {#each Array(6) as _}
                           <div
                             class="border-b border-gray-300 h-10 w-full"
                           ></div>

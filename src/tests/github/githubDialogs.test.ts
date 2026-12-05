@@ -233,18 +233,18 @@ describe("GitHubTokenForm", () => {
         new Response(JSON.stringify({ login: "student" }), { status: 200 }),
     );
     vi.stubGlobal("fetch", fetchMock);
-    const onsaved = vi.fn();
-    render(GitHubTokenForm, { onsaved });
+    render(GitHubTokenForm);
 
     await fireEvent.input(screen.getByLabelText("GitHub token"), {
       target: { value: " github_pat_abc " },
     });
     await fireEvent.click(screen.getByText("Add token"));
 
-    await waitFor(() => expect(onsaved).toHaveBeenCalledWith("student"));
-    expect(
-      screen.getByText(/Commits are made as @student/),
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Commits are made as @student/),
+      ).toBeInTheDocument(),
+    );
     expect(
       JSON.parse(sessionStorage.getItem("turtle-tracer-github-token")!),
     ).toMatchObject({ token: "github_pat_abc", login: "student" });

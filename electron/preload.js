@@ -26,9 +26,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("file:make-relative-path", base, target),
 
   // Directory settings operations
-  getDirectorySettings: () => ipcRenderer.invoke("directory:get-settings"),
-  saveDirectorySettings: (settings) =>
-    ipcRenderer.invoke("directory:save-settings", settings),
   getSavedDirectory: () => ipcRenderer.invoke("directory:get-saved-directory"),
 
   // Enhanced file operations
@@ -48,10 +45,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // Write binary content encoded as base64 to disk
   writeFileBase64: (filePath, base64Content) =>
     ipcRenderer.invoke("file:write-base64", filePath, base64Content),
-
-  // Export legacy .pp convenience wrapper
-  exportPP: (content, defaultName) =>
-    ipcRenderer.invoke("export:pp", { content, defaultName }),
 
   // File Copy
   copyFile: (srcPath, destPath) =>

@@ -230,7 +230,7 @@ class TimelineBuilder {
   private readonly entries = new Map<string, Entry>();
 
   constructor(
-    private readonly startPoint: Point,
+    startPoint: Point,
     private readonly lines: Line[],
     settings: Settings,
     private readonly sequence: SequenceItem[] | undefined,

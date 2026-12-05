@@ -182,31 +182,6 @@ export function registerFileHandlers() {
     },
   );
 
-  ipcMain.handle(
-    "export:pp",
-    async (event, { content, defaultName = "trajectory.pp" } = {}) => {
-      try {
-        const win = BrowserWindow.fromWebContents(event.sender);
-        const options = {
-          title: "Export .pp File (Legacy)",
-          defaultPath: defaultName?.endsWith(".pp")
-            ? defaultName
-            : `${defaultName}.pp`,
-          filters: [{ name: "Turtle Tracer Path", extensions: ["pp"] }],
-        };
-        const result = await dialog.showSaveDialog(win, options);
-        if (result.canceled || !result.filePath) return null;
-        allowChosenFile(result.filePath);
-        const resolvedPath = validateArbitraryPath(result.filePath);
-        await writeFileAtomic(resolvedPath, content, "utf-8");
-        return result.filePath;
-      } catch (error) {
-        console.error("Error exporting legacy .pp file:", error);
-        throw error;
-      }
-    },
-  );
-
   ipcMain.handle("file:delete", async (event, filePath) => {
     const resolvedPath = validateArbitraryPath(filePath);
     try {

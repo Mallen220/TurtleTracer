@@ -12,7 +12,7 @@ export interface Selection {
 export const NO_SELECTION: Selection = { primary: null, others: [] };
 
 /** Only project files can be selected together; a folder or Java file is always alone. */
-export const isSelectable = (f: FileInfo) =>
+const isSelectable = (f: FileInfo) =>
   !f.isDirectory && isSupportedProjectFileName(f.name);
 
 /** `order` is every file in the order the view shows them. */

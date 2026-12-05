@@ -51,7 +51,7 @@ import { projectExportAlliance, type DrawnFor } from "./allianceMirroring";
  * records. Neither when the project has no alliance, so the OpMode doesn't
  * use TurtleTracerLib for it.
  */
-export function opModeAlliance(
+function opModeAlliance(
   extraData: Record<string, any> | null | undefined,
   axes: OpModeMirroring["axes"] | undefined,
 ): { mirroring?: OpModeMirroring; recordAlliance?: DrawnFor } {

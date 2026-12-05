@@ -7,14 +7,14 @@
 import type { Line, Point, SequenceItem, Settings, Shape } from "../types";
 import type { TelemetryPoint } from "../lib/telemetryStore";
 
-export const TELEMETRY_FORMAT = "turtle-tracer-telemetry";
-export const TELEMETRY_FORMAT_VERSION = 1;
+const TELEMETRY_FORMAT = "turtle-tracer-telemetry";
+const TELEMETRY_FORMAT_VERSION = 1;
 
 /** The most messages kept: over an hour at 50 a second. The oldest go first. */
 export const MAX_RECORDED = 200_000;
 
 /** The settings the simulation reads; nothing else is saved. */
-export const SIMULATION_SETTINGS = [
+const SIMULATION_SETTINGS = [
   "maxVelocity",
   "xVelocity",
   "yVelocity",

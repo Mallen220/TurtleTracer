@@ -335,36 +335,21 @@
   </div>
 
   <!-- Center: Contextual Info -->
-  {#if true}
-    <div class="flex items-center gap-6 text-sm hidden md:flex">
-      <div class="flex flex-col items-center">
-        <span class={ui.heading}>Est. Time</span>
-        <span class="font-semibold text-neutral-900 dark:text-neutral-100"
-          >{formatEstimatedTime(timePrediction?.totalTime ?? 0)}</span
-        >
-      </div>
-      <div
-        class="w-px h-6 bg-neutral-200 dark:bg-neutral-700"
-        role="presentation"
-        aria-hidden="true"
-      ></div>
-      <div class="flex flex-col items-center">
-        <span class={ui.heading}>Distance</span>
-        <span class="font-semibold text-neutral-900 dark:text-neutral-100"
-          >{formatDisplayDistance(
-            timePrediction?.totalDistance ?? 0,
-            settings,
-            0,
-          )}</span
-        >
-      </div>
+  <div class="flex items-center gap-6 text-sm hidden md:flex">
+    <div class="flex flex-col items-center">
+      <span class={ui.heading}>Est. Time</span>
+      <span class="font-semibold text-neutral-900 dark:text-neutral-100"
+        >{formatEstimatedTime(timePrediction?.totalTime ?? 0)}</span
+      >
     </div>
-    <!-- Mobile version of stats -->
     <div
-      class="flex flex-col md:hidden text-xs text-neutral-700 dark:text-neutral-300"
-    >
-      <span>{formatEstimatedTime(timePrediction?.totalTime ?? 0)}</span>
-      <span
+      class="w-px h-6 bg-neutral-200 dark:bg-neutral-700"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+    <div class="flex flex-col items-center">
+      <span class={ui.heading}>Distance</span>
+      <span class="font-semibold text-neutral-900 dark:text-neutral-100"
         >{formatDisplayDistance(
           timePrediction?.totalDistance ?? 0,
           settings,
@@ -372,7 +357,20 @@
         )}</span
       >
     </div>
-  {/if}
+  </div>
+  <!-- Mobile version of stats -->
+  <div
+    class="flex flex-col md:hidden text-xs text-neutral-700 dark:text-neutral-300"
+  >
+    <span>{formatEstimatedTime(timePrediction?.totalTime ?? 0)}</span>
+    <span
+      >{formatDisplayDistance(
+        timePrediction?.totalDistance ?? 0,
+        settings,
+        0,
+      )}</span
+    >
+  </div>
 
   <!-- Right: Export + Sidebar Toggle -->
   <div class="flex items-center gap-2 md:gap-3">

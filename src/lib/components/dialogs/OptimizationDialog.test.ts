@@ -67,7 +67,6 @@ describe("OptimizationDialog", () => {
       startPoint: { x: 0, y: 0, heading: "constant", degrees: 0 },
       sequence: [],
       onApply: vi.fn(),
-      onClose: vi.fn(),
       onPreviewChange: vi.fn(),
     });
 
@@ -98,7 +97,6 @@ describe("OptimizationDialog", () => {
       startPoint: { x: 0, y: 0, heading: "constant", degrees: 0 },
       sequence: [],
       onApply: vi.fn(),
-      onClose: vi.fn(),
       onPreviewChange: vi.fn(),
     });
 
@@ -137,7 +135,6 @@ describe("OptimizationDialog", () => {
       settings: mockSettings,
       sequence: [],
       onApply,
-      onClose: vi.fn(),
       onPreviewChange,
     });
 
@@ -213,7 +210,6 @@ describe("OptimizationDialog with sharp chained corners", () => {
         ? sequence
         : sequence.map((s) => ({ ...s, isChain: false })),
       onApply,
-      onClose: vi.fn(),
       onPreviewChange: vi.fn(),
     });
     return { ...view, onApply };
@@ -268,7 +264,6 @@ describe("OptimizationDialog chain correction toggle", () => {
         },
       ],
       onApply: vi.fn(),
-      onClose: vi.fn(),
       onPreviewChange: vi.fn(),
     });
 
@@ -322,7 +317,6 @@ describe("OptimizationDialog chain correction toggle", () => {
         { kind: "path" as const, lineId: "b", isChain: true },
       ],
       onApply: vi.fn(),
-      onClose: vi.fn(),
       onPreviewChange: vi.fn(),
     });
     await fireEvent.click(

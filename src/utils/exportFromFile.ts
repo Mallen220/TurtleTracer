@@ -58,7 +58,7 @@ export function endExportSwap() {
 }
 
 /** Opens the export dialog for `id` on the open project. */
-export function openExport(id: string) {
+function openExport(id: string) {
   if (id === "image") showExportImage.set(true);
   else if (id === "gif") showExportGif.set(true);
   else if (id === "strategy") showStrategySheet.set(true);

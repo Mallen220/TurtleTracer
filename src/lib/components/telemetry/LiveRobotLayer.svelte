@@ -1,44 +1,25 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
   import { robotPose, liveTrail } from "../../telemetryStore";
+  import { settingsStore } from "../../projectStore";
   import type { ScaleFunction } from "../../../types";
   import { DEFAULT_ROBOT_LENGTH, DEFAULT_ROBOT_WIDTH } from "../../../config";
 
   interface Props {
     x: ScaleFunction;
     y: ScaleFunction;
-    robotLength?: any;
-    robotWidth?: any;
-    overridePose?: { x: number; y: number; heading: number } | null;
   }
 
-  let {
-    x,
-    y,
-    robotLength = DEFAULT_ROBOT_LENGTH,
-    robotWidth = DEFAULT_ROBOT_WIDTH,
-    overridePose = null,
-  }: Props = $props();
+  let { x, y }: Props = $props();
 
-  let pose = $derived(overridePose || $robotPose);
+  // The same size the simulated robot is drawn at.
+  let robotLength = $derived($settingsStore.rLength || DEFAULT_ROBOT_LENGTH);
+  let robotWidth = $derived($settingsStore.rWidth || DEFAULT_ROBOT_WIDTH);
 
-  // `$robotPose` is live telemetry in radians.
-  // `overridePose` (imported/ghost contexts) is expected in degrees.
+  let pose = $derived($robotPose);
 
-  let rotation = $derived(
-    (() => {
-      if (overridePose) {
-        // Legacy: Degrees. Negate for CSS?
-        // FieldRenderer used `rotate(${heading}deg)`.
-        // If heading is CCW deg, CSS needs -heading.
-        return -overridePose.heading;
-      }
-      if ($robotPose) {
-        return -(($robotPose.heading * 180) / Math.PI);
-      }
-      return 0;
-    })(),
-  );
+  // `$robotPose` is live telemetry in radians; SVG rotates clockwise.
+  let rotation = $derived(pose ? -((pose.heading * 180) / Math.PI) : 0);
 
   // Calculate pixel dimensions
   let widthPx = $derived(Math.abs(x(robotLength) - x(0)));
@@ -46,13 +27,9 @@
 
   // The route the live robot has driven, one polyline per unbroken stretch.
   let trail = $derived(
-    overridePose
-      ? []
-      : $liveTrail
-          .filter((segment) => segment.length > 1)
-          .map((segment) =>
-            segment.map((p) => `${x(p.x)},${y(p.y)}`).join(" "),
-          ),
+    $liveTrail
+      .filter((segment) => segment.length > 1)
+      .map((segment) => segment.map((p) => `${x(p.x)},${y(p.y)}`).join(" ")),
   );
 </script>
 

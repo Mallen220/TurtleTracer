@@ -98,13 +98,14 @@ describe("choosing folders", () => {
   });
 
   it("saving the folder keeps the other settings", async () => {
-    await call("directory:save-settings", {
-      autoPathsDirectory: "",
-      other: { kept: true },
-    });
+    const file = path.join(mocks.userData, "directory-settings.json");
+    await fs.writeFile(
+      file,
+      JSON.stringify({ autoPathsDirectory: "", other: { kept: true } }),
+    );
     mocks.chosen = path.join(root, "x");
     await call("file:set-directory");
-    const settings = await call("directory:get-settings");
+    const settings = JSON.parse(await fs.readFile(file, "utf-8"));
     expect(settings.other).toEqual({ kept: true });
     expect(settings.autoPathsDirectory).toBe(mocks.chosen);
     expect(await fs.readdir(mocks.userData)).toEqual([

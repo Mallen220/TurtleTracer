@@ -152,7 +152,7 @@ describe("letting go at the end of a path", () => {
 
 describe("top speed by direction of travel", () => {
   const forwardFast = { xVelocity: 30, yVelocity: 15, maxVelocity: 40 };
-  const topSpeed = (end: Point, over: Partial<Settings>, lines: Line[]) =>
+  const topSpeed = (over: Partial<Settings>, lines: Line[]) =>
     Math.max(
       ...travels(
         run(constantStart, lines, steps(lines[0].id!), over).timeline,
@@ -163,16 +163,16 @@ describe("top speed by direction of travel", () => {
 
   it("is full speed in every direction when forward and strafe match", () => {
     expect(speedAtAngle({ ...base, xVelocity: 30, yVelocity: 30 })).toBeNull();
-    expect(topSpeed(constantStart, forwardFast, east)).toBeGreaterThan(39);
-    expect(
-      topSpeed(constantStart, { ...forwardFast, yVelocity: 30 }, north),
-    ).toBeGreaterThan(39);
+    expect(topSpeed(forwardFast, east)).toBeGreaterThan(39);
+    expect(topSpeed({ ...forwardFast, yVelocity: 30 }, north)).toBeGreaterThan(
+      39,
+    );
   });
 
   it("is slower sideways than forwards", () => {
     // The robot faces east (0 degrees): east is forward, north is sideways.
-    const forward = topSpeed(constantStart, forwardFast, east);
-    const sideways = topSpeed(constantStart, forwardFast, north);
+    const forward = topSpeed(forwardFast, east);
+    const sideways = topSpeed(forwardFast, north);
     expect(forward).toBeGreaterThan(39);
     // Strafe is half of forward speed: half the top speed.
     expect(sideways).toBeCloseTo(20, 0);
@@ -186,7 +186,7 @@ describe("top speed by direction of travel", () => {
 
   it("blends between the two on a diagonal", () => {
     const diagonal = [line("a", constant(100, 100))];
-    const speed = topSpeed(constantStart, forwardFast, diagonal);
+    const speed = topSpeed(forwardFast, diagonal);
     expect(speed).toBeGreaterThan(15);
     expect(speed).toBeLessThan(40);
   });

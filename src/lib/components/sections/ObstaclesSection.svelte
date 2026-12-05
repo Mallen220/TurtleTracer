@@ -5,10 +5,7 @@
   import { createTriangle } from "../../../utils";
   import { snapToGrid, gridSize } from "../../../stores";
   import { settingsStore, shapesStore } from "../../projectStore";
-  import {
-    toUserCoordinate,
-    toFieldCoordinate,
-  } from "../../../utils/coordinates";
+  import { toUser, toField } from "../../../utils/coordinates";
   import TrashIcon from "../icons/TrashIcon.svelte";
   import SaveIcon from "../icons/SaveIcon.svelte";
   import SectionHeader from "../common/SectionHeader.svelte";
@@ -138,27 +135,35 @@
   vertexIdx: number,
 )}
   {@const system = $settingsStore.coordinateSystem || "Pedro"}
+  {@const ftc = system === "FTC"}
+  <!-- In FTC, user X runs along the field's height and Y along its width. -->
   {@const extent =
-    (axis === "x" ? $settingsStore.fieldWidth : $settingsStore.fieldHeight) ??
-    144}
+    ((axis === "x") === ftc
+      ? $settingsStore.fieldHeight
+      : $settingsStore.fieldWidth) ?? 144}
   <div class="flex items-center gap-1">
     <span class="font-extralight text-xs text-neutral-500 dark:text-neutral-400"
       >{axis.toUpperCase()}</span
     >
     <input
-      value={toUserCoordinate(vertex[axis], system)}
+      value={toUser(vertex, system)[axis]}
       oninput={(e) => {
         const val = Number.parseFloat(e.currentTarget.value);
         if (!Number.isNaN(val)) {
-          vertex[axis] = toFieldCoordinate(val, system);
+          const moved = toField(
+            { ...toUser(vertex, system), [axis]: val },
+            system,
+          );
+          vertex.x = moved.x;
+          vertex.y = moved.y;
           shapes = [...shapes];
           shapesStore.set(shapes);
         }
       }}
       onblur={() => recordChange?.("Move Obstacle Vertex")}
       type="number"
-      min={system === "FTC" ? -extent / 2 : 0}
-      max={system === "FTC" ? extent / 2 : extent}
+      min={ftc ? -extent / 2 : 0}
+      max={ftc ? extent / 2 : extent}
       step={$snapToGrid ? $gridSize : 0.1}
       title={snapToGridTitle}
       class="{ui.inputXs} pl-1.5 w-20 font-mono"

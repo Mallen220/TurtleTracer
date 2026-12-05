@@ -54,7 +54,7 @@ class Curve {
   private readonly fullPoints: BasePoint[];
 
   constructor(
-    private readonly start: BasePoint,
+    start: BasePoint,
     cps: BasePoint[],
     private readonly end: BasePoint,
   ) {

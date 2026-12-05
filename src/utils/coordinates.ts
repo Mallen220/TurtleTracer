@@ -35,36 +35,6 @@ export function toField(
   return { x: point.x, y: point.y };
 }
 
-export function toUserHeading(
-  fieldHeading: number, // degrees
-  _system: CoordinateSystem = "Pedro",
-): number {
-  // Both systems use Right = 0, Up = 90 (Unit Circle)
-  return fieldHeading;
-}
-
-export function toFieldHeading(
-  userHeading: number, // degrees
-  _system: CoordinateSystem = "Pedro",
-): number {
-  // Both systems use Right = 0, Up = 90 (Unit Circle)
-  return userHeading;
-}
-
-export function toUserCoordinate(
-  val: number,
-  _system: CoordinateSystem,
-): number {
-  return val; // Placeholder, not safe for FTC
-}
-
-export function toFieldCoordinate(
-  val: number,
-  _system: CoordinateSystem,
-): number {
-  return val; // Placeholder
-}
-
 /**
  * Converts inches to centimeters.
  */

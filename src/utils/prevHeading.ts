@@ -33,7 +33,7 @@ function segmentHasPrev(seg: PiecewiseSegment): boolean {
   );
 }
 
-export function hasPrev(source: HeadingSource | undefined): boolean {
+function hasPrev(source: HeadingSource | undefined): boolean {
   if (!source) return false;
   switch (source.heading) {
     case "linear":
@@ -58,7 +58,7 @@ function globalSource(line: Line): HeadingSource | undefined {
   };
 }
 
-export function lineHasPrev(line: Line): boolean {
+function lineHasPrev(line: Line): boolean {
   return hasPrev(line.endPoint) || hasPrev(globalSource(line));
 }
 

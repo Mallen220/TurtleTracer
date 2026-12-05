@@ -16,8 +16,6 @@
   import DOMPurify from "dompurify";
   import {
     CloseIcon,
-    RocketIcon,
-    ListIcon,
     ArrowDownTrayIcon,
     MicrosoftStoreIcon,
     ArrowRightIcon,

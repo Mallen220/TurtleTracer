@@ -933,8 +933,6 @@ export interface ElectronAPI {
   makeRelativePath?: (base: string, target: string) => Promise<string>;
 
   // Directory settings operations
-  getDirectorySettings?: () => Promise<any>;
-  saveDirectorySettings?: (settings: any) => Promise<boolean>;
   getSavedDirectory?: () => Promise<string>;
 
   // Enhanced file operations
@@ -958,9 +956,6 @@ export interface ElectronAPI {
     filePath: string,
     base64Content: string,
   ) => Promise<boolean>;
-
-  // Export legacy .pp convenience wrapper
-  exportPP?: (content: string, defaultName?: string) => Promise<any>;
 
   // File Copy
   copyFile?: (srcPath: string, destPath: string) => Promise<boolean>;

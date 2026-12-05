@@ -93,8 +93,22 @@ describe("ObstaclesSection vertex inputs", () => {
     });
     mount();
     const [x, y] = xInputs();
-    expect([x.min, x.max]).toEqual(["-72", "72"]);
-    expect([y.min, y.max]).toEqual(["-50", "50"]);
+    // FTC X runs along the field's height, Y along its width.
+    expect([x.min, x.max]).toEqual(["-50", "50"]);
+    expect([y.min, y.max]).toEqual(["-72", "72"]);
+  });
+
+  it("shows and edits corners in FTC coordinates", async () => {
+    settingsStore.set({ ...DEFAULT_SETTINGS, coordinateSystem: "FTC" });
+    mount();
+    const [x1, y1] = xInputs();
+    // Field (10, 20) is FTC (72 - 20, 10 - 72).
+    expect([x1.value, y1.value]).toEqual(["52", "-62"]);
+
+    await fireEvent.input(x1, { target: { value: "0" } });
+    expect(get(shapesStore)[0].vertices[0]).toEqual({ x: 10, y: 72 });
+    await fireEvent.input(y1, { target: { value: "0" } });
+    expect(get(shapesStore)[0].vertices[0]).toEqual({ x: 72, y: 72 });
   });
 
   it("can't be edited while the obstacle is locked", () => {

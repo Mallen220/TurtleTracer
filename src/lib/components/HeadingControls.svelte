@@ -54,7 +54,6 @@
   interface Props {
     endPoint: HeadingFields;
     locked?: boolean;
-    tabindex?: number | undefined;
     /** Inside a piecewise segment, where piecewise isn't offered. */
     nested?: boolean;
     /** No Prev: nothing comes before this. */
@@ -78,7 +77,6 @@
   let {
     endPoint = $bindable(),
     locked = false,
-    tabindex = undefined,
     nested = false,
     noPrev = false,
     resolved,
@@ -286,7 +284,6 @@
   With linear heading, heading changes linearly between given start and end angles.
   With tangential heading, the heading follows the direction of the line."
     disabled={locked}
-    {tabindex}
   >
     <option value="constant">Constant</option>
     <option value="linear">Linear</option>
@@ -314,7 +311,6 @@
         changed();
       }}
       disabled={locked}
-      {tabindex}
       aria-label="Reverse heading direction"
       class="sr-only"
     />
@@ -340,7 +336,6 @@
         isAngle
         primary
         disabled={locked}
-        {tabindex}
         {onchange}
         {oncommit}
       />
@@ -353,7 +348,6 @@
         indicator={endPoint.endDeg ?? 0}
         isAngle
         disabled={locked}
-        {tabindex}
         {onchange}
         {oncommit}
       />
@@ -377,7 +371,6 @@
         isAngle
         primary
         disabled={locked}
-        {tabindex}
         {onchange}
         {oncommit}
       />
@@ -407,7 +400,6 @@
         title="The X coordinate of the point to face"
         primary
         disabled={locked}
-        {tabindex}
         {onchange}
         {oncommit}
       />
@@ -419,7 +411,6 @@
         ariaLabel="Target Y"
         title="The Y coordinate of the point to face"
         disabled={locked}
-        {tabindex}
         {onchange}
         {oncommit}
       />

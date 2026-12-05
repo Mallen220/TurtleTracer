@@ -41,7 +41,7 @@ export interface RobotProject {
 }
 
 /** Build files that list a project's dependencies, from its root. */
-export const BUILD_FILES = [
+const BUILD_FILES = [
   "TeamCode/build.gradle",
   "TeamCode/build.gradle.kts",
   "build.dependencies.gradle",
@@ -49,10 +49,10 @@ export const BUILD_FILES = [
 ];
 
 /** Where a project's own code is, from its root. */
-export const SOURCE_FOLDER = "TeamCode/src/main";
+const SOURCE_FOLDER = "TeamCode/src/main";
 
 /** Files that may hold the Pedro constants. */
-export const CONSTANTS_FILE_ENDINGS = ["Constants.java", "Constants.kt"];
+const CONSTANTS_FILE_ENDINGS = ["Constants.java", "Constants.kt"];
 
 const join = (dir: string, file: string) => {
   let end = dir.length;

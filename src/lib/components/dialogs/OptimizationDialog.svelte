@@ -49,7 +49,6 @@
     shapes?: Shape[];
     onApply: (newLines: Line[]) => void;
     onPreviewChange?: ((lines: Line[] | null) => void) | null;
-    onClose?: (() => void) | null;
     isRunning?: boolean;
     optimizedLines?: Line[] | null;
     optimizationFailed?: boolean;
@@ -66,7 +65,6 @@
     shapes = [],
     onApply,
     onPreviewChange = null,
-    onClose = null,
     isRunning = $bindable(false),
     optimizedLines = $bindable(null),
     optimizationFailed = $bindable(false),
@@ -261,7 +259,6 @@
       if (onPreviewChange) onPreviewChange(null);
 
       isOpen = false;
-      if (onClose) onClose();
     }
   }
 
@@ -272,7 +269,6 @@
     optimizedLines = null;
     showPreview = true;
     if (onPreviewChange) onPreviewChange(null);
-    if (onClose) onClose();
   }
 
   export function stopOptimization() {

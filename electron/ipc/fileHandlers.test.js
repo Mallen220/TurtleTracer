@@ -67,18 +67,6 @@ describe("file:write and file:read", () => {
     );
     expect([...(await fs.readFile(file))]).toEqual([9, 8, 7]);
   });
-
-  it("exports a .pp file to the chosen place", async () => {
-    const file = path.join(dir, "out.pp");
-    dialog.showSaveDialog.mockResolvedValue({
-      canceled: false,
-      filePath: file,
-    });
-    expect(await call("export:pp", { content: "pp" })).toBe(file);
-    expect(await fs.readFile(file, "utf-8")).toBe("pp");
-    dialog.showSaveDialog.mockResolvedValue({ canceled: true });
-    expect(await call("export:pp", { content: "pp" })).toBeNull();
-  });
 });
 
 describe("file:list", () => {

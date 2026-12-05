@@ -4,7 +4,6 @@
     color: string;
     title?: string;
     disabled?: boolean;
-    tabindex?: number | undefined;
     oninput?: (e: Event) => void;
     onchange?: (e: Event) => void;
   }
@@ -13,7 +12,6 @@
     color = $bindable(),
     title = "Change Color",
     disabled = false,
-    tabindex = undefined,
     oninput,
     onchange,
   }: Props = $props();
@@ -54,7 +52,6 @@
     {title}
     aria-label={title}
     {disabled}
-    {tabindex}
     oninput={handleInput}
     onchange={handleChange}
   />

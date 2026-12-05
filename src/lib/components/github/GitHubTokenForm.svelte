@@ -16,11 +16,9 @@
   interface Props {
     /** The repository the token is for, to tailor the steps and check access. */
     repo?: RepoRef | null;
-    /** Called once a token has been checked with GitHub and kept. */
-    onsaved?: (login: string) => void;
   }
 
-  let { repo = null, onsaved }: Props = $props();
+  let { repo = null }: Props = $props();
 
   const NEW_TOKEN_URL =
     "https://github.com/settings/personal-access-tokens/new";
@@ -51,7 +49,6 @@
       await setGitHubToken(token, remember, login);
       input = "";
       replacing = false;
-      onsaved?.(login);
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     } finally {

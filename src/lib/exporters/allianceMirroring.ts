@@ -25,7 +25,7 @@ export interface ProjectAlliance {
   mirror: boolean;
 }
 
-export const DEFAULT_PROJECT_ALLIANCE: ProjectAlliance = {
+const DEFAULT_PROJECT_ALLIANCE: ProjectAlliance = {
   drawnFor: "NONE",
   mirror: false,
 };

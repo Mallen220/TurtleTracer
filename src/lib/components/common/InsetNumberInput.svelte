@@ -29,7 +29,6 @@
     allowEmpty?: boolean;
     placeholder?: string;
     disabled?: boolean;
-    tabindex?: number;
     onchange?: () => void;
     oncommit?: () => void;
   }
@@ -48,7 +47,6 @@
     allowEmpty = false,
     placeholder,
     disabled = false,
-    tabindex,
     onchange,
     oncommit,
   }: Props = $props();
@@ -114,7 +112,6 @@
     {title}
     aria-label={ariaLabel}
     {disabled}
-    {tabindex}
   />
   {#if isOutOfBounds && !disabled}
     <button

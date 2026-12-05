@@ -18,13 +18,6 @@ const EXTENSIONS = {
 
 const IGNORED_FILES = new Set(["vite.config.d.ts"]);
 
-const _COMMENT_STYLES = {
-  LINE: { start: "// ", end: "", prefix: "" },
-  BLOCK: { start: "/*", end: "*/", prefix: " * " }, // Kept for reference or removal
-  HTML: { start: "<!-- ", end: " -->", prefix: "" },
-  HASH: { start: "# ", end: "", prefix: "" },
-};
-
 function getHeader(yearRange, styleType) {
   const text = `Copyright ${yearRange} ${OWNER}. ${ONE_LINE_LICENSE}`;
 

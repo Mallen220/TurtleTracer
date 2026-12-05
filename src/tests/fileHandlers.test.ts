@@ -132,7 +132,7 @@ describe("fileHandlers", () => {
         ],
       };
 
-      mockElectronAPI.resolvePath.mockImplementation((base, relative) => {
+      mockElectronAPI.resolvePath.mockImplementation((_base, relative) => {
         return "/resolved/" + relative;
       });
 
@@ -255,7 +255,7 @@ describe("fileHandlers", () => {
       delete (mockElectronAPI as any).saveFile;
 
       // Mock makeRelativePath
-      mockElectronAPI.makeRelativePath.mockImplementation((base, target) => {
+      mockElectronAPI.makeRelativePath.mockImplementation((_base, target) => {
         return "relative/" + target.split("/").pop();
       });
 

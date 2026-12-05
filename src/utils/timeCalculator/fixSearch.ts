@@ -16,7 +16,7 @@ import { lateralLimit } from "./lateralLimit";
 import { MISSED_POINT_WARNING } from "./chainIssues";
 
 /** The slowest speed worth suggesting (in/s): below it the robot crawls. */
-export const MIN_SUGGESTED_SPEED = 5;
+const MIN_SUGGESTED_SPEED = 5;
 
 /** Everything the simulation needs to try a change. */
 export interface FixContext {

@@ -64,14 +64,6 @@ export function registerDirectoryHandlers() {
     return null;
   });
 
-  ipcMain.handle("directory:get-settings", async () => {
-    return await loadDirectorySettings();
-  });
-
-  ipcMain.handle("directory:save-settings", async (event, settings) => {
-    return await saveDirectorySettings(settings);
-  });
-
   ipcMain.handle("directory:get-saved-directory", async () => {
     const settings = await loadDirectorySettings();
     return settings.autoPathsDirectory || "";

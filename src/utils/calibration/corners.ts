@@ -179,7 +179,7 @@ function velocityAtEnd(approach: MotionSample[]): Vec {
 }
 
 /** The corner a handover and what followed it show, if it says anything about the gain. */
-export function analyzeCorner(
+function analyzeCorner(
   samples: MotionSample[],
   approach: MotionSample[] = [],
 ): CornerEvent | null {
@@ -262,7 +262,7 @@ export class CornerDetector {
  * time the robot was watched. The simulation runs to its usual limit: cut
  * short, it would blend the end of an unfinished swing back onto the path.
  */
-export function simulatedSwing(
+function simulatedSwing(
   corner: CornerEvent,
   settings: Settings,
   gain: number,

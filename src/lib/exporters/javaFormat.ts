@@ -2,11 +2,7 @@
 import { pedroConstants } from "./pedroConstants";
 import type { CodeLanguage, Line, SequenceItem } from "../../types";
 import { validSpeed } from "../../utils/timeCalculator/speedCap";
-import {
-  toUser,
-  toUserHeading,
-  type CoordinateSystem,
-} from "../../utils/coordinates";
+import { toUser, type CoordinateSystem } from "../../utils/coordinates";
 import pkg from "../../../package.json";
 
 export type CodeUnits = "imperial" | "metric";
@@ -251,7 +247,7 @@ export function poseCode(
   const { codeUnits } = opts;
   if (opts.coordinateSystem === "FTC") {
     const u = toUser(pt, "FTC");
-    const heading = toUserHeading(degrees ?? 0, "FTC").toFixed(3);
+    const heading = (degrees ?? 0).toFixed(3);
     return mirroredPose(
       `buildPose(${javaLength(u.x, codeUnits)}, ${javaLength(u.y, codeUnits)}, ${heading})`,
       opts.mirror,
@@ -267,7 +263,7 @@ export function poseCode(
 export function angleCode(degrees: number, opts: FormatOptions): string {
   return mirroredHeading(
     opts.coordinateSystem === "FTC"
-      ? `Math.toRadians(${toUserHeading(degrees, "FTC").toFixed(3)})`
+      ? `Math.toRadians(${degrees.toFixed(3)})`
       : `Math.toRadians(${doubleCode(degrees, opts.language)})`,
     opts.mirror,
   );

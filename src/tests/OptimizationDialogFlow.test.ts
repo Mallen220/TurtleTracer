@@ -49,7 +49,6 @@ function mount(over: Record<string, unknown> = {}) {
     sequence: [],
     settings: { ...DEFAULT_SETTINGS },
     onApply: vi.fn(),
-    onClose: vi.fn(),
     onPreviewChange: vi.fn(),
     ...over,
   };
@@ -165,7 +164,6 @@ describe("a successful run", () => {
     expect(props.onApply).toHaveBeenCalledTimes(1);
     expect(props.onApply.mock.calls[0][0]).toHaveLength(2);
     expect(props.onPreviewChange).toHaveBeenLastCalledWith(null);
-    expect(props.onClose).toHaveBeenCalledTimes(1);
   });
 
   it("discarding clears the preview and applies nothing", async () => {
@@ -174,7 +172,6 @@ describe("a successful run", () => {
     await fireEvent.click(await screen.findByText("Discard"));
     expect(props.onApply).not.toHaveBeenCalled();
     expect(props.onPreviewChange).toHaveBeenLastCalledWith(null);
-    expect(props.onClose).toHaveBeenCalledTimes(1);
   });
 
   it("hides and shows the preview on request", async () => {
@@ -255,7 +252,6 @@ describe("when no valid path is found", () => {
     const { props } = mount();
     await start();
     await fireEvent.click(await screen.findByText("Discard"));
-    expect(props.onClose).toHaveBeenCalled();
     expect(props.onApply).not.toHaveBeenCalled();
   });
 

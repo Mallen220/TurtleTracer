@@ -10,7 +10,6 @@
   import { ui } from "../../ui";
 
   interface Props {
-    title?: string;
     /** What has been set, one short chip each, e.g. "Max 25 in/s". */
     summary?: string[];
     /** A problem inside, shown closed as an amber chip so it isn't missed. */
@@ -22,7 +21,6 @@
   }
 
   let {
-    title = "Chain Motion",
     summary = [],
     warning,
     open = $bindable(false),
@@ -37,7 +35,7 @@
       type="button"
       onclick={() => (open = !open)}
       class="{ui.btnSm.ghost} -ml-2"
-      title="{open ? 'Hide' : 'Show'} {title.toLowerCase()} settings"
+      title="{open ? 'Hide' : 'Show'} chain motion settings"
       aria-expanded={open}
       aria-controls={id}
     >
@@ -47,7 +45,7 @@
           : '-rotate-90'}"
         strokeWidth={2.5}
       />
-      <span class={ui.heading}>{title}</span>
+      <span class={ui.heading}>Chain Motion</span>
     </button>
     {#if !open}
       {#if warning}

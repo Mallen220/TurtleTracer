@@ -28,7 +28,7 @@ export type BatchExporter = (
 ) => Promise<BatchOutput>;
 
 /** The open project's file name without its extension, for naming outputs. */
-export const projectBaseName = () =>
+const projectBaseName = () =>
   stripProjectExtension(fileNameOf(get(currentFilePath) ?? "")) || "export";
 
 let abort: AbortController | null = null;
