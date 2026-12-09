@@ -1,9 +1,8 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
-  import { onMount } from "svelte";
   import MarkdownIt from "markdown-it";
   import DOMPurify from "dompurify";
-  import { features, getAllFeatures, type FeatureHighlight } from "./features";
+  import { getAllFeatures } from "./features";
   import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../icons";
   import { ui } from "../../ui";
 
@@ -23,69 +22,12 @@
   // Mode can be 'features' (viewing individual features of current release) or 'releases' (viewing full changelogs)
   let viewMode: "features" | "releases" = $state("features");
 
-  // Left menu state
   let activeFeatureId: string | null = $state(null);
   let activeReleaseId: string | null = $state(null);
 
-  // Runtime-loaded features (dynamic fallback)
-  let runtimeFeatures: FeatureHighlight[] = $state([]);
-  let displayedFeatures = $derived(
-    features.length ? getAllFeatures() : runtimeFeatures,
-  );
-  let allReleases = $derived(displayedFeatures);
-  let currentRelease = $derived(allReleases.length > 0 ? allReleases[0] : null);
+  const allReleases = getAllFeatures();
+  const currentRelease = allReleases[0] ?? null;
 
-  onMount(async () => {
-    // Dynamic import fallback (kept from original implementation)
-    if (
-      features.length === 0 &&
-      typeof (import.meta as any).glob === "function"
-    ) {
-      try {
-        let dynamic: Record<string, (args?: any) => Promise<any>> | undefined;
-        dynamic = (import.meta as any).glob("./features/*.md", {
-          query: "?raw",
-          import: "default",
-        }) as Record<string, (args?: any) => Promise<any>>;
-
-        const entries = Object.entries(dynamic || {});
-        const out: FeatureHighlight[] = [];
-        for (const [path, importer] of entries) {
-          try {
-            const res = await importer();
-            const content =
-              typeof res === "string" ? res : (res?.default ?? "");
-            const fileName = path.split("/").pop()!;
-            const id = fileName.replaceAll(/\.md$/g, "");
-            out.push({
-              id,
-              title: `Version ${id.replaceAll(/^v/g, "")} Highlights`,
-              content,
-            });
-          } catch {}
-        }
-
-        out.sort((a, b) => {
-          const pa = a.id
-            .replaceAll(/^v/g, "")
-            .split(".")
-            .map((n) => Number.parseInt(n, 10) || 0);
-          const pb = b.id
-            .replaceAll(/^v/g, "")
-            .split(".")
-            .map((n) => Number.parseInt(n, 10) || 0);
-          for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-            if ((pb[i] || 0) !== (pa[i] || 0))
-              return (pb[i] || 0) - (pa[i] || 0);
-          }
-          return 0;
-        });
-        runtimeFeatures = out;
-      } catch {}
-    }
-  });
-
-  // Re-run parsing automatically when the displayed features update (e.g. via Vite HMR for live preview)
   let parsedFeatures = $derived(
     (() => {
       if (!(currentRelease && show)) {
@@ -106,7 +48,6 @@
           !headingMatch[2].toLowerCase().includes("what's new")
         ) {
           const text = currentContent.join("\n").trim();
-          // Skip adding sections if they have no real text content
           if (text.length > 0) {
             extracted.push({
               id: currentTitle.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-"),
@@ -181,7 +122,6 @@
     <div
       class="bg-white dark:bg-neutral-800 md:rounded-md shadow-2xl w-full h-full md:h-auto md:w-full md:max-w-5xl md:max-h-[70vh] flex overflow-hidden border-0 md:border border-neutral-200 dark:border-neutral-700 transition-all duration-200"
     >
-      <!-- Adobe Style Split View -->
       <!-- Left Sidebar / Menu -->
       <div
         class="w-full md:w-80 border-r border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/50 flex flex-col overflow-hidden shrink-0 {viewMode ===

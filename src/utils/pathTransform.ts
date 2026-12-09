@@ -18,7 +18,6 @@ function mapAngle(
   return angle === undefined ? undefined : fn(angle);
 }
 
-// Helper to mirror a single point's heading
 export function mirrorPointHeading(point: Point): Point {
   if (point.heading === "linear")
     return {
@@ -329,9 +328,9 @@ export function reversePathData(data: {
       waitAfterName: originalLine.waitBeforeName,
     };
 
-    // Need to swap tangential reverses
+    // Driving the route backwards facing the way the robot faced on the way
+    // out means following the tangent the other way round.
     if (newLine.endPoint.heading === "tangential") {
-      // Typically, going backwards along a path means tangental reversing behavior might swap.
       newLine.endPoint.reverse = !newLine.endPoint.reverse;
     }
 

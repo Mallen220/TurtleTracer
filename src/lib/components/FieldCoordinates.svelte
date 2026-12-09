@@ -16,10 +16,7 @@
     isObstructed ? "top-2 right-2" : "bottom-2 left-2",
   );
 
-  // Use settings directly
-  let system = $derived($settingsStore.coordinateSystem || "Pedro");
-
-  let userPoint = $derived(toUser({ x: x || 0, y: y || 0 }, system));
+  let userPoint = $derived(toUser({ x: x || 0, y: y || 0 }, $settingsStore));
 </script>
 
 {#if visible}

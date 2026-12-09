@@ -75,7 +75,6 @@
 
   $effect(() => {
     if (isOpen && inputElement) {
-      // Focus input when opened
       setTimeout(() => {
         if (inputElement) inputElement.focus();
       }, 50);
@@ -110,7 +109,6 @@
 
   function executeCommand(command?: CommandPaletteCommand) {
     if (command) {
-      // Update recents
       if (command.id) {
         recentCommandIds = [
           command.id,
@@ -121,7 +119,8 @@
 
       if (inputElement) inputElement.blur();
       onClose();
-      // Execute after close/blur to ensure focus is returned/cleared so actions guarded by isUIElementFocused work
+      // Run once the palette's input has lost focus: shortcuts guarded by
+      // isUIElementFocused do nothing while it has it.
       setTimeout(() => {
         command.action();
       }, 0);
@@ -143,7 +142,6 @@
       if (e.key === "Escape") onClose();
     }}
   >
-    <!-- Wrapper for floating elements -->
     <div
       role="dialog"
       aria-modal="true"
@@ -151,7 +149,6 @@
       transition:fly={{ duration: 200, y: -20, easing: cubicInOut }}
       class="w-full max-w-2xl flex flex-col gap-4 px-4"
     >
-      <!-- Search Bar -->
       <div class="{ui.dialog} flex items-center px-5 py-4">
         <SearchIcon
           className="size-6 text-neutral-500 dark:text-neutral-400 mr-4 flex-shrink-0"
@@ -182,7 +179,6 @@
         {/if}
       </div>
 
-      <!-- Results List -->
       <div class="{ui.dialog} overflow-hidden flex flex-col">
         <div
           id="command-results"

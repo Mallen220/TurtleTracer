@@ -106,7 +106,6 @@
   function renderField() {
     if (!fieldContainer || !twoInstance) return;
 
-    // Clear previous content
     fieldContainer.innerHTML = "";
 
     // Clone the SVG (or canvas) from the main renderer
@@ -115,7 +114,6 @@
     let svg: SVGElement | null = null;
 
     if (!originalEl) {
-      // Nothing to render
       const dbg = document.createElement("div");
       dbg.style.padding = "8px";
       dbg.style.background = "rgba(255,0,0,0.05)";
@@ -125,14 +123,12 @@
       return;
     }
 
-    // If the renderer is an SVG, clone it
     if (originalEl.tagName && originalEl.tagName.toUpperCase() === "SVG") {
       svg = originalEl.cloneNode(true) as SVGElement;
     } else if (
       originalEl.tagName &&
       originalEl.tagName.toUpperCase() === "CANVAS"
     ) {
-      // If it's a canvas, create an image from it
       try {
         const dataUrl = (originalEl as HTMLCanvasElement).toDataURL(
           "image/png",
@@ -185,19 +181,13 @@
     const viewBox =
       sourceSvg?.getAttribute("viewBox") || svg.getAttribute("viewBox");
 
-    try {
-      // Ensure there is a viewBox; if missing, create one from width/height so scaling works
-      if (viewBox) {
-        svg.setAttribute("viewBox", viewBox);
-      } else {
-        svg.setAttribute("viewBox", `0 0 ${originalWidth} ${originalHeight}`);
-      }
-      // Remove fixed pixel width/height so the SVG scales to the container via viewBox
-      svg.removeAttribute("width");
-      svg.removeAttribute("height");
-    } catch (e) {
-      console.debug("Failed to set attributes on cloned SVG:", e);
-    }
+    svg.setAttribute(
+      "viewBox",
+      viewBox || `0 0 ${originalWidth} ${originalHeight}`,
+    );
+    // Without fixed pixel sizes the SVG scales to the container via viewBox.
+    svg.removeAttribute("width");
+    svg.removeAttribute("height");
 
     // Adjust styles for the preview/print and let flexbox center it
     svg.style.position = "static";
@@ -210,7 +200,6 @@
     svg.style.zIndex = "2";
     svg.style.overflow = "visible"; // Ensure everything is visible
 
-    // Apply rotation if needed
     if (settings.fieldRotation) {
       svg.style.transform = `rotate(${settings.fieldRotation}deg)`;
       svg.style.transformOrigin = "center";
@@ -221,7 +210,6 @@
       svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
     }
 
-    // Determine background image source
     let bgSrc: string | null = null;
     if (settings.customMaps?.some((m) => m.id === settings.fieldMap)) {
       const activeMap = settings.customMaps.find(
@@ -270,12 +258,8 @@
           "http://www.w3.org/2000/svg",
           "image",
         );
-        // Try both namespaced and non-namespaced href for compatibility
-        try {
-          imgEl.setAttributeNS("http://www.w3.org/1999/xlink", "href", bgSrc);
-        } catch {
-          /* ignore */
-        }
+        // Both hrefs, for SVG renderers that only read xlink:href.
+        imgEl.setAttributeNS("http://www.w3.org/1999/xlink", "href", bgSrc);
         imgEl.setAttribute("href", bgSrc);
         imgEl.setAttribute("x", String(bx));
         imgEl.setAttribute("y", String(by));
@@ -441,7 +425,7 @@
   /** The printable sheet as a PDF. */
   async function sheetPdf(): Promise<Blob | null> {
     if (!sheetRef) return null;
-    // Dynamic import to avoid bundling issues
+    // html2pdf is large, so it loads only when a sheet is exported.
     const html2pdf = (await import("html2pdf.js")).default;
     exporting = true;
     await tick();
@@ -637,7 +621,6 @@
       if (e.target === e.currentTarget) handleClose();
     }}
   >
-    <!-- Dialog Panel -->
     <div
       bind:this={dialogRef}
       transition:fly={{ y: 20, duration: 300 }}
@@ -1047,12 +1030,7 @@
                       Add block
                     </button>
                   {/if}
-                  <!--
-                    Feature: Digital Strategy Notes
-                    Why: Replaces the previous static printed lines with a digital text area,
-                         allowing users to type out and persist their strategy notes directly in the app.
-                    Impact: Eliminates manual writing post-print, ensures notes stay attached to the project file via extraDataStore.
-                  -->
+                  <!-- Kept in the project's extraData, so the notes stay with the file. -->
                   <div
                     class="border-t border-gray-300 flex-1 min-h-[150px] flex relative"
                   >
@@ -1063,10 +1041,7 @@
                       bind:value={$extraDataStore.strategyNotes}
                     ></textarea>
                     {#if !$extraDataStore.strategyNotes}
-                      <!--
-                        Fallback lines for printing if the user chooses not to type notes
-                        but still wants to handwrite them later.
-                      -->
+                      <!-- Ruled lines to write on, printed only when nothing was typed. -->
                       <div
                         class="absolute inset-0 pointer-events-none z-[-1] print:block hidden flex-col"
                       >

@@ -1,5 +1,4 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
-<!-- src/lib/components/filemanager/FileManagerToolbar.svelte -->
 <script lang="ts">
   import {
     SearchIcon,
@@ -43,7 +42,6 @@
 <div class="{ui.bar} flex flex-col gap-2 p-2 shrink-0 z-10 overflow-visible">
   <!-- Header: Search + Sort/View + Change Dir -->
   <div class="flex items-center gap-1 w-full relative">
-    <!-- Search (Full Width) -->
     <div class="relative flex-1">
       <div
         class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-neutral-500 dark:text-neutral-400"
@@ -75,7 +73,6 @@
       <CodeBracketSquareIcon className="size-5" />
     </button>
 
-    <!-- Sort Toggle -->
     <button
       onclick={() => onsortchange?.(sortMode === "name" ? "date" : "name")}
       class="{ui.iconBtnSm.neutral} shrink-0"
@@ -89,7 +86,6 @@
       {/if}
     </button>
 
-    <!-- View Toggle -->
     <button
       onclick={() => onviewchange?.(viewMode === "list" ? "grid" : "list")}
       class="{ui.iconBtnSm.neutral} shrink-0"

@@ -4,6 +4,7 @@
   import "driver.js/dist/driver.css";
   import { startTutorial } from "../../stores";
   import { settingsStore } from "../projectStore";
+  import { get } from "svelte/store";
 
   interface Props {
     whatsNewOpen?: boolean;
@@ -16,9 +17,6 @@
     isLoaded = false,
     ontutorialComplete,
   }: Props = $props();
-
-  // Dev flag to force start tutorial
-  const FORCE_START_DEV = false;
 
   let isFirstRun = $state(false);
 
@@ -137,7 +135,6 @@
     prevBtnText: "Previous",
     steps,
     onDestroyStarted: () => {
-      // Logic when user tries to exit or finishes
       if (driverObj.isActive()) {
         driverObj.destroy();
       }
@@ -152,7 +149,6 @@
     },
   });
 
-  // Reactive trigger
   $effect(() => {
     if ($startTutorial) {
       if (!driverObj.isActive()) {
@@ -172,39 +168,22 @@
     }
   });
 
-  // Auto-start logic
   $effect(() => {
-    // Only check if loaded
-    if (isLoaded) {
-      if (FORCE_START_DEV && !$startTutorial) {
+    if (isLoaded && !whatsNewOpen) {
+      if (!$settingsStore.hasSeenOnboarding && !$startTutorial) {
+        // Small delay to ensure UI is ready
         setTimeout(() => {
-          isFirstRun = true;
-          startTutorial.set(true);
-        }, 500);
-      } else if (!whatsNewOpen) {
-        const hasSeen = $settingsStore.hasSeenOnboarding;
-        if (!hasSeen && !$startTutorial) {
-          // Small delay to ensure UI is ready
-          setTimeout(() => {
-            let currentSeen = false;
-            const unsubscribe = settingsStore.subscribe(
-              (s) => (currentSeen = !!s.hasSeenOnboarding),
-            );
-            unsubscribe();
-
-            if (!currentSeen && !whatsNewOpen) {
-              isFirstRun = true;
-              startTutorial.set(true);
-            }
-          }, 1000);
-        }
+          if (!get(settingsStore).hasSeenOnboarding && !whatsNewOpen) {
+            isFirstRun = true;
+            startTutorial.set(true);
+          }
+        }, 1000);
       }
     }
   });
 </script>
 
 <style>
-  /* Optional overrides for driver.js if needed */
   :global(.driver-popover.driverjs-theme) {
     background-color: #ffffff;
     color: #000000;

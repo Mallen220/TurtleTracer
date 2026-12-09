@@ -22,12 +22,11 @@ interface StoredSettings {
   lastUpdated: string;
 }
 
-// Helper to get electronAPI safely (disallows virtual in settings persistence)
+// Settings are kept in localStorage in the browser, never in its virtual file system.
 function getElectronAPI(): ElectronAPI | undefined {
   return getPlatformElectronAPI({ allowVirtual: false });
 }
 
-// Get the settings file path
 async function getSettingsPaths(): Promise<{
   current: string;
   legacy: string;
@@ -141,8 +140,10 @@ export function mergeSettings(source: unknown): Settings {
       merged[key] = value;
     }
   }
-  // The pink plugin theme is built in now. Themes from removed plugins are gone.
-  if (merged.theme === "Pink Plugin Theme") merged.theme = "Pink";
+  // The pink plugin theme and the old built-in "Pink" were both dark.
+  // Themes from other removed plugins are gone.
+  if (merged.theme === "Pink Plugin Theme" || merged.theme === "Pink")
+    merged.theme = "Dark Pink";
   if (!isKnownTheme(merged.theme)) merged.theme = "auto";
   return merged;
 }
@@ -151,11 +152,9 @@ function migrateSettings(stored: Partial<StoredSettings>): Settings {
   return mergeSettings(stored.settings);
 }
 
-// Load settings from file
 export async function loadSettings(): Promise<Settings> {
   const api = getElectronAPI();
   if (!api) {
-    // Try localStorage if Electron API is not available (browser mode)
     try {
       let local = localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (!local) {
@@ -222,11 +221,9 @@ export async function loadSettings(): Promise<Settings> {
   }
 }
 
-// Save settings to file
 export async function saveSettings(settings: Settings): Promise<boolean> {
   const api = getElectronAPI();
   if (!api) {
-    // Try localStorage if Electron API is not available (browser mode)
     try {
       const stored: StoredSettings = {
         version: SETTINGS_VERSION,
@@ -266,7 +263,6 @@ export async function saveSettings(settings: Settings): Promise<boolean> {
   }
 }
 
-// Reset settings to defaults
 export async function resetSettings(): Promise<Settings> {
   const defaults = { ...DEFAULT_SETTINGS };
   await saveSettings(defaults);

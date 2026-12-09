@@ -97,7 +97,6 @@
     }
 
     show = false;
-    // Clean up
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
     previewBlob = null;
@@ -135,7 +134,6 @@
 
   async function generatePreview() {
     if (status === "generating") return;
-    // Start a new AbortController for this generation session
     abortController = new AbortController();
 
     status = "generating";
@@ -222,8 +220,6 @@
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === "Escape") close();
   }
-
-  // ResizeObserver to track preview container size
 
   interface Props {
     show?: boolean;
@@ -351,7 +347,6 @@
       aria-labelledby="export-animation-title"
       class="{ui.dialog} w-full max-w-2xl flex flex-col max-h-[90vh]"
     >
-      <!-- Header -->
       <div class={ui.dialogHeader}>
         <h2
           id="export-animation-title"
@@ -370,11 +365,8 @@
         </button>
       </div>
 
-      <!-- Content -->
       <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-6 min-h-0">
-        <!-- Controls Row -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Format -->
           <div class="flex flex-col gap-2">
             <label
               for="anim-format"
@@ -393,7 +385,6 @@
             </select>
           </div>
 
-          <!-- FPS Control -->
           <div class="flex flex-col gap-2">
             <label
               for="gif-fps"
@@ -444,7 +435,6 @@
           {/if}
         </div>
 
-        <!-- Summary -->
         <div class="text-sm text-neutral-600 dark:text-neutral-400">
           <div data-testid="export-summary">
             {outWidth} × {outHeight} px · {fps} fps · {duration.toFixed(1)} s ·
@@ -471,7 +461,6 @@
           </div>
         {/if}
 
-        <!-- Info Blurb -->
         {#if format === "apng"}
           <div class={ui.alert.info}>
             <strong>Note:</strong> Animated PNGs support full 24-bit color and 8-bit
@@ -481,7 +470,6 @@
           </div>
         {/if}
 
-        <!-- Progress Bar -->
         {#if status === "generating"}
           <div class="flex flex-col gap-1">
             <div
@@ -511,7 +499,6 @@
           </div>
         {/if}
 
-        <!-- Preview Area -->
         <div
           use:observeSize={(size) => {
             containerW = size.width;
@@ -537,7 +524,6 @@
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="{ui.dialogFooter} justify-end">
         {#if $exportCycle}
           <ExportCycleActions

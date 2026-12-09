@@ -122,7 +122,6 @@
   import FieldSvgOverlay from "./renderer/FieldSvgOverlay.svelte";
 
   interface Props {
-    // State from props
     width?: number;
     height?: number;
     timePrediction?: TimePrediction | null;
@@ -136,7 +135,6 @@
     currentMouseX?: number;
     currentMouseY?: number;
     isObstructingHUD?: boolean;
-    // Callback props for interactions
     onRecordChange: (action?: string) => void;
   }
 
@@ -159,7 +157,6 @@
   let visualW = $derived(fieldW * basePpI);
   let visualH = $derived(fieldH * basePpI);
 
-  // Local state
   let two: Two | undefined = $state();
   let scene: FieldScene | undefined = $state();
   let ghostRobotState: { x: number; y: number; heading: number } | null =
@@ -277,9 +274,13 @@
     });
   });
 
-  // Public accessor for exportGif
   export function getTwoInstance() {
     return two;
+  }
+
+  /** Field inches to on-screen pixels, at the current zoom and pan. */
+  export function getScales() {
+    return { x, y };
   }
 
   // Public method to pan the view to center on specific field coordinates (inches)
@@ -301,7 +302,6 @@
     e.preventDefault();
     e.stopPropagation();
 
-    // Hide if already open
     if (showContextMenu) {
       showContextMenu = false;
       return;
@@ -372,7 +372,6 @@
     $isDraggingStore ? null : timePrediction,
   );
 
-  // Derived Values from Stores
   let startPoint = $derived($startPointStore);
   let settings = $derived($settingsStore);
   let mecanumSpeeds = $derived(
@@ -393,7 +392,6 @@
       panToField(shownRobotXY.x, shownRobotXY.y);
     }
   });
-  // Resume Follow on Play Logic
   $effect(() => {
     if ($playingStore && settings.followRobot) {
       followRobotStore.set(true);
@@ -478,10 +476,8 @@
       ? $collisionMarkers
       : [],
   );
-  // Keep `startPoint.startDeg` in sync with geometry when using linear start-heading.
-  // This ensures generated code (and any UI showing `startDeg`) updates as the
-  // start position or first path changes — fixing cases where heading looked
-  // "locked" to an old value after moving the start point.
+  // With a linear start heading, keep `startPoint.startDeg` following the start
+  // and first path as they move, so exported code and the UI use the new angle.
   $effect(() => {
     const updatedDeg = getUpdatedLinearStartHeading(
       startPoint,

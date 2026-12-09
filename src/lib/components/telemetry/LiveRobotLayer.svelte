@@ -21,7 +21,6 @@
   // `$robotPose` is live telemetry in radians; SVG rotates clockwise.
   let rotation = $derived(pose ? -((pose.heading * 180) / Math.PI) : 0);
 
-  // Calculate pixel dimensions
   let widthPx = $derived(Math.abs(x(robotLength) - x(0)));
   let heightPx = $derived(Math.abs(x(robotWidth) - x(0)));
 
@@ -59,11 +58,7 @@
       stroke-dasharray="8 4"
       pointer-events="none"
     />
-    <!-- Orientation line (forward direction) -->
-    <!-- Assuming standard: 0 degrees is right (positive X). But in robot frame? -->
-    <!-- Usually 0 is 'forward' relative to chassis? Or 0 is right? -->
-    <!-- If chassis is rectangle, length is X-axis size? -->
-    <!-- Draw a line from center to right edge (local X) -->
+    <!-- Forward: heading 0 points along the robot's local +x. -->
     <line
       x1="0"
       y1="0"

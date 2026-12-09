@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import type { Settings } from "../../../../types/index";
   import { getElectronAPI } from "../../../../utils/platform";
   import { settingsEditor, type SettingsTabProps } from "../settingsEditor";
   import { fade } from "svelte/transition";
@@ -171,7 +172,6 @@
               class={ui.btn.secondary}
               title="Browse Directory"
             >
-              <!-- Folder Icon -->
               <ICONS.FolderIcon className="size-5" />
             </button>
           {/if}
@@ -195,7 +195,10 @@
         <select
           value={settings.autoExportFormat}
           onchange={(e) =>
-            set("autoExportFormat", e.currentTarget.value as any)}
+            set(
+              "autoExportFormat",
+              e.currentTarget.value as Settings["autoExportFormat"],
+            )}
           class="{ui.input} w-full"
         >
           <option value="java">OpMode Class</option>
@@ -214,7 +217,8 @@
       >
         <select
           value={settings.codeUnits}
-          onchange={(e) => set("codeUnits", e.currentTarget.value as any)}
+          onchange={(e) =>
+            set("codeUnits", e.currentTarget.value as Settings["codeUnits"])}
           class="{ui.input} w-full"
         >
           <option value="imperial">Imperial (Inches)</option>
@@ -262,7 +266,10 @@
             <select
               value={settings.telemetryImplementation}
               onchange={(e) =>
-                set("telemetryImplementation", e.currentTarget.value as any)}
+                set(
+                  "telemetryImplementation",
+                  e.currentTarget.value as Settings["telemetryImplementation"],
+                )}
               class="{ui.input} w-full"
             >
               <option value="Panels">Panels (Bylazar)</option>
@@ -284,7 +291,10 @@
             <select
               value={settings.autoExportTargetLibrary}
               onchange={(e) =>
-                set("autoExportTargetLibrary", e.currentTarget.value as any)}
+                set(
+                  "autoExportTargetLibrary",
+                  e.currentTarget.value as Settings["autoExportTargetLibrary"],
+                )}
               class="{ui.input} w-full"
             >
               {#each COMMAND_LIBRARIES as library (library.id)}
@@ -323,7 +333,10 @@
             <select
               value={settings.codeLanguage ?? "java"}
               onchange={(e) =>
-                set("codeLanguage", e.currentTarget.value as any)}
+                set(
+                  "codeLanguage",
+                  e.currentTarget.value as Settings["codeLanguage"],
+                )}
               class="{ui.input} w-full"
             >
               <option value="java">Java</option>
@@ -341,7 +354,10 @@
             <select
               value={settings.exportMirrorAxes ?? "BOTH"}
               onchange={(e) =>
-                set("exportMirrorAxes", e.currentTarget.value as any)}
+                set(
+                  "exportMirrorAxes",
+                  e.currentTarget.value as Settings["exportMirrorAxes"],
+                )}
               class="{ui.input} w-full"
             >
               <option value="BOTH">Turn the field 180°</option>

@@ -1,38 +1,35 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 export type CoordinateSystem = "Pedro" | "FTC";
 
+/** The settings that decide how a point is shown to the user. */
+export type CoordinateSettings = {
+  coordinateSystem?: CoordinateSystem;
+  fieldWidth?: number;
+  fieldHeight?: number;
+};
+
+/**
+ * A field point (Pedro: inches from the bottom-left corner) in the user's
+ * coordinates. FTC puts the origin at the field's centre, X towards the far
+ * wall (field -Y) and Y to the right (field +X).
+ */
 export function toUser(
   point: { x: number; y: number },
-  system: CoordinateSystem = "Pedro",
-  fieldWidth: number = 144,
-  fieldHeight: number = 144,
+  settings: CoordinateSettings = {},
 ): { x: number; y: number } {
-  if (system === "FTC") {
-    // User X = fieldHeight/2 - Field Y
-    // User Y = Field X - fieldWidth/2
-    return {
-      x: fieldHeight / 2 - point.y,
-      y: point.x - fieldWidth / 2,
-    };
-  }
-  return { x: point.x, y: point.y };
+  if (settings.coordinateSystem !== "FTC") return { x: point.x, y: point.y };
+  const { fieldWidth = 144, fieldHeight = 144 } = settings;
+  return { x: fieldHeight / 2 - point.y, y: point.x - fieldWidth / 2 };
 }
 
+/** The inverse of toUser. */
 export function toField(
   point: { x: number; y: number },
-  system: CoordinateSystem = "Pedro",
-  fieldWidth: number = 144,
-  fieldHeight: number = 144,
+  settings: CoordinateSettings = {},
 ): { x: number; y: number } {
-  if (system === "FTC") {
-    // Field X = User Y + fieldWidth/2
-    // Field Y = fieldHeight/2 - User X
-    return {
-      x: point.y + fieldWidth / 2,
-      y: fieldHeight / 2 - point.x,
-    };
-  }
-  return { x: point.x, y: point.y };
+  if (settings.coordinateSystem !== "FTC") return { x: point.x, y: point.y };
+  const { fieldWidth = 144, fieldHeight = 144 } = settings;
+  return { x: point.y + fieldWidth / 2, y: fieldHeight / 2 - point.x };
 }
 
 /**

@@ -61,7 +61,6 @@ export function highlightAndSplit(
     }
   }
 
-  // Push the last line
   lines.push(currentLine);
 
   return lines;

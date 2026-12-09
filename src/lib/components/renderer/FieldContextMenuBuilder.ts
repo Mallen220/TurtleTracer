@@ -168,7 +168,6 @@ export function buildFieldContextMenuItems(
         menuItems.push({ label: pointName, disabled: true });
         menuItems.push({ separator: true });
 
-        // Copy Coordinates
         menuItems.push({
           label: "Copy Coordinates",
           onClick: () => {
@@ -179,8 +178,7 @@ export function buildFieldContextMenuItems(
               else pt = lines[lineIndex].controlPoints[pointIndex - 1];
             }
             if (pt) {
-              const system = settings.coordinateSystem || "Pedro";
-              const userPt = toUser(pt, system);
+              const userPt = toUser(pt, settings);
               const text = `${userPt.x.toFixed(2)}, ${userPt.y.toFixed(2)}`;
               if (typeof navigator !== "undefined" && navigator.clipboard) {
                 navigator.clipboard

@@ -321,8 +321,6 @@ describe("calculatePathTime", () => {
     const time = calculatePathTime(startPoint, lines, settings);
 
     expect(time.totalDistance).toBeCloseTo(100);
-    // Since motion profile is off, it may return some nominal time based on fallback distance/time or just 0s.
-    // The important part is it doesn't crash and computes distance.
     expect(time.totalTime).toBeGreaterThanOrEqual(0);
     expect(time.timeline.length).toBeGreaterThan(0);
   });

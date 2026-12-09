@@ -68,12 +68,10 @@ export async function toggleDiff() {
   const currentMode = get(diffMode);
 
   if (currentMode) {
-    // Turn off
     diffMode.set(false);
     committedData.set(null);
     diffResult.set(null);
   } else {
-    // Turn on
     const filePath = get(currentFilePath);
     if (!filePath) {
       console.warn("No file path to diff against");
@@ -116,7 +114,6 @@ export async function toggleDiff() {
 
       committedData.set(normalizedCommitted);
 
-      // Compute Diff
       const current: ProjectData = {
         startPoint: get(startPointStore),
         lines: get(linesStore),
@@ -147,9 +144,7 @@ interface MarkerInfo {
 function extractMarkers(data: ProjectData): Map<string, MarkerInfo> {
   const markers = new Map<string, MarkerInfo>();
 
-  // Helper to add marker
   const add = (m: EventMarker, parentName: string) => {
-    // If id is missing, generate one based on parent and index?
     const id = m.id || `${parentName}-${m.name}-${m.position}`;
     markers.set(id, {
       id,
@@ -193,7 +188,6 @@ function computeDiff(current: ProjectData, old: ProjectData): DiffResult {
   const currentLinesMap = new Map(current.lines.map((l) => [l.id, l]));
   const oldLinesMap = new Map(old.lines.map((l) => [l.id, l]));
 
-  // Check for added and changed/same
   current.lines.forEach((line) => {
     const oldLine = oldLinesMap.get(line.id);
     if (!oldLine) {
@@ -205,7 +199,6 @@ function computeDiff(current: ProjectData, old: ProjectData): DiffResult {
     }
   });
 
-  // Check for removed
   old.lines.forEach((line) => {
     if (!currentLinesMap.has(line.id)) {
       result.removedLines.push(line);

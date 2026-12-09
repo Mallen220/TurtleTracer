@@ -126,7 +126,6 @@
       in:fly={{ y: 20, duration: 200, delay: 50 }}
       out:fly={{ y: 20, duration: 150 }}
     >
-      <!-- Header -->
       <div class={ui.dialogHeader}>
         <h2 class="{ui.title} flex items-center gap-2">
           <StarIcon className="w-5 h-5 text-yellow-500" />
@@ -143,7 +142,6 @@
         </button>
       </div>
 
-      <!-- Content -->
       <div class="px-6 py-5 space-y-6">
         <div>
           <div
@@ -198,7 +196,6 @@
         />
       </div>
 
-      <!-- Footer -->
       <div class="{ui.dialogFooter} justify-end">
         {#if $ratingDialogAutoOpened}
           <div class="flex-1 flex justify-start">

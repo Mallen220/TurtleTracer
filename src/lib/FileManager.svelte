@@ -1076,7 +1076,6 @@
 <svelte:window onkeydown={handleKeydown} onclick={handleWindowClick} />
 
 <div class="fixed inset-0 z-[1010] flex" class:pointer-events-none={!isOpen}>
-  <!-- Backdrop -->
   {#if isOpen}
     <div
       transition:fade={{ duration: 200 }}
@@ -1091,7 +1090,6 @@
     ></div>
   {/if}
 
-  <!-- Drop Zone (Right Area) -->
   {#if isOpen && isDraggingPath}
     <div
       class="fixed inset-0 pointer-events-none flex items-center justify-center bg-emerald-500/10 z-[1015]"
@@ -1115,7 +1113,6 @@
     </div>
   {/if}
 
-  <!-- Sidebar -->
   <div
     role="complementary"
     aria-label="File manager"
@@ -1134,7 +1131,6 @@
       e.preventDefault();
     }}
   >
-    <!-- Resizer Handle -->
     <button
       type="button"
       class="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-blue-500 z-50 transition-colors appearance-none bg-transparent"
@@ -1143,7 +1139,6 @@
       title="Resize sidebar"
     ></button>
 
-    <!-- Header -->
     <div class="{ui.dialogHeader} z-20">
       <h2 class="{ui.title} flex items-center gap-2">
         <FolderIcon className="size-5" />
@@ -1167,7 +1162,6 @@
       </button>
     </div>
 
-    <!-- Toolbar -->
     <div class="relative z-[60] overflow-visible">
       <FileManagerToolbar
         {searchQuery}
@@ -1184,7 +1178,6 @@
       />
     </div>
 
-    <!-- Breadcrumbs -->
     <FileManagerBreadcrumbs
       currentPath={currentDirectory}
       isAtBase={currentDirectory === baseDirectory}
@@ -1197,7 +1190,6 @@
       <GitHubRepoBar {repo} onleave={leaveRepo} onchanged={handleRepoChanged} />
     {/if}
 
-    <!-- Error Display -->
     {#if errorMessage}
       <div
         class="px-4 py-2 bg-red-50 dark:bg-red-900/20 text-xs text-red-600 dark:text-red-400 border-b border-red-100 dark:border-red-900/30"
@@ -1206,7 +1198,6 @@
       </div>
     {/if}
 
-    <!-- New Folder Input -->
     {#if creatingNewFolder}
       <div
         class="p-3 bg-neutral-50 dark:bg-neutral-800/50 border-b border-neutral-200 dark:border-neutral-700"
@@ -1240,7 +1231,6 @@
       </div>
     {/if}
 
-    <!-- New File Input -->
     {#if creatingNewFile}
       <div
         class="p-3 bg-neutral-50 dark:bg-neutral-800/50 border-b border-neutral-200 dark:border-neutral-700"
@@ -1274,9 +1264,7 @@
       </div>
     {/if}
 
-    <!-- File List / Grid Container with Floating Menu -->
     <div class="relative flex-1 overflow-hidden flex flex-col">
-      <!-- Floating Add Dropdown -->
       <div class="absolute top-4 right-4 z-[100] floating-add-container">
         <button
           onclick={() => (showAddMenu = !showAddMenu)}
@@ -1385,7 +1373,6 @@
         {/if}
       </div>
 
-      <!-- Hidden Inputs for Imports -->
       <input
         bind:this={javaInput}
         type="file"
@@ -1403,7 +1390,6 @@
         tabindex="-1"
       />
 
-      <!-- File List / Grid -->
       {#if loading}
         <div
           class="flex-1 flex items-center justify-center text-neutral-500 dark:text-neutral-400 text-sm h-full"
@@ -1434,7 +1420,6 @@
       {/if}
     </div>
 
-    <!-- Footer Status -->
     <div
       class="p-2 text-xs text-neutral-500 dark:text-neutral-400 border-t border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 flex justify-between items-center"
     >

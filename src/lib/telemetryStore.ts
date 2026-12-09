@@ -32,7 +32,6 @@ const initialState: TelemetryState = {
 
 export const telemetryState = writable<TelemetryState>(initialState);
 
-// Derived stores
 export const robotPose = derived(
   telemetryState,
   ($t) => $t.packet?.robotPose || null,
@@ -157,7 +156,6 @@ export function processTelemetryMessage(raw: string) {
       packet = parsed as TelemetryPacket;
     }
 
-    // Basic validation
     if (typeof packet.timestamp !== "number") {
       packet.timestamp = arrivedAt;
     }
@@ -177,7 +175,6 @@ export function processTelemetryMessage(raw: string) {
       };
       liveTelemetryData.update((current) => {
         if (!current) return [pt];
-        // Limit history size?
         if (current.length > 5000) return [...current.slice(1), pt];
         return [...current, pt];
       });

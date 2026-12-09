@@ -4,12 +4,11 @@ export function tooltipPortal(node: HTMLElement, anchor: HTMLElement | null) {
   const placeholder = document.createComment("portal-placeholder");
   const originalParent = node.parentNode;
 
-  // Detach and append to body
   originalParent?.replaceChild(placeholder, node);
   document.body.appendChild(node);
 
   node.style.position = "absolute";
-  node.style.zIndex = "9999";
+  node.style.zIndex = "3000";
 
   let currentAnchor: HTMLElement | null = anchor;
 
@@ -29,7 +28,6 @@ export function tooltipPortal(node: HTMLElement, anchor: HTMLElement | null) {
 
       // By default align right edge of tooltip with right edge of anchor (like right-0)
       let left = aRect.right - tRect.width;
-      // If it would overflow viewport, clamp
       left = Math.max(8, Math.min(left, window.innerWidth - tRect.width - 8));
 
       // Place above the anchor (bottom-full); if not enough space, place below
@@ -48,7 +46,6 @@ export function tooltipPortal(node: HTMLElement, anchor: HTMLElement | null) {
   window.addEventListener("resize", handleWindow);
   window.addEventListener("scroll", handleWindow, true);
 
-  // initial
   updatePosition(anchor || null);
 
   return {

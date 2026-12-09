@@ -191,7 +191,6 @@
 >
   <!-- Left: Brand & File -->
   <div class="flex items-center gap-4">
-    <!-- Save (Moved to the leftmost position) -->
     <div
       class="relative inline-flex items-center divide-x divide-neutral-200 dark:divide-neutral-700 rounded-md border border-neutral-200 dark:border-neutral-700"
     >
@@ -374,10 +373,8 @@
 
   <!-- Right: Export + Sidebar Toggle -->
   <div class="flex items-center gap-2 md:gap-3">
-    <!-- Validation Button -->
     <ValidationButton />
 
-    <!-- Export -->
     <div class="relative">
       <button
         id="export-project-btn"

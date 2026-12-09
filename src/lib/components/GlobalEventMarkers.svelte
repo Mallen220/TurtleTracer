@@ -6,6 +6,7 @@
     Line,
     SequenceItem,
     EventMarker,
+    EventMarkerType,
     TimePrediction,
     TimelineEvent,
   } from "../../types";
@@ -647,7 +648,8 @@
                     aria-label="Event marker type"
                     value={marker.ref.type || "parametric"}
                     onchange={(e) => {
-                      marker.ref.type = e.currentTarget.value as any;
+                      marker.ref.type = e.currentTarget
+                        .value as EventMarkerType;
                       if (marker.parentType === "path") lines = [...lines];
                       else sequence = [...sequence];
                     }}

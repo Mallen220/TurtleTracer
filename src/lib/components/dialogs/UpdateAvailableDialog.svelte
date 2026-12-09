@@ -14,12 +14,7 @@
   const showUpdateAvailableDialog = _showUpdateAvailableDialog;
   import MarkdownIt from "markdown-it";
   import DOMPurify from "dompurify";
-  import {
-    CloseIcon,
-    ArrowDownTrayIcon,
-    MicrosoftStoreIcon,
-    ArrowRightIcon,
-  } from "../icons";
+  import { CloseIcon, ArrowDownTrayIcon, MicrosoftStoreIcon } from "../icons";
   import LoadingSpinner from "../common/LoadingSpinner.svelte";
   import { ui } from "../../ui";
 
@@ -51,7 +46,6 @@
   onMount(async () => {
     const api = getElectronAPI();
     if (api) {
-      // Check platform
       const userAgent = globalThis.navigator.userAgent;
       isWindows = userAgent.includes("Windows");
 
@@ -107,10 +101,8 @@
     const api = getElectronAPI();
     if (api && updateData) {
       if (api.downloadUpdate) {
-        // Pass version and url
         api.downloadUpdate(updateData.version);
       } else if (api.openExternal) {
-        // Fallback
         api.openExternal(updateData.url);
       }
     }
@@ -128,7 +120,6 @@
   function handleSwitchToStore() {
     const api = getElectronAPI();
     if (api && api.openExternal) {
-      // URL from README
       api.openExternal(
         "https://apps.microsoft.com/store/detail/9NK0B4FDJ3ZW?cid=DevShareMCLPCS",
       );
@@ -169,7 +160,6 @@
       aria-modal="true"
       aria-labelledby="update-title"
     >
-      <!-- Close Button -->
       <button
         title="Close"
         onclick={close}
@@ -180,13 +170,7 @@
       </button>
 
       <div class="relative p-8 flex flex-col gap-6">
-        <!-- Top Section -->
         <div class="text-center space-y-2">
-          <!-- <div
-            class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 mb-2 shadow-sm ring-1 ring-emerald-100 dark:ring-emerald-900/50"
-          >
-            <RocketIcon className="w-8 h-8" />
-          </div> -->
           <h2
             id="update-title"
             class="text-2xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight"
@@ -201,52 +185,28 @@
           </p>
         </div>
 
-        <!-- MS Store Recommendation (Friendly Card) -->
         {#if isWindows && !isStore}
-          <div
-            class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 p-1 rounded-2xl"
-          >
-            <div
-              class="bg-white/60 dark:bg-white/5 border border-blue-100 dark:border-blue-900/50 rounded-md p-4 flex items-start gap-4"
-            >
-              <div
-                class="bg-blue-100 dark:bg-blue-900/50 p-2 rounded-md text-blue-600 dark:text-blue-400 shrink-0"
+          <div class="{ui.alert.info} flex items-start gap-3">
+            <MicrosoftStoreIcon className="w-6 h-6 shrink-0" />
+            <div>
+              <h3 class="font-semibold">Want automatic updates?</h3>
+              <p class="text-xs mt-1 leading-relaxed">
+                The Microsoft Store version updates itself.
+              </p>
+              <button
+                onclick={handleSwitchToStore}
+                class="{ui.link} mt-2 text-xs font-semibold"
               >
-                <!-- Microsoft 4‑square logo (colored) — increased size -->
-                <MicrosoftStoreIcon className="w-6 h-6" />
-              </div>
-              <div class="flex-1">
-                <h3
-                  class="font-semibold text-sm text-neutral-900 dark:text-neutral-100"
-                >
-                  Want automatic updates?
-                </h3>
-                <p
-                  class="text-xs text-neutral-500 dark:text-neutral-400 mt-1 leading-relaxed"
-                >
-                  Switch to the Microsoft Store version and never worry about
-                  updating manually again.
-                </p>
-                <button
-                  onclick={handleSwitchToStore}
-                  class="{ui.link} mt-2 text-xs font-semibold inline-flex items-center gap-1 group"
-                >
-                  Get it for free
-                  <ArrowRightIcon
-                    className="h-3 w-3 transition-transform group-hover:translate-x-0.5"
-                  />
-                </button>
-              </div>
+                Get it from the Microsoft Store
+              </button>
             </div>
           </div>
         {/if}
 
-        <!-- Release Notes -->
         <div class="space-y-3">
           <div
             class="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-neutral-100"
           >
-            <!-- <ListIcon className="w-4 h-4 text-emerald-500" /> -->
             Release Notes
           </div>
           <div
@@ -265,7 +225,6 @@
           </div>
         </div>
 
-        <!-- Actions -->
         <div class="flex flex-col gap-3 pt-2">
           <button onclick={handleDownload} class="{ui.btn.primary} w-full">
             <ArrowDownTrayIcon className="w-5 h-5" />

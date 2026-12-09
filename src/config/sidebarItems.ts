@@ -2,6 +2,7 @@
 export type SidebarItemType = "system" | "setting" | "separator" | "spacer";
 
 import type { Component } from "svelte";
+import type { Settings } from "../types";
 
 import {
   StarIcon,
@@ -45,7 +46,7 @@ export interface SidebarItemConfig {
   id: string;
   label: string;
   type: SidebarItemType;
-  settingKey?: string; // e.g. "showRobotArrows"
+  settingKey?: keyof Settings; // e.g. "showRobotArrows"
   iconSvg?: string; // For auto-rendered 'setting' types (SVG markup)
   iconComponent?: Component; // Svelte component constructor for imported icons
   shortcutKey?: string; // to look up in keybindings
@@ -254,8 +255,8 @@ export const SIDEBAR_ITEMS: SidebarItemConfig[] = [
   {
     id: "showRobot",
     label: "Toggle Robot Visibility",
-    type: "setting",
-    settingKey: "showRobot",
+    type: "system",
+    shortcutKey: "toggle-robot-visibility",
     iconComponent: ShowRobotIcon,
   },
   {

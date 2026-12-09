@@ -74,7 +74,6 @@ export function generateEventMarkerElements(
             (e) => e.type === "travel" && e.line?.id === line.id,
           );
           if (matchingEvent?.duration) {
-            // Calculate relative time within the segment
             const relTime = Math.max(
               0,
               markerTime / 1000 - matchingEvent.startTime,
@@ -110,7 +109,6 @@ export function generateEventMarkerElements(
       let pos = { x: 0, y: 0 };
 
       if (ev.type === "pose") {
-        // Just render at the pose coordinates
         pos.x = ev.poseX ?? 0;
         pos.y = ev.poseY ?? 0;
       } else if (line.controlPoints.length > 0) {
@@ -137,7 +135,6 @@ export function generateEventMarkerElements(
   });
 
   if (timePrediction?.timeline && sequence && sequence.length > 0) {
-    // Use Registry for registered actions (e.g. Wait)
     sequence.forEach((item) => {
       if (item.hidden) return;
       const action = actionRegistry.get(item.kind);

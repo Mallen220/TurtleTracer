@@ -70,14 +70,6 @@ export const availableCommands = writable<CommandPaletteCommand[]>([]);
 export const showUpdateAvailableDialog = writable(false);
 export const updateDataStore = writable<UpdateData | null>(null);
 
-// expose some stores globally (fallback for bundler issues)
-if (typeof globalThis.window !== globalThis.undefined) {
-  // these names are intentionally global to support legacy references in compiled code
-  (
-    globalThis.window as unknown as { showUpdateAvailableDialog?: unknown }
-  ).showUpdateAvailableDialog = showUpdateAvailableDialog;
-}
-
 // File Manager Stores
 export const showFileManager = writable(false);
 /**

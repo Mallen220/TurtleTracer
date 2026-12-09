@@ -43,7 +43,7 @@
   use:menuNavigation
   onclose={() => onclose?.()}
   use:floatingMenu={{ x, y, onclose: () => onclose?.() }}
-  class="{ui.menu} fixed z-[9999] min-w-[180px] text-sm select-none"
+  class="{ui.menu} fixed z-[1200] min-w-[180px] text-sm select-none"
   transition:fade={{ duration: 100 }}
   role="menu"
   tabindex="-1"

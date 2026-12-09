@@ -41,7 +41,6 @@
   let snapToGridTitle = $derived(
     $snapToGrid ? `Snapping to ${$gridSize} grid` : "No snapping",
   );
-  let coordinateSystem = $derived($settingsStore.coordinateSystem || "Pedro");
 
   function toggleCollapsed() {
     collapsed = !collapsed;
@@ -75,7 +74,6 @@
       ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   });
 
-  // Handle focus request
   $effect(() => {
     if ($focusRequest) {
       if (
@@ -140,10 +138,10 @@
   ) {
     const value = Number.parseFloat(raw);
     if (Number.isNaN(value)) return;
-    const user = toUser(point, coordinateSystem);
+    const user = toUser(point, $settingsStore);
     const next = toField(
       axis === "x" ? { x: value, y: user.y } : { x: user.x, y: value },
-      coordinateSystem,
+      $settingsStore,
     );
     point.x = next.x;
     point.y = next.y;
@@ -266,7 +264,7 @@
     >
       {#each line.controlPoints as point, idx (idx)}
         {@const selected = $selectedPointId === pointId(idx)}
-        {@const user = toUser(point, coordinateSystem)}
+        {@const user = toUser(point, $settingsStore)}
         <!-- Keyboard users select a point by tabbing into its fields (onfocusin). -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -310,7 +308,6 @@
             {idx + 1}
           </span>
 
-          <!-- Position -->
           <div class="flex items-center gap-2 flex-1 min-w-[11rem]">
             <div class="relative flex-1 min-w-0 max-w-[200px]">
               <span
@@ -364,7 +361,6 @@
             </div>
           </div>
 
-          <!-- Actions -->
           <div class="flex items-center gap-1 ml-auto">
             <div
               class="flex items-center bg-neutral-100 dark:bg-neutral-800 rounded-md p-0.5"

@@ -236,6 +236,17 @@ export type HeadingConfig = {
 };
 
 /**
+ * FTC coordinates for generated code. The generated buildPose() converts back
+ * with 72.0 (a standard 144" field) whatever field the app shows, so these
+ * must use the standard field too.
+ */
+export const STANDARD_FTC = {
+  coordinateSystem: "FTC",
+  fieldWidth: 144,
+  fieldHeight: 144,
+} as const;
+
+/**
  * A pose literal. With FTC coordinates it goes through the generated
  * buildPose() helper, which converts to Pedro coordinates.
  */
@@ -246,7 +257,7 @@ export function poseCode(
 ): string {
   const { codeUnits } = opts;
   if (opts.coordinateSystem === "FTC") {
-    const u = toUser(pt, "FTC");
+    const u = toUser(pt, STANDARD_FTC);
     const heading = (degrees ?? 0).toFixed(3);
     return mirroredPose(
       `buildPose(${javaLength(u.x, codeUnits)}, ${javaLength(u.y, codeUnits)}, ${heading})`,

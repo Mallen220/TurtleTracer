@@ -1,5 +1,4 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
-// Exported type definitions for use in Svelte and TS modules
 import type { Component } from "svelte";
 
 export interface BasePoint {
@@ -119,6 +118,7 @@ export interface EventMarker {
   poseY?: number; // for pose
   poseHeading?: number; // degrees, for pose
   poseGuess?: number; // 0-1, initial guess for parametric t-value of closest point (for pose)
+  radius?: number; // inches, how close counts as reaching the pose (for pose); 2 if missing
 
   // For path-based markers, the index of the line in `lines`
   lineIndex?: number;
@@ -854,9 +854,8 @@ export interface ActionDefinition {
   createDefault?: () => SequenceItem;
 
   /**
-   * Function to render the action on the field using Two.js.
-   * This is called inside a reactive block in FieldRenderer.
-   * It should return an array of Two.js objects (Groups, Shapes, etc.) to be added to the scene.
+   * Draws the step on the field: the Two.js groups and shapes to add to the
+   * scene. Called by EventMarkerGenerator.
    */
   renderField?: (item: SequenceItem, context: FieldRenderContext) => any[];
 
@@ -937,7 +936,6 @@ export interface ElectronAPI {
 
   // Enhanced file operations
   createDirectory?: (dirPath: string) => Promise<boolean>;
-  getDirectoryStats?: (dirPath: string) => Promise<any>;
 
   // Show a file or folder in Finder / File Explorer / the file manager
   revealFile?: (filePath: string) => Promise<boolean>;
@@ -1019,10 +1017,10 @@ export interface ElectronAPI {
   skipUpdate?: (version: string) => void;
   checkForUpdates?: () => Promise<any>;
 
-  // Virtual / Mock metadata
+  // Set by the in-browser file system, which has no real disk.
   isVirtual?: boolean;
 
-  // Fallback compatibility used in web / mock environments
+  // The in-browser file system saves through this; Electron uses writeFile.
   saveFile?: (
     content: string,
     path?: string,

@@ -113,7 +113,9 @@ describe("editing coordinates", () => {
     const t = setup([line("a", fieldPoint.x, fieldPoint.y)], [pathStep("a")], {
       settings: { coordinateSystem: "FTC" },
     });
-    const shown = toUser({ ...startPoint, ...fieldPoint } as Point, "FTC");
+    const shown = toUser({ ...startPoint, ...fieldPoint } as Point, {
+      coordinateSystem: "FTC",
+    });
     expect(Number(input("Path 1 X").value)).toBeCloseTo(shown.x, 1);
     expect(Number(input("Path 1 Y").value)).toBeCloseTo(shown.y, 1);
 
@@ -123,7 +125,9 @@ describe("editing coordinates", () => {
     expect(t.project.lines[0].endPoint.y).toBeCloseTo(fieldPoint.y);
 
     await edit("Path 1 X", String(shown.x + 5));
-    const expected = toField({ ...shown, x: shown.x + 5 } as Point, "FTC");
+    const expected = toField({ ...shown, x: shown.x + 5 } as Point, {
+      coordinateSystem: "FTC",
+    });
     expect(t.project.lines[0].endPoint.x).toBeCloseTo(expected.x);
     expect(t.project.lines[0].endPoint.y).toBeCloseTo(expected.y);
   });

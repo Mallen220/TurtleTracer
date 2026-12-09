@@ -108,21 +108,18 @@ test("app boots and displays main interface", async () => {
 
   console.log(`Executable path: ${executablePath}`);
 
-  // Launch the app
   const app = await electron.launch({
     executablePath,
     args: ["--no-sandbox", "--disable-gpu"], // Sometimes needed for linux environments like Docker
   });
 
-  // Verify
   const window = await app.firstWindow();
   await window.waitForLoadState("domcontentloaded");
 
-  // Check for some element or title
   const title = await window.title();
   console.log(`App title: ${title}`);
 
-  // Take screenshot immediately to see what's wrong
+  // Taken before the assertion, so a failed boot still leaves a picture.
   const screenshotPath = path.join(
     process.cwd(),
     "test-results",
@@ -132,9 +129,7 @@ test("app boots and displays main interface", async () => {
   await window.screenshot({ path: screenshotPath });
   console.log(`Screenshot saved to ${screenshotPath}`);
 
-  // Basic assertion
   expect(title).toContain("Turtle Tracer");
-  console.log(`Screenshot saved to ${screenshotPath}`);
 
   await app.close();
 });

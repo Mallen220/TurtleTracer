@@ -129,8 +129,7 @@ describe("PathOptimizer", () => {
   });
 
   it("should verify geometry assumptions for collision", () => {
-    // Recreate the scenario that failed, but modified to ensure collision detection works with current logic
-    // Robot moves from 0,0 to 50,50. At 25,25:
+    // The robot, moving from 0,0 to 50,50, at 25,25:
     const robotX = 25;
     const robotY = 25;
     const heading = 0;
@@ -197,13 +196,9 @@ describe("PathOptimizer", () => {
   });
 
   it("should mutate lines to avoid obstacles when fixed points are valid", async () => {
-    // Ensure this obstacle is also detectable by current logic
-    // A small block at 35,35 (center of path)
-    // Robot covers 27-43.
-    // Block at 34-36 is fully inside the robot.
-    // So "shape vertex inside robot" check should pass.
-    // Importantly, startPoint (20, 20) and endPoint (50, 50) are OUTSIDE the obstacle,
-    // making the path solvable.
+    // A small block at 35,35, in the middle of the path: the robot (27-43
+    // there) covers it whole. The start (20, 20) and end (50, 50) are clear
+    // of it, so there is a way round.
     shapes = [
       {
         id: "obstacle1",
@@ -421,5 +416,31 @@ describe("PathOptimizer", () => {
     expect(markers.some((m) => m.type === "obstacle")).toBe(true);
     // The robot starts over the edge of the field; that alone isn't flagged.
     expect(markers.filter((m) => m.type === "boundary")).toHaveLength(0);
+  });
+
+  it("uses the custom field's size for the boundary", () => {
+    startPoint = { x: 40, y: 30, heading: "constant", degrees: 0 };
+    lines = [
+      {
+        id: "drive",
+        endPoint: { x: 100, y: 100, heading: "constant", degrees: 0 },
+        controlPoints: [],
+        color: "red",
+      },
+    ];
+    sequence = [{ kind: pathKind(), lineId: "drive" }];
+    const boundaryMarkers = (fieldHeight: number) =>
+      new PathOptimizer(
+        startPoint,
+        lines,
+        { ...DEFAULT_SETTINGS, rLength: 18, rWidth: 18, fieldHeight },
+        sequence,
+        [],
+      )
+        .getCollisions()
+        .filter((m) => m.type === "boundary");
+
+    expect(boundaryMarkers(144)).toHaveLength(0);
+    expect(boundaryMarkers(72).length).toBeGreaterThan(0);
   });
 });

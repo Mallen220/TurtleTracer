@@ -121,16 +121,9 @@ export function pointToLineDistance(
 }
 
 /**
- * Calculate the four corner points of a robot at a given position and heading
- * Assumes the robot is a rectangle centered at (x, y) with the given heading angle
- * The heading convention: 0° = right, 90° = down, 180° = left, 270° = up
- * (this matches SVG/screen coordinates where Y increases downward)
- * @param x - Robot center X position (in inches)
- * @param y - Robot center Y position (in inches)
- * @param heading - Robot heading in degrees
- * @param length - Robot length in inches (extends forward-backward from center)
- * @param width - Robot width in inches (extends left-right from center)
- * @returns Array of 4 corner points in order: [front-left, front-right, back-right, back-left]
+ * The corners, in order around the outside, of a `length` x `width` robot
+ * centred on (x, y). `length` runs along `heading` (degrees from +x, towards
+ * +y; in field inches that is counter-clockwise).
  */
 export function getRobotCorners(
   x: number,
@@ -148,10 +141,10 @@ export function getRobotCorners(
   const sin = Math.sin(headingRad);
 
   const corners = [
-    { dx: -hl, dy: -hw }, // front-left
-    { dx: hl, dy: -hw }, // front-right
-    { dx: hl, dy: hw }, // back-right
-    { dx: -hl, dy: hw }, // back-left
+    { dx: -hl, dy: -hw },
+    { dx: hl, dy: -hw },
+    { dx: hl, dy: hw },
+    { dx: -hl, dy: hw },
   ];
 
   return corners.map((corner) => ({

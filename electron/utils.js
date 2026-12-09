@@ -140,7 +140,7 @@ export const loadDirectorySettings = async () => {
     const data = await fs.readFile(settingsPath, "utf-8");
     return JSON.parse(data);
   } catch {
-    // Return default settings if file doesn't exist
+    // Missing or unreadable: no folder has been chosen yet.
     return { autoPathsDirectory: "" };
   }
 };

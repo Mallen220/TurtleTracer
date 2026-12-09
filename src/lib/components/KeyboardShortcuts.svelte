@@ -66,13 +66,11 @@
     openWhatsNew,
   }: Props = $props();
 
-  // Reactive Values
   let settings = $derived($settingsStore);
   let lines = $derived($linesStore);
   let sequence = $derived($sequenceStore);
   let playing = $derived($playingStore);
 
-  // Internal State
   let showCommandPalette = $state(false);
   let fileInput: HTMLInputElement | undefined = $state();
   let fileCommands: FileCommandItem[] = $state([]);
@@ -137,11 +135,10 @@
     generateEventCommands(lines, sequence, controlTabRef),
   );
 
-  // Derive commands list for Command Palette
   let paletteCommands = $derived([
     ...generateKeybindingCommands(
       settings?.keyBindings || DEFAULT_KEY_BINDINGS,
-      actions as any,
+      actions,
     ),
     ...fileCommands,
     ...lineCommands,
@@ -167,7 +164,6 @@
     if (settings?.keyBindings) {
       hotkeys.unbind();
 
-      // Bind all actions defined in settings
       settings.keyBindings.forEach((binding) => {
         const handler = actions[binding.action];
         if (handler && binding.key) {

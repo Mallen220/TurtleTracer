@@ -68,9 +68,6 @@
     timePrediction,
   }: Props = $props();
 
-  // --- Logic from ControlTab ---
-
-  // State for collapsed sections
   let collapsedSections = $state({
     lines: lines.map(() => false),
     controlPoints: lines.map(() => true), // Start with control points collapsed
@@ -196,7 +193,6 @@
     dragPosition = null;
   }
 
-  // Generic getter for ID
   function getPathLineId(item: SequenceItem) {
     return item.kind === "path" ? item.lineId : undefined;
   }
@@ -691,7 +687,6 @@
       </div>
     {/each}
   </div>
-  <!-- Add Buttons at end of list -->
   {#if sequence.length > 0}
     <div class="flex flex-row justify-center items-center gap-3 pt-4 flex-wrap">
       <PathActionButtons

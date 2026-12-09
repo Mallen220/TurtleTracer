@@ -36,14 +36,12 @@ async function bumpVersion() {
     return;
   }
 
-  // Update package.json
   packageJson.version = newVersion;
   // nosemgrep: .tools-configs.javascript_pathtraversal_rule-non-literal-fs-filename
   await fs.writeFile(packagePath, JSON.stringify(packageJson, null, 2));
 
   console.log(`Updated version to ${newVersion}`);
 
-  // Handle newest.md
   const newestPath = path.join(
     __dirname,
     "../src/lib/components/whats-new/features/newest.md",
@@ -66,7 +64,7 @@ async function bumpVersion() {
     }
   }
 
-  // Ensure newest.md exists (recreate it if it was renamed or didn't exist)
+  // Start the next release's notes from a template.
   try {
     const template = `### What's New!
 
@@ -75,14 +73,10 @@ async function bumpVersion() {
 ## **Bug Fixes:**
 `;
 
-    // Check if it exists now.
     try {
       // nosemgrep: .tools-configs.javascript_pathtraversal_rule-non-literal-fs-filename
       await fs.access(newestPath);
-      // It exists. If we renamed it, it shouldn't exist unless race condition.
-      // If we didn't rename it (e.g. it didn't exist), we need to create it.
     } catch {
-      // It doesn't exist, create it.
       // nosemgrep: .tools-configs.javascript_pathtraversal_rule-non-literal-fs-filename
       await fs.writeFile(newestPath, template);
       console.log(`Created new newest.md`);
@@ -101,9 +95,7 @@ async function bumpVersion() {
     try {
       // nosemgrep: .tools-configs.javascript_pathtraversal_rule-non-literal-fs-filename
       changelogContent = await fs.readFile(changelogPath, "utf8");
-    } catch {
-      // File doesn't exist
-    }
+    } catch {}
 
     const today = new Date().toISOString().split("T")[0];
     const newEntry = `## ${newVersion} (${today})\n\n- ${changelog}\n\n`;
@@ -118,21 +110,17 @@ async function bumpVersion() {
   console.log("\nCommitting and pushing changes...");
 
   try {
-    // Stage all changes
     await execAsync("git add .", { cwd: path.join(__dirname, "..") });
     console.log("Staged changes");
 
-    // Commit changes
     await execAsync(`git commit -m "Bump version to v${newVersion}"`, {
       cwd: path.join(__dirname, ".."),
     });
     console.log("Committed changes");
 
-    // Push changes
     await execAsync("git push", { cwd: path.join(__dirname, "..") });
     console.log("Pushed changes");
 
-    // Create and push tag
     await execAsync(`git tag -a v${newVersion} -m "Release ${newVersion}"`, {
       cwd: path.join(__dirname, ".."),
     });

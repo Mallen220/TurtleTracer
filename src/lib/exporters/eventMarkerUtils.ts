@@ -1,7 +1,7 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import type { CodeLanguage, Line } from "../../types/index";
 import { toUser, type CoordinateSystem } from "../../utils/coordinates";
-import { javaLength, mirroredPose } from "./javaFormat";
+import { javaLength, mirroredPose, STANDARD_FTC } from "./javaFormat";
 
 /** The line at `rootIdx` and the lines chained after it, in follow order. */
 function chainOf(lines: Line[], rootIdx: number): Line[] {
@@ -70,7 +70,10 @@ export function chainMarkerRegistrationCode(
       } else if (type === "pose") {
         let poseArg: string;
         if (coordinateSystem === "FTC") {
-          const u = toUser({ x: event.poseX ?? 0, y: event.poseY ?? 0 }, "FTC");
+          const u = toUser(
+            { x: event.poseX ?? 0, y: event.poseY ?? 0 },
+            STANDARD_FTC,
+          );
           const px = javaLength(u.x, codeUnits);
           const py = javaLength(u.y, codeUnits);
           poseArg = `buildPose(${px}, ${py}, ${(event.poseHeading ?? 0).toFixed(3)})`;
@@ -79,10 +82,7 @@ export function chainMarkerRegistrationCode(
           const py = javaLength(event.poseY ?? 0, codeUnits);
           poseArg = `p.of(${px}, ${py}, ${(event.poseHeading ?? 0).toFixed(3)})`;
         }
-        const radius = (event as any).radius ?? 2;
-        const radiusStr =
-          typeof radius === "number" ? radius.toFixed(1) : radius;
-        code += `\n${indent}tracker.onSpatial(${mirroredPose(poseArg, mirror)}, ${radiusStr}, ${action});`;
+        code += `\n${indent}tracker.onSpatial(${mirroredPose(poseArg, mirror)}, ${(event.radius ?? 2).toFixed(1)}, ${action});`;
       }
     });
   });

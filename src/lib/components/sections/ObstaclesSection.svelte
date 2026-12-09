@@ -50,10 +50,6 @@
   );
 
   function openSaveDialog() {
-    if (shapes.length === 0) {
-      // Should ideally use a toast, but this is a fallback
-      return;
-    }
     showSaveDialog = true;
   }
 
@@ -80,12 +76,10 @@
     if (!preset) return;
 
     if (shapes.length > 0) {
-      // Safe replacement check - ideally use a better dialog but standard confirm is robust
       if (!confirm("This will replace current obstacles. Continue?")) return;
     }
 
     shapes = $state.snapshot(preset.shapes); // Deep copy
-    // Reset collapsed states
     collapsedObstacles = new Array(shapes.length).fill(false);
     recordChange?.("Load Obstacle Preset");
   }
@@ -110,7 +104,6 @@
     shapes = [...shapes, createTriangle(shapes.length)];
     // Add a new collapsed state for the new obstacle (default to expanded for better UX)
     collapsedObstacles = [...collapsedObstacles, false];
-    // Expand the section if it was collapsed
     if (collapsed) collapsed = false;
     recordChange?.("Add Obstacle");
   }
@@ -119,9 +112,8 @@
   $effect(() => {
     if (shapes.length > collapsedObstacles.length) {
       const diff = shapes.length - collapsedObstacles.length;
-      // Default new externally added obstacles to expanded (false) so user can see them immediately
+      // New obstacles start open, in an open section, so they can be seen.
       collapsedObstacles = [...collapsedObstacles, ...Array(diff).fill(false)];
-      // Force expand section if a new shape is added externally (e.g. shortcut)
       if (collapsed) collapsed = false;
     }
   });
@@ -134,8 +126,7 @@
   shapeIdx: number,
   vertexIdx: number,
 )}
-  {@const system = $settingsStore.coordinateSystem || "Pedro"}
-  {@const ftc = system === "FTC"}
+  {@const ftc = $settingsStore.coordinateSystem === "FTC"}
   <!-- In FTC, user X runs along the field's height and Y along its width. -->
   {@const extent =
     ((axis === "x") === ftc
@@ -146,13 +137,13 @@
       >{axis.toUpperCase()}</span
     >
     <input
-      value={toUser(vertex, system)[axis]}
+      value={toUser(vertex, $settingsStore)[axis]}
       oninput={(e) => {
         const val = Number.parseFloat(e.currentTarget.value);
         if (!Number.isNaN(val)) {
           const moved = toField(
-            { ...toUser(vertex, system), [axis]: val },
-            system,
+            { ...toUser(vertex, $settingsStore), [axis]: val },
+            $settingsStore,
           );
           vertex.x = moved.x;
           vertex.y = moved.y;
@@ -202,7 +193,6 @@
         </select>
       </div>
 
-      <!-- Action Buttons -->
       <div class="flex items-center gap-1 shrink-0">
         <button
           onclick={loadPreset}
@@ -211,7 +201,6 @@
           aria-label="Load Selected Preset"
           class="{ui.iconBtnSm.neutral} h-7 w-7"
         >
-          <!-- Download/Load Icon -->
           <ArrowDownTrayIcon className="size-4" />
         </button>
 
@@ -399,7 +388,6 @@
                     shapes.splice(shapeIdx, 1);
                     shapes = [...shapes];
                     shapesStore.set(shapes);
-                    // Also remove the collapsed state for this obstacle
                     collapsedObstacles.splice(shapeIdx, 1);
                     collapsedObstacles = [...collapsedObstacles];
                     recordChange?.("Remove Obstacle");

@@ -2,8 +2,6 @@
 // Sizes and positions the field and control tab, including the draggable
 // divider between them. On wide screens they sit side by side; on narrow
 // screens the control tab goes below the field.
-import * as d3 from "d3";
-import { FIELD_SIZE } from "../config";
 
 const LARGE_SCREEN_MIN_WIDTH = 1024;
 const MIN_SIDEBAR_WIDTH = 320;
@@ -141,20 +139,6 @@ export class FieldLayout {
     const availableHeight = this.mainContentHeight - 16;
     return Math.max(100, Math.min(availableWidth, availableHeight));
   });
-
-  /** Field inches to pixels. */
-  xScale = $derived(
-    d3
-      .scaleLinear()
-      .domain([0, FIELD_SIZE])
-      .range([0, this.fieldDrawSize || FIELD_SIZE]),
-  );
-  yScale = $derived(
-    d3
-      .scaleLinear()
-      .domain([0, FIELD_SIZE])
-      .range([this.fieldDrawSize || FIELD_SIZE, 0]),
-  );
 
   /** Presentation mode lets the field fill the whole area. */
   fieldRenderWidth = $derived.by(() =>

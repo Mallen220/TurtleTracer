@@ -47,7 +47,6 @@ class AppUpdater {
     try {
       console.log("Checking for updates...");
 
-      // GitHub API URL for your repository releases
       const repoUrl =
         "https://api.github.com/repos/Mallen220/TurtleTracer/releases/latest";
 
@@ -62,7 +61,6 @@ class AppUpdater {
 
       console.log(`Current: ${this.currentVersion}, Latest: ${latestVersion}`);
 
-      // Check if this version was skipped
       if (!manual) {
         const skippedVersions = this.loadSkippedVersions();
         if (skippedVersions.includes(latestVersion)) {
@@ -189,11 +187,9 @@ class AppUpdater {
       } else if (process.platform === "linux") {
         const command = buildInstallCommand(version);
         if (!this.openTerminalLinux(command)) {
-          // Fallback
           openInBrowser(releasesUrl);
         }
       } else {
-        // Unknown OS
         openInBrowser(releasesUrl);
       }
     } catch (err) {
@@ -203,7 +199,6 @@ class AppUpdater {
   }
 
   openTerminalLinux(command) {
-    // Try to find a terminal emulator and run the command
     const terminals = [
       {
         cmd: "/usr/bin/gnome-terminal",
@@ -233,7 +228,6 @@ class AppUpdater {
 
   trySpawnLinux(terminal, args) {
     try {
-      // Check if the terminal executable exists and can be executed.
       fs.accessSync(terminal, fs.constants.X_OK);
       spawn(terminal, args, {
         detached: true,
@@ -242,8 +236,7 @@ class AppUpdater {
       }).unref();
       return true;
     } catch {
-      // Ignore errors (e.g. terminal missing or not executable)
-      console.log("e.g. terminal missing or not executable");
+      // Not installed here; the caller tries the next terminal.
     }
     return false;
   }

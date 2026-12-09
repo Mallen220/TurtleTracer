@@ -48,7 +48,6 @@ if (process.windowsStore) {
     );
     app.setPath("userData", newUserDataPath);
 
-    // Migrate existing data if needed
     try {
       if (
         fsSync.existsSync(oldUserDataPath) &&
@@ -86,8 +85,7 @@ if (gotTheLock) {
         openWindow();
       }
 
-      // Check for file arguments in the second instance command line
-      // Windows/Linux: The file path is usually the last argument or specifically passed
+      // Windows/Linux pass the opened file as the last argument.
       const lastArg = commandLine.at(-1);
       if (isProjectFilePath(lastArg)) {
         handleOpenedFile(lastArg);
@@ -98,7 +96,6 @@ if (gotTheLock) {
     }
   });
 
-  // App initialization
   app.on("ready", async () => {
     // Check for file arguments on initial launch (Windows/Linux)
     if (process.platform !== "darwin" && process.argv.length >= 2) {
@@ -118,7 +115,6 @@ if (gotTheLock) {
     // Check for updates (only once)
     setTimeout(() => {
       if (windows.size > 0) {
-        // Use the first available window
         const firstWindow = windows.values().next().value;
         if (!appUpdater) {
           appUpdater = new AppUpdater(firstWindow);
@@ -137,11 +133,9 @@ if (gotTheLock) {
 function handleOpenedFile(filePath) {
   if (!filePath) return;
 
-  // If windows, send to the focused one or the first one
   const win = BrowserWindow.getFocusedWindow() || windows.values().next().value;
   openFileInWindow(ipcState, win, filePath);
   if (win) {
-    // Focus the window
     if (win.isMinimized()) win.restore();
     win.focus();
   }
@@ -394,7 +388,6 @@ const createMenu = () => {
           },
         ]
       : []),
-    // File Menu
     {
       label: "File",
       submenu: [
@@ -456,7 +449,6 @@ const createMenu = () => {
         { role: isMac ? "close" : "quit" },
       ],
     },
-    // Edit Menu
     {
       label: "Edit",
       submenu: [
@@ -477,7 +469,6 @@ const createMenu = () => {
         { role: "selectAll" },
       ],
     },
-    // View Menu
     {
       label: "View",
       submenu: [
@@ -502,7 +493,6 @@ const createMenu = () => {
         },
       ],
     },
-    // Window Menu
     {
       label: "Window",
       submenu: [
@@ -518,7 +508,6 @@ const createMenu = () => {
           : [{ role: "close" }]),
       ],
     },
-    // Help Menu
     {
       role: "help",
       submenu: [

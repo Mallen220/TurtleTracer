@@ -53,7 +53,6 @@ export function generateShapeElements(shapes: Shape[], ctx: RenderContext) {
       let shapeElement = new Two.Path(vertices);
       shapeElement.id = `shape-${idx}`;
 
-      // Styling based on type
       if (shape.type === "keep-in") {
         shapeElement.stroke = shape.color;
         shapeElement.fill = shape.color;

@@ -23,7 +23,9 @@
 <svelte:window onkeydown={handleKeydown} />
 
 {#if show}
-  <div class="{ui.overlay} z-[9999]" role="dialog" aria-modal="true">
+  <!-- Above the z-[2000] layer (command palette, transform dialog): closing
+       the window or dropping a file can open this over any of them. -->
+  <div class="{ui.overlay} z-[2100]" role="dialog" aria-modal="true">
     <div
       class="{ui.dialog} w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-200"
     >

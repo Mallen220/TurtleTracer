@@ -83,7 +83,6 @@
     {/if}
   {/snippet}
 
-  <!-- File Path Display -->
   <div class="space-y-1">
     <div class={ui.heading}>File Path</div>
     <div

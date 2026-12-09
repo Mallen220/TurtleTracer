@@ -27,32 +27,9 @@ describe("Geometry Utils", () => {
       expect(pointInPolygon([5, 15], square)).toBe(false);
     });
 
-    it("should handle ray casting edge cases gracefully", () => {
-      // Points on vertices
-      // In the ray casting algorithm implementation:
-      // yi > y !== yj > y
-      // (0,0) -> y=0. yi=0, yj=0/10.
-      // It's brittle on vertices/edges.
-      // The implementation considers strictly greater for Y check.
-      // Let's document current behavior rather than enforcing 'false'.
-      // If it returns true for [0,0], that's fine as long as consistent.
-      // But [10,10] might be false.
-
-      // Actually, ray casting is usually exclusive of edges/vertices depending on exact logic.
-      // Current implementation:
-      // intersect = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
-
-      // If point is [0,0]. y=0.
-      // Edge (0,0)-(10,0). yi=0, yj=0. yi>y (0>0) False. yj>y False. False.
-      // Edge (10,0)-(10,10). yi=0, yj=10. yi>0 False. yj>0 True. Intersect potential.
-      // x < ...?
-      // x=0.
-      // ((10-10)*(0-0))/(10-0) + 10 = 0/10 + 10 = 10.
-      // 0 < 10. True.
-      // So it intersects edge (10,0)-(10,10). One intersection -> Inside (True).
-
-      // So [0,0] is considered Inside.
-
+    it("counts a corner point as inside", () => {
+      // The ray from (0, 0) crosses the edge (10,0)-(10,10) once; the bottom
+      // edge, at the point's own y, doesn't count.
       expect(pointInPolygon([0, 0], square)).toBe(true);
     });
   });
@@ -158,8 +135,7 @@ describe("Geometry Utils", () => {
         fc.property(
           fc.array(pointArb, { minLength: 3, maxLength: 20 }),
           (points) => {
-            // If points are collinear or duplicates, convex hull might fail or behave weirdly
-            // Filter out unique points roughly
+            // Duplicate points aren't what this property is about.
             const uniquePoints = points.filter(
               (p, i) =>
                 points.findIndex(

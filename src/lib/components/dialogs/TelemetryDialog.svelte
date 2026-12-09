@@ -144,7 +144,6 @@
 </script>
 
 {#if isOpen}
-  <!-- Dialog UI similar to ExportCodeDialog -->
   <div
     transition:fade={{ duration: 200 }}
     class="{ui.overlay} z-[1000]"

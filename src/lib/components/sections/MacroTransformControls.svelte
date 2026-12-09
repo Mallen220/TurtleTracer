@@ -53,7 +53,6 @@
     if (!macro.transformations) macro.transformations = [];
     macro.transformations = [...macro.transformations, t];
 
-    // Reset fields
     dx = 0;
     dy = 0;
 
@@ -137,9 +136,7 @@
     {/if}
   </div>
 
-  <!-- Add Controls -->
   <div class="space-y-3">
-    <!-- Tabs -->
     <div class={ui.tabList}>
       <button
         class="{ui.tab(activeTab === 'translate')} flex-1"
@@ -161,7 +158,6 @@
       </button>
     </div>
 
-    <!-- Inputs -->
     <div class="{ui.card} p-3">
       {#if activeTab === "translate"}
         <div class="grid grid-cols-2 gap-2">

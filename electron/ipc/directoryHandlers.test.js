@@ -114,7 +114,7 @@ describe("choosing folders", () => {
   });
 });
 
-describe("file:create-directory and file:get-directory-stats", () => {
+describe("file:create-directory", () => {
   it("creates nested folders", async () => {
     const nested = path.join(root, "a", "b");
     await call("file:create-directory", nested);
@@ -123,22 +123,5 @@ describe("file:create-directory and file:get-directory-stats", () => {
 
   it.each(["", "  ", undefined, "relative"])("refuses %j", async (value) => {
     await expect(call("file:create-directory", value)).rejects.toThrow();
-  });
-
-  it("counts project files only", async () => {
-    const dir = path.join(root, "stats");
-    await fs.mkdir(dir);
-    await fs.writeFile(path.join(dir, "a.turt"), "123");
-    await fs.writeFile(path.join(dir, "b.pp"), "45");
-    await fs.writeFile(path.join(dir, "c.txt"), "6789");
-    const stats = await call("file:get-directory-stats", dir);
-    expect(stats.totalFiles).toBe(2);
-    expect(stats.totalSize).toBe(5);
-    expect(stats.lastModified.getTime()).toBeGreaterThan(0);
-  });
-
-  it("gives zeros for a folder that isn't there", async () => {
-    const stats = await call("file:get-directory-stats", path.join(root, "no"));
-    expect(stats).toMatchObject({ totalFiles: 0, totalSize: 0 });
   });
 });

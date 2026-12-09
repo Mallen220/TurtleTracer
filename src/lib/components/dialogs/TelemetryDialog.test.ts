@@ -40,7 +40,6 @@ describe("TelemetryDialog", () => {
       isOpen: true,
     });
 
-    // We can use presentation to find the dialog. Svelte transition doesn't apply standard dialog properly initially or something.
     expect(getByRole("presentation")).toBeInTheDocument();
   });
 });

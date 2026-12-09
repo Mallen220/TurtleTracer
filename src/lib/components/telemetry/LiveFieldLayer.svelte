@@ -22,7 +22,6 @@
   function render() {
     if (!ctx || !canvas) return;
 
-    // Clear canvas
     ctx.clearRect(0, 0, width, height);
 
     if (!ops || ops.length === 0) return;
@@ -30,28 +29,20 @@
     ops.forEach((op) => {
       if (!ctx) return;
       ctx.beginPath();
-      // Set styles
       const color = op.color || "black";
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
 
-      // Adjust line width based on scaling?
-      // op.strokeWidth might be in pixels or units? Usually pixels in canvas.
-      if ("strokeWidth" in op && op.strokeWidth) ctx.lineWidth = op.strokeWidth;
-      else ctx.lineWidth = 1;
+      // strokeWidth is in screen pixels, not field units.
+      ctx.lineWidth = ("strokeWidth" in op && op.strokeWidth) || 1;
 
       if (op.type === "circle") {
         const rx = Math.abs(x(op.r) - x(0));
         const cx = x(op.x);
         const cy = y(op.y);
         ctx.arc(cx, cy, rx, 0, 2 * Math.PI);
-        if (op.stroke !== false) ctx.stroke(); // Default stroke?
-        // The interface says `stroke?: boolean`. If true, stroke.
-        if (op.stroke) {
-          ctx.stroke();
-        } else {
-          ctx.fill();
-        }
+        if (op.stroke) ctx.stroke();
+        else ctx.fill();
       } else if (op.type === "line") {
         ctx.moveTo(x(op.x1), y(op.y1));
         ctx.lineTo(x(op.x2), y(op.y2));
@@ -75,7 +66,6 @@
     renderRequested = false;
   }
 
-  // Reactive Trigger
   $effect(() => {
     if (ops && width && height) {
       if (!renderRequested) {

@@ -145,7 +145,6 @@
   }
 
   function copyGraphs() {
-    // Select the graph containers
     const graphs = document.querySelectorAll(".simple-chart-container svg");
     if (graphs.length === 0) return;
 
@@ -197,12 +196,10 @@
     aria-modal="false"
     aria-labelledby="stats-title"
   >
-    <!-- Header -->
     <div class="{ui.dialogHeader} flex-shrink-0">
       <div class="flex items-center gap-4">
         <h2 id="stats-title" class={ui.title}>Path Statistics</h2>
 
-        <!-- Tabs -->
         <div class={ui.tabList}>
           <button
             class={ui.tab(activeTab === "summary")}
@@ -252,11 +249,9 @@
       </div>
     </div>
 
-    <!-- Content Area -->
     <div class="flex-1 overflow-hidden flex flex-col min-h-0">
       <!-- Summary Tab -->
       {#if activeTab === "summary"}
-        <!-- Summary Cards -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 flex-shrink-0">
           <div
             class="{ui.well} p-3 flex flex-col items-center justify-center text-center"
@@ -312,7 +307,6 @@
           <div class="col-span-1 text-right">Deg</div>
         </div>
 
-        <!-- Scrollable List -->
         <div class="overflow-y-auto flex-1 p-2 min-h-0">
           <div class="flex flex-col gap-1">
             {#each pathStats.segments as seg}

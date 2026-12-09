@@ -5,7 +5,6 @@ import path from "node:path";
 import {
   loadDirectorySettings,
   saveDirectorySettings,
-  isProjectFilePath,
   validateArbitraryPath,
 } from "../utils.js";
 
@@ -80,71 +79,6 @@ export function registerDirectoryHandlers() {
     } catch (error) {
       console.error("Error creating directory:", error);
       throw error;
-    }
-  });
-
-  ipcMain.handle("file:get-directory-stats", async (event, dirPath) => {
-    if (!dirPath || typeof dirPath !== "string" || dirPath.trim() === "") {
-      return {
-        totalFiles: 0,
-        totalSize: 0,
-        lastModified: new Date(0),
-      };
-    }
-    let resolvedPath;
-    try {
-      resolvedPath = validateArbitraryPath(dirPath);
-    } catch {
-      // Catch for not a valid path
-      return {
-        totalFiles: 0,
-        totalSize: 0,
-        lastModified: new Date(0),
-      };
-    }
-    try {
-      await fs.access(resolvedPath);
-    } catch (err) {
-      console.warn(
-        "Directory not accessible in file:get-directory-stats:",
-        resolvedPath,
-        err?.code,
-      );
-      return {
-        totalFiles: 0,
-        totalSize: 0,
-        lastModified: new Date(0),
-      };
-    }
-    try {
-      const files = await fs.readdir(resolvedPath);
-      const projectFiles = files.filter((file) => isProjectFilePath(file));
-
-      let totalSize = 0;
-      let latestModified = new Date(0);
-
-      for (const file of projectFiles) {
-        const filePath = path.join(dirPath, file);
-
-        const stats = await fs.stat(filePath);
-        totalSize += stats.size;
-        if (stats.mtime > latestModified) {
-          latestModified = stats.mtime;
-        }
-      }
-
-      return {
-        totalFiles: projectFiles.length,
-        totalSize,
-        lastModified: latestModified,
-      };
-    } catch (error) {
-      console.error("Error getting directory stats for path", dirPath, error);
-      return {
-        totalFiles: 0,
-        totalSize: 0,
-        lastModified: new Date(0),
-      };
     }
   });
 }

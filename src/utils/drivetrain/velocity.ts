@@ -60,13 +60,11 @@ export function calculateDrivetrainSpeeds(
   const forwardVel = vx;
   const strafeVel = vy;
 
-  // Angular velocity
   let dHeading = state2.heading - state1.heading;
   // Normalize dHeading to [-180, 180]
   dHeading = (((dHeading % 360) + 540) % 360) - 180;
   const omega = (dHeading * Math.PI) / 180 / dt; // radians per sec
 
-  // Convert heading to radians
   const headingRad = (state1.heading * Math.PI) / 180;
 
   // Calculate normalized magnitudes based on typical robot speeds
@@ -101,7 +99,6 @@ export function fieldToRobotCentric(
   vyField: number,
   robotAngle: number,
 ): { vxRobot: number; vyRobot: number } {
-  // Convert angle to radians
   const theta = (robotAngle * Math.PI) / 180;
 
   // To convert field-centric to robot-centric, we rotate the vector by -theta

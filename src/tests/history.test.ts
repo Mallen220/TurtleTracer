@@ -172,8 +172,7 @@ describe("createHistory", () => {
     // Stack should have 5 items: 1, 2, 3, 4, 5. (0 was shifted out)
     // canUndo() checks if length > 1.
 
-    // Let's undo 4 times to get to the bottom
-    // 5 -> 4
+    // Four undos reach the bottom: 5 -> 4
     expect(history.undo()).toEqual({
       ...defaultState,
       startPoint: { x: 4, y: 0, heading: "tangential", reverse: false },

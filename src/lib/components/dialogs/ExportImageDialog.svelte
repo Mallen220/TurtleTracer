@@ -10,7 +10,7 @@
   import type Two from "two.js";
   import type { Group } from "two.js/src/group";
   import type { Settings } from "../../../types";
-  import { FIELD_SIZE, DEFAULT_FIELD_MAP } from "../../../config";
+  import { DEFAULT_FIELD_MAP } from "../../../config";
   import { fieldZoom, fieldPan } from "../../../stores";
   import { CloseIcon, SpinnerIcon, ArrowDownTrayIcon } from "../icons";
   import ExportCycleActions from "./ExportCycleActions.svelte";
@@ -26,7 +26,6 @@
     robotLengthPx: number;
     robotWidthPx: number;
     robotState: { x: number; y: number; heading: number };
-    // D3 Scales passed as functions
     xScale?: (v: number) => number;
     yScale?: (v: number) => number;
     onclose?: () => void;
@@ -54,11 +53,9 @@
   let previewBlob: Blob | null = null;
   let previewUrl: string | null = $state(null);
 
-  // Store View State
   let savedZoom = 1;
   let savedPan = { x: 0, y: 0 };
 
-  // Preview sizing helpers
   let containerW = $state(0);
   let containerH = $state(0);
   let iconSize = $derived(
@@ -90,12 +87,14 @@
       // Force Two.js update to ensure latest state (and visibility) is rendered
       twoInstance.update();
 
-      // Calculate Screen Coordinates
+      const fieldW = settings.fieldWidth ?? 144;
+      const fieldH = settings.fieldHeight ?? 144;
+      // y is flipped: the field's top edge (fieldH) is the smallest pixel y.
       const bgBounds = {
         x: xScale(0),
-        y: yScale(FIELD_SIZE), // Top-left visual coordinate (since Y is inverted in field space)
-        width: xScale(FIELD_SIZE) - xScale(0),
-        height: yScale(0) - yScale(FIELD_SIZE), // Inverted Y scale: yScale(0) > yScale(FIELD_SIZE)
+        y: yScale(fieldH),
+        width: xScale(fieldW) - xScale(0),
+        height: yScale(0) - yScale(fieldH),
       };
 
       const robotScreenState = {
@@ -182,11 +181,9 @@
     ).getBoundingClientRect();
     if (rect.width) aspect = rect.height / rect.width;
 
-    // Save current view state
     savedZoom = get(fieldZoom);
     savedPan = get(fieldPan);
 
-    // Force default view
     fieldZoom.set(1);
     fieldPan.set({ x: 0, y: 0 });
 
@@ -197,7 +194,6 @@
   });
 
   onDestroy(() => {
-    // Restore view state
     fieldZoom.set(savedZoom);
     fieldPan.set(savedPan);
 
@@ -222,7 +218,6 @@
       aria-labelledby="export-image-title"
       class="{ui.dialog} w-full max-w-2xl flex flex-col max-h-[90vh]"
     >
-      <!-- Header -->
       <div class={ui.dialogHeader}>
         <h2
           id="export-image-title"
@@ -241,11 +236,8 @@
         </button>
       </div>
 
-      <!-- Content -->
       <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-6 min-h-0">
-        <!-- Controls Row -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Format -->
           <div class="flex flex-col gap-2">
             <label
               for="img-format"
@@ -298,7 +290,6 @@
           {/if}
         </div>
 
-        <!-- Info Blurb for SVG -->
         {#if format === "svg"}
           <div class={ui.alert.info}>
             <strong>Note:</strong> SVG export embeds the field and robot images.
@@ -310,7 +301,6 @@
           </div>
         {/if}
 
-        <!-- Status / Error -->
         {#if status === "generating"}
           <div
             class="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400"
@@ -323,11 +313,8 @@
             <span class="font-medium">Error!</span>
             {statusMessage}
           </div>
-        {:else if status === "done"}
-          <!-- Optional success message -->
         {/if}
 
-        <!-- Preview Area -->
         <div
           use:observeSize={(size) => {
             containerW = size.width;
@@ -342,13 +329,10 @@
               class="shadow-sm"
               style="width: {iconSize}px; height: {iconSize}px; object-fit: contain;"
             />
-          {:else}
-            <!-- Placeholder -->
           {/if}
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="{ui.dialogFooter} justify-end">
         {#if $exportCycle}
           <ExportCycleActions

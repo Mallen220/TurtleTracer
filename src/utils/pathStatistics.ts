@@ -511,11 +511,9 @@ class StatsCollector {
     const headings = ev.headingProfile;
     const analysis = analyzePathSegment(
       this.position,
-      line.controlPoints as any,
-      line.endPoint as any,
-      profile?.length
-        ? profile.length - 1
-        : (this.settings as any).resolution || 100,
+      line.controlPoints,
+      line.endPoint,
+      profile?.length ? profile.length - 1 : 100,
       headings?.length ? headings[0] : this.heading,
       // The profile's steps must line up with the analysis's steps.
       profile?.length ? profile.length - 1 : 0,

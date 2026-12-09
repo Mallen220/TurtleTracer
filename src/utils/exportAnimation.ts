@@ -53,7 +53,6 @@ export interface ExportImageOptions {
   robotScreenState?: { x: number; y: number; heading: number };
 }
 
-// Internal helper to render a single frame to a canvas
 async function renderFrameToCanvas(
   ctx: CanvasRenderingContext2D,
   canvas: HTMLCanvasElement,
@@ -134,17 +133,13 @@ async function renderFrameToCanvas(
 
     if (state && !Number.isNaN(state.x) && !Number.isNaN(state.y)) {
       ctx.save();
-      // Translate to robot center (scaled)
       ctx.translate(state.x * scale, state.y * scale);
-      // Rotate by heading (convert deg -> rad)
       ctx.rotate((state.heading * Math.PI) / 180);
 
       if (robotImage) {
-        // Scale robot dimensions
         const rw = (options.robotLengthPx ?? (robotImage.width || 0)) * scale;
         const rh = (options.robotWidthPx ?? (robotImage.height || 0)) * scale;
 
-        // Draw centered
         ctx.drawImage(robotImage, -rw / 2, -rh / 2, rw, rh);
       } else {
         // Draw "no-image" robot (green square)
@@ -155,7 +150,6 @@ async function renderFrameToCanvas(
         ctx.strokeStyle = "#16a34a";
         ctx.lineWidth = 2 * scale;
 
-        // Draw rounded rectangle
         ctx.beginPath();
         if (ctx.roundRect) {
           ctx.roundRect(-rw / 2, -rh / 2, rw, rh, 8 * scale);
@@ -219,9 +213,7 @@ async function prepareResources(
   return { backgroundImage, robotImage };
 }
 
-// Helper: Convert URL to base64 Data URI
 async function urlToDataUri(url: string): Promise<string> {
-  // Check if already data URI
   if (url.startsWith("data:")) return url;
 
   try {
@@ -248,7 +240,6 @@ export async function exportPathToImage(
   // 1. Prepare Resources (Field, Robot)
   const { backgroundImage, robotImage } = await prepareResources(options);
 
-  // Get SVG dimensions
   const svgEl = getSvgElement(two);
   const { width, height, scale } = outputSize(options, svgEl);
 

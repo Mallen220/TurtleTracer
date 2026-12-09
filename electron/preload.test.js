@@ -71,7 +71,6 @@ describe("preload.js", () => {
       api.makeRelativePath("base", "tgt"),
       api.getSavedDirectory(),
       api.createDirectory("dir"),
-      api.getDirectoryStats("dir"),
       api.renameFile("old", "new"),
       api.showSaveDialog({}),
       api.writeFileBase64("file", "base64"),

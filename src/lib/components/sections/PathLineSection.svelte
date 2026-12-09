@@ -170,9 +170,7 @@
     return () => ro.disconnect();
   });
 
-  let userPoint = $derived(
-    toUser(line.endPoint, $settingsStore.coordinateSystem || "Pedro"),
-  );
+  let userPoint = $derived(toUser(line.endPoint, $settingsStore));
 
   let xDraft = $state("");
   let yDraft = $state("");
@@ -208,14 +206,8 @@
 
     const newPt =
       axis === "x"
-        ? toField(
-            { x: parsed, y: userPoint.y },
-            $settingsStore.coordinateSystem || "Pedro",
-          )
-        : toField(
-            { x: userPoint.x, y: parsed },
-            $settingsStore.coordinateSystem || "Pedro",
-          );
+        ? toField({ x: parsed, y: userPoint.y }, $settingsStore)
+        : toField({ x: userPoint.x, y: parsed }, $settingsStore);
 
     line.endPoint.x = newPt.x;
     line.endPoint.y = newPt.y;
@@ -223,7 +215,6 @@
     lines = [...lines];
   }
 
-  // Listen for focus requests
   $effect(() => {
     if ($focusRequest) {
       if ($selectedPointId === `point-${idx + 1}-0`) {
@@ -578,7 +569,6 @@
     }
   }}
 >
-  <!-- Card Header -->
   <div class="flex items-center justify-between p-3 gap-3">
     <!-- Left: Title & Name -->
     <div class="flex items-center gap-3 flex-1 min-w-0">
@@ -671,7 +661,6 @@
 
   {#if !collapsed}
     <div class="px-3 pb-3 space-y-4">
-      <!-- Grid Layout for Inputs -->
       <div
         bind:this={gridContainer}
         class="grid gap-4"

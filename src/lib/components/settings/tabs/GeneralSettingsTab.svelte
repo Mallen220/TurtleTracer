@@ -162,7 +162,8 @@
     <select
       id="autosave-mode"
       value={settings.autosaveMode}
-      onchange={(e) => set("autosaveMode", e.currentTarget.value as any)}
+      onchange={(e) =>
+        set("autosaveMode", e.currentTarget.value as Settings["autosaveMode"])}
       class="{ui.input} w-full"
     >
       <option value="never">Never</option>

@@ -36,7 +36,6 @@ const DEFAULT_TEMPLATE = `### What's New!
 ## **Bug Fixes:**
 `;
 
-// Check if newest.md is just the template
 function isNewestTemplate(content: string): boolean {
   return content.trim() === DEFAULT_TEMPLATE.trim();
 }
@@ -49,7 +48,6 @@ if (import.meta.env.DEV) {
   );
   if (newestModule?.[1]) {
     const content = newestModule[1];
-    // Only use newest.md if it's not just the template
     if (!isNewestTemplate(content)) {
       newestFeature = {
         id: "newest",
@@ -68,7 +66,6 @@ export const features: FeatureHighlight[] = Object.entries(modules)
     return { id, title, content };
   })
   .filter((f) => f.id !== "newest")
-  // Sort descending by version (newest first)
   .sort((a, b) => compareVersions(b.id, a.id));
 
 /**

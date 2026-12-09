@@ -156,7 +156,6 @@ export const RotateAction: ActionDefinition = {
                         ${holdHeading}
                         tracker.turn(${radians}, "${firstMarker.name}", ${firstMarker.position.toFixed(3)});`;
 
-    // Register remaining markers
     for (let i = 1; i < markers.length; i++) {
       turnBody += `
                         tracker.registerEvent("${markers[i].name}", ${markers[i].position.toFixed(3)});`;
@@ -180,7 +179,6 @@ export const RotateAction: ActionDefinition = {
                     `)}
                 `);
 
-    // Combine them
     return `${turnCommand},
                 ${eventSequence}`;
   },
@@ -192,7 +190,6 @@ export const RotateAction: ActionDefinition = {
     const rotateItem = item as SequenceRotateItem;
     const { currentTime, currentHeading, lastPoint, settings } = context;
 
-    // Calculate rotation duration
     const targetHeading = unwrapAngle(rotateItem.degrees, currentHeading);
     const diff = Math.abs(currentHeading - targetHeading);
     const rotTime = calculateRotationTime(diff, settings);

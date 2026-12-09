@@ -28,13 +28,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // Directory settings operations
   getSavedDirectory: () => ipcRenderer.invoke("directory:get-saved-directory"),
 
-  // Enhanced file operations
   createDirectory: (dirPath) =>
     ipcRenderer.invoke("file:create-directory", dirPath),
-  getDirectoryStats: (dirPath) =>
-    ipcRenderer.invoke("file:get-directory-stats", dirPath),
 
-  // Rename operation
   renameFile: (oldPath, newPath) =>
     ipcRenderer.invoke("file:rename", oldPath, newPath),
 
@@ -42,11 +38,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   showSaveDialog: (options) =>
     ipcRenderer.invoke("file:show-save-dialog", options),
 
-  // Write binary content encoded as base64 to disk
   writeFileBase64: (filePath, base64Content) =>
     ipcRenderer.invoke("file:write-base64", filePath, base64Content),
 
-  // File Copy
   copyFile: (srcPath, destPath) =>
     ipcRenderer.invoke("file:copy", srcPath, destPath),
 
@@ -73,29 +67,21 @@ contextBridge.exposeInMainWorld("electronAPI", {
   },
   gitStatus: (directory) => ipcRenderer.invoke("git:status", directory),
 
-  // Renderer ready signal
   rendererReady: () => ipcRenderer.invoke("renderer-ready"),
 
-  // Open file path listener
   onOpenFilePath: (callback) =>
     ipcRenderer.on("open-file-path", (_event, filePath) => callback(filePath)),
 
-  // App close request listener
   onAppCloseRequested: (callback) =>
     ipcRenderer.on("app-close-requested", (_event) => callback()),
 
-  // Send app close approved signal
   sendCloseApproved: () => ipcRenderer.invoke("app-close-approved"),
 
-  // Menu action listener
   onMenuAction: (callback) =>
     ipcRenderer.on("menu-action", (_event, action) => callback(action)),
 
-  // Get app version
   getAppVersion: () => ipcRenderer.invoke("app:get-version"),
-  // Check if running in Microsoft Store
   isWindowsStore: () => ipcRenderer.invoke("app:is-windows-store"),
-  // Open external URL in the user's default browser
   openExternal: (url) => ipcRenderer.invoke("app:open-external", url),
 
   // Telemetry

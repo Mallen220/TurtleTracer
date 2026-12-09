@@ -23,19 +23,12 @@ jobs:
           # macos-13 is deprecated, so we use macos-latest for the "other" mac test.
           - os: macos-latest
             arch: x64
-          # Test macOS ARM64 build
           - os: macos-14
             arch: arm64
-          # Test Linux x64
           - os: ubuntu-latest
             arch: x64
-          # Test Windows x64
           - os: windows-latest
             arch: x64
-          # For ARM Ubuntu, there are no standard hosted runners yet.
-          # If you have a self-hosted runner, you can uncomment this:
-          # - os: ubuntu-arm64
-          #   arch: arm64
     steps:
       - uses: actions/checkout@v7
 

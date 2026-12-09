@@ -33,6 +33,10 @@ vi.mock("../../../utils/htmlHighlighter", () => ({
   }),
 }));
 
+vi.mock("../../../utils/fileHandlers", () => ({
+  projectFileJson: vi.fn(async () => '{"written": "as saved"}'),
+}));
+
 // Mock stores
 vi.mock("../../../stores", async () => {
   const { writable } = await import("svelte/store");
@@ -275,6 +279,20 @@ describe("CodeTab Persistence", () => {
     });
 
     expect(screen.getByText(/Previewing:.*/)).toBeInTheDocument();
+  });
+
+  it("previews project data exactly as saving would write it", async () => {
+    render(CodeTab, {
+      startPoint: defaultStartPoint,
+      lines: [],
+      sequence: [],
+      settings: { ...defaultSettings, autoExportFormat: "json" as const },
+      isActive: true,
+    });
+
+    await vi.waitFor(() =>
+      expect(screen.getByText(/"written": "as saved"/)).toBeInTheDocument(),
+    );
   });
 
   it("previews and downloads Kotlin when a sequential export is set to Kotlin", async () => {

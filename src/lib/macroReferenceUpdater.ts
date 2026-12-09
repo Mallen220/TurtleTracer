@@ -44,7 +44,6 @@ export async function updateAllMacroReferences(
   const processedFiles = new Set<string>();
   let mainSequenceChanged = false;
 
-  // Update top-level sequence if it uses the macro
   sequenceStore.update((seq) => {
     let changed = false;
     const newSeq = seq.map((item) => {

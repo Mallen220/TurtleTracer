@@ -2,12 +2,10 @@
 import { getElectronAPI } from "./platform";
 import type { DirectorySettings } from "../types";
 
-// Default directory settings
 const DEFAULT_DIRECTORY_SETTINGS: DirectorySettings = {
   autoPathsDirectory: "",
 };
 
-// Get the path for the directory settings file
 async function getDirectorySettingsPath(): Promise<string> {
   const electronAPI = getElectronAPI();
   if (electronAPI?.getAppDataPath && !electronAPI.isVirtual) {
@@ -17,14 +15,12 @@ async function getDirectorySettingsPath(): Promise<string> {
   return "";
 }
 
-// Save directory settings
 export async function saveDirectorySettings(
   settings: DirectorySettings,
 ): Promise<void> {
   try {
     const electronAPI = getElectronAPI();
 
-    // Use localStorage for browser environment
     if (!electronAPI || electronAPI.isVirtual) {
       localStorage.setItem(
         "turtle-tracer-directory-settings",
@@ -45,7 +41,6 @@ export async function saveDirectorySettings(
   }
 }
 
-// Parse directory settings safely
 export function parseDirectorySettings(json: string): DirectorySettings {
   try {
     const parsed = JSON.parse(json);
@@ -58,12 +53,10 @@ export function parseDirectorySettings(json: string): DirectorySettings {
   return DEFAULT_DIRECTORY_SETTINGS;
 }
 
-// Load directory settings
 export async function loadDirectorySettings(): Promise<DirectorySettings> {
   try {
     const electronAPI = getElectronAPI();
 
-    // Use localStorage for browser environment
     if (!electronAPI || electronAPI.isVirtual) {
       const local = localStorage.getItem("turtle-tracer-directory-settings");
       if (local) {
@@ -87,13 +80,11 @@ export async function loadDirectorySettings(): Promise<DirectorySettings> {
   return DEFAULT_DIRECTORY_SETTINGS;
 }
 
-// Get the saved AutoPaths directory
 export async function getSavedAutoPathsDirectory(): Promise<string> {
   const settings = await loadDirectorySettings();
   return settings.autoPathsDirectory;
 }
 
-// Save the AutoPaths directory
 export async function saveAutoPathsDirectory(directory: string): Promise<void> {
   const settings = await loadDirectorySettings();
   settings.autoPathsDirectory = directory;

@@ -29,7 +29,6 @@
 
   let waypointTableRef: ReturnType<typeof WaypointTable> | null = $state(null);
 
-  // Exported methods
   export function copyTable() {
     waypointTableRef?.copyTableToClipboard();
   }

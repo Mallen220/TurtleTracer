@@ -310,7 +310,6 @@ export class FieldInteractionController {
     const mouseX = Math.max(0, Math.min(fieldW, rawInchXForDisplay));
     const mouseY = Math.max(0, Math.min(fieldH, rawInchYForDisplay));
 
-    // Check HUD obstruction
     let isObstructingHUD = false;
     const wrapperDiv = this.options.getWrapperDiv();
     if (wrapperDiv) {

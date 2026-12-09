@@ -116,8 +116,8 @@ function integrateTime(
         ? dist / avgV
         : Math.sqrt((2 * dist) / limits.maxAcceleration);
 
-    // Using simple constant velocity assumption for travel continuity
-    // This avoids over-penalizing smooth curves with acceleration start/stops
+    // The turn is timed at full turning speed, with no ramp up or down, so a
+    // smooth curve isn't charged a stop and start for each step.
     const dtRotation = limits.turnsWithPath
       ? (steps[i].rotation * (Math.PI / 180)) / limits.aVelocity
       : 0;

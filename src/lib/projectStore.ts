@@ -63,7 +63,7 @@ export function normalizeLines(input: Line[]): Line[] {
   }));
 }
 
-// Helper: sanitize sequence to remove references to non-existent lines and append any missing lines
+// Drops steps for paths that no longer exist and appends paths the sequence is missing.
 export function sanitizeSequence(
   lines: Line[],
   seq: SequenceItem[] | undefined,
@@ -108,7 +108,6 @@ export function sanitizeSequence(
   return fullySanitized;
 }
 
-// Create writable stores for the project state
 export const startPointStore = writable<Point>(getDefaultStartPoint());
 
 // Ensure using the exact same default lines instance for both linesStore and sequenceStore
@@ -160,7 +159,6 @@ export const isDraggingStore = writable(false);
 // Timing of the current path, computed by App whenever the project changes.
 export const timePredictionStore = writable<TimePrediction | null>(null);
 
-// Robot State (derived or managed)
 export const robotXYStore = writable({ x: 0, y: 0 });
 export const robotHeadingStore = writable(0);
 export const robotTStore = writable<number | null>(null);
@@ -191,7 +189,6 @@ try {
 
 export const robotProfilesStore = writable<RobotProfile[]>(initialProfiles);
 
-// Subscribe to changes and persist
 robotProfilesStore.subscribe((profiles) => {
   try {
     if (typeof localStorage !== "undefined") {
@@ -257,7 +254,6 @@ export function resetProject() {
 export function updateMacroContent(filePath: string, data: TurtleData) {
   macrosStore.update((map) => {
     const newMap = new Map(map);
-    // Normalize before storing
     if (data.lines) {
       data.lines = normalizeLines(data.lines);
     }
@@ -312,7 +308,6 @@ export function refreshMacros() {
 }
 
 export async function loadMacro(filePath: string, force = false) {
-  // Check if already loaded
   const currentMacros = get(macrosStore);
   if (!force && currentMacros.has(filePath)) {
     refreshMacros();
@@ -329,15 +324,12 @@ export async function loadMacro(filePath: string, force = false) {
 
   loadingMacros.add(filePath);
 
-  // Use electronAPI to read file
   const api = getElectronAPI();
   if (api?.readFile) {
     try {
       const content = await api.readFile(filePath);
       const data = JSON.parse(content);
-      // Validate data
       if (data.startPoint && data.lines) {
-        // Normalize lines in macro
         data.lines = normalizeLines(data.lines);
         data.startPoint = normalizeStartPoint(data.startPoint);
         macrosStore.update((map) => {
@@ -447,7 +439,7 @@ export async function loadProjectData(data: any, projectFilePath?: string) {
   const processedSeq = seqCandidate.map((s) => {
     if (s.kind === "wait") {
       const newWait = { ...s };
-      const baseName = (newWait as any)._linkedName ?? newWait.name;
+      const baseName = newWait._linkedName ?? newWait.name;
       newWait.name = stripSuffix(baseName);
       return newWait;
     }
@@ -464,7 +456,6 @@ export async function loadProjectData(data: any, projectFilePath?: string) {
   extraDataStore.set(data.extraData || {});
   mirrorPreviewStore.set(false);
 
-  // Load referenced macros
   const api = getElectronAPI();
   const promises: Promise<void>[] = [];
   for (const item of sanitized) {
@@ -515,13 +506,9 @@ export async function loadProjectData(data: any, projectFilePath?: string) {
 
   // Refresh macros immediately in case they are already loaded
   refreshMacros();
-
-  // settings are usually loaded separately or merged?
-  // In App.svelte loadData does NOT load settings from the file data usually,
-  // except if it's a full project save.
 }
 
-// Public repair function: ensure sequence and line names are consistent at runtime
+// Puts the stored sequence and path names back in step after an edit.
 export function ensureSequenceConsistency() {
   const lines = get(linesStore);
   const seq = get(sequenceStore);
@@ -540,4 +527,3 @@ export function ensureSequenceConsistency() {
     linesStore.set(renamed);
   }
 }
-// The App.svelte `loadData` function DOES NOT update settings.

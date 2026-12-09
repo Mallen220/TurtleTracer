@@ -15,7 +15,6 @@
     startPointStore,
     shapesStore,
   } from "./projectStore";
-  import { FIELD_SIZE } from "../config/defaults";
   import type * as d3 from "d3";
   import { nearestSnap, snapTargets } from "../utils/smartSnap";
 
@@ -27,6 +26,9 @@
   }
 
   let { x, y, twoElement, robotXY = { x: 0, y: 0 } }: Props = $props();
+
+  let fieldW = $derived($settingsStore.fieldWidth ?? 144);
+  let fieldH = $derived($settingsStore.fieldHeight ?? 144);
 
   let rulerStart = $state({ x: 20, y: 72 });
   let rulerEnd = $state({ x: 80, y: 72 });
@@ -106,8 +108,8 @@
           $startPointStore,
           $linesStore,
           $shapesStore,
-          FIELD_SIZE,
-          FIELD_SIZE,
+          fieldW,
+          fieldH,
         );
         const snapped = nearestSnap(targets, inchX, inchY);
         if (snapped.x !== null) inchX = snapped.x;
@@ -180,7 +182,6 @@
       // Vector from Corner to Midpoint
       const dx = midPx.x - cornerPx.x;
       const dy = midPx.y - cornerPx.y;
-      // Normalize and scale
       const len = Math.hypot(dx, dy);
       const offset = 15; // Distance from line
       if (len < 0.001) return { x: midPx.x, y: midPx.y - 15 }; // Fallback
@@ -203,24 +204,19 @@
       : protractorPos,
   );
 
-  let spacing = $state(12);
-  let gridPositions: number[] = $state([]);
+  let spacing = $derived(Math.max(1, $gridSize || 12));
 
-  $effect(() => {
-    spacing = Math.max(1, $gridSize || 12);
-  });
-  $effect(() => {
-    gridPositions = (() => {
-      const positions: number[] = [];
-      for (let pos = 0; pos <= FIELD_SIZE; pos += spacing) {
-        positions.push(Number(pos.toFixed(6)));
-      }
-      if (positions.at(-1) !== FIELD_SIZE) {
-        positions.push(FIELD_SIZE);
-      }
-      return positions;
-    })();
-  });
+  /** Grid line positions from 0 to `size`, always including both edges. */
+  function gridPositions(size: number) {
+    const positions: number[] = [];
+    for (let pos = 0; pos <= size; pos += spacing) {
+      positions.push(Number(pos.toFixed(6)));
+    }
+    if (positions.at(-1) !== size) positions.push(size);
+    return positions;
+  }
+  let xPositions = $derived(gridPositions(fieldW));
+  let yPositions = $derived(gridPositions(fieldH));
 </script>
 
 <svelte:window onmousemove={handleMouseMove} onmouseup={handleMouseUp} />
@@ -228,12 +224,12 @@
 {#if $showGrid && !$isPresentationMode}
   <svg class="absolute top-0 left-0 w-full h-full pointer-events-none z-20">
     <!-- Vertical grid lines -->
-    {#each gridPositions as position, i}
+    {#each xPositions as position, i}
       <line
         x1={x(position)}
         y1={y(0)}
         x2={x(position)}
-        y2={y(FIELD_SIZE)}
+        y2={y(fieldH)}
         stroke={i % 2 === 0 ? "#6b7280" : "#9ca3af"}
         stroke-width={i % 2 === 0 ? "1.5" : "0.5"}
         opacity="0.3"
@@ -241,11 +237,11 @@
     {/each}
 
     <!-- Horizontal grid lines -->
-    {#each gridPositions as position, i}
+    {#each yPositions as position, i}
       <line
         x1={x(0)}
         y1={y(position)}
-        x2={x(FIELD_SIZE)}
+        x2={x(fieldW)}
         y2={y(position)}
         stroke={i % 2 === 0 ? "#6b7280" : "#9ca3af"}
         stroke-width={i % 2 === 0 ? "1.5" : "0.5"}

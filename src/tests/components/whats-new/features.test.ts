@@ -1,10 +1,8 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Because `import.meta.glob` is processed by Vite *before* the code runs,
-// dynamic mocking of it is hard in vitest without babel plugins.
-// We will mock `compareVersions` indirectly by testing the final export,
-// and add a test case to cover the default properties to increase coverage.
+// Vite expands `import.meta.glob` before the module runs, so the real
+// feature files are loaded and the tests check the exported result.
 
 describe("features module", () => {
   let mod: any;

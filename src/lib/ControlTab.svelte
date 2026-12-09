@@ -69,7 +69,6 @@
   import { timePredictionStore } from "./projectStore";
   import { diffMode } from "./diffStore";
 
-  // Optimization Interface
   let tabInstances: Record<string, any> = $state({});
 
   function getOptimizationController() {
@@ -82,32 +81,27 @@
 
   export async function openAndStartOptimization() {
     focusOptimizationTab();
-    const optimizerController = getOptimizationController();
-    return await optimizerController?.openAndStartOptimization?.();
+    return getOptimizationController()?.openAndStartOptimization?.();
   }
 
   export function stopOptimization() {
     focusOptimizationTab();
-    const optimizerController = getOptimizationController();
-    optimizerController?.stopOptimization?.();
+    getOptimizationController()?.stopOptimization?.();
   }
 
   export function applyOptimization() {
     focusOptimizationTab();
-    const optimizerController = getOptimizationController();
-    optimizerController?.applyOptimization?.();
+    getOptimizationController()?.applyOptimization?.();
   }
 
   export function discardOptimization() {
     focusOptimizationTab();
-    const optimizerController = getOptimizationController();
-    optimizerController?.discardOptimization?.();
+    getOptimizationController()?.discardOptimization?.();
   }
 
   export function retryOptimization() {
     focusOptimizationTab();
-    const optimizerController = getOptimizationController();
-    optimizerController?.retryOptimization?.();
+    getOptimizationController()?.retryOptimization?.();
   }
 
   export function copyCode() {
@@ -312,13 +306,11 @@
   let isOnline = $state(
     typeof navigator === "undefined" ? true : navigator.onLine,
   );
-  // If code tab is active but setting is disabled, switch to path
   $effect(() => {
     if (activeTab === "code" && settings?.autoExportCode === false) {
       activeTab = "path";
     }
   });
-  // collapse telemetry tab if user disabled it
   $effect(() => {
     if (activeTab === "telemetry" && settings?.showTelemetryTab === false) {
       activeTab = "path";
@@ -482,7 +474,6 @@
       <DiffTab {settings} />
     </div>
   {:else}
-    <!-- Tab Switcher -->
     <div class="w-full px-4 pt-4 flex-none z-10 flex gap-3">
       <div
         id="tab-switcher"

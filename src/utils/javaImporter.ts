@@ -413,18 +413,7 @@ export function importJavaProject(
 }
 
 function importOlderJava(javaCode: string): TurtleData {
-  let ast;
-  try {
-    ast = parse(javaCode);
-  } catch (e) {
-    console.error("Failed to parse Java code:", e);
-    return {
-      startPoint: defaultStartPoint(),
-      lines: [],
-      sequence: [],
-      shapes: [],
-    };
-  }
+  const ast = parse(javaCode);
 
   const points = new Map<string, Point>();
   // Assigned inside the AST callbacks below.

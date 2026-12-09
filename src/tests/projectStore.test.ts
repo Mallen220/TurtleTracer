@@ -89,11 +89,8 @@ describe("projectStore Utilities", () => {
         { kind: pathKind(), lineId: "missing" } as any,
       ];
       const result = sanitizeSequence(lines, seq);
-      expect(result).toHaveLength(2); // l1 is kept, missing is removed, but then l2 is appended because it's missing from sequence
-      // Wait, let's trace logic:
-      // pruned = [l1]
-      // missing = [l2]
-      // result = [l1, l2]
+      // l1 is kept, the missing path's step is dropped, and l2 is appended.
+      expect(result).toHaveLength(2);
 
       const ids = result.map((s: any) => s.lineId);
       expect(ids).toContain("l1");

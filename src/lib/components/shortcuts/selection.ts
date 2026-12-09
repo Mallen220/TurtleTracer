@@ -5,6 +5,7 @@ import {
   shapesStore,
   sequenceStore,
   startPointStore,
+  settingsStore,
 } from "../../projectStore";
 import { snapToGrid, gridSize } from "../../../stores";
 import {
@@ -13,7 +14,6 @@ import {
   multiSelectedPointIds,
   multiSelectedLineIds,
 } from "../../../stores";
-import { FIELD_SIZE } from "../../../config";
 import type {
   EventMarker,
   Line,
@@ -197,8 +197,13 @@ export function removeSelected(recordChange: (action?: string) => void) {
 
 /** How a single arrow-key press moves a point. */
 interface Nudge {
-  /** The new x or y, for a point at `current`, one step in `direction` (-1, 0 or 1). */
-  next: (current: number, direction: number) => number;
+  /**
+   * The new x or y, for a point at `current`, one step in `direction`
+   * (-1, 0 or 1), kept between 0 and `max` (the field's width or height).
+   */
+  next: (current: number, direction: number, max: number) => number;
+  fieldW: number;
+  fieldH: number;
   dx: number;
   dy: number;
 }
@@ -209,8 +214,8 @@ const roundCoordinate = (value: number) => Number(value.toFixed(3));
 function nudged<P extends { x: number; y: number }>(point: P, nudge: Nudge): P {
   return {
     ...point,
-    x: roundCoordinate(nudge.next(point.x, nudge.dx)),
-    y: roundCoordinate(nudge.next(point.y, nudge.dy)),
+    x: roundCoordinate(nudge.next(point.x, nudge.dx, nudge.fieldW)),
+    y: roundCoordinate(nudge.next(point.y, nudge.dy, nudge.fieldH)),
   };
 }
 
@@ -349,25 +354,25 @@ export function movePoint(
   const eps = 1e-8;
 
   /** The grid line after (or before) `current`, in the direction of travel. */
-  const nextGridCoord = (current: number, direction: number) => {
+  const nextGridCoord = (current: number, direction: number, max: number) => {
     if (direction > 0) {
-      return Math.min(
-        FIELD_SIZE,
-        Math.ceil((current + eps) / gridStep) * gridStep,
-      );
+      return Math.min(max, Math.ceil((current + eps) / gridStep) * gridStep);
     }
     if (direction < 0) {
       return Math.max(0, Math.floor((current - eps) / gridStep) * gridStep);
     }
     return current;
   };
+  const { fieldWidth, fieldHeight } = get(settingsStore);
   const nudge: Nudge = {
     dx,
     dy,
-    next: (current, direction) =>
+    fieldW: fieldWidth ?? 144,
+    fieldH: fieldHeight ?? 144,
+    next: (current, direction, max) =>
       snapMode
-        ? nextGridCoord(current, direction)
-        : Math.max(0, Math.min(FIELD_SIZE, current + direction)),
+        ? nextGridCoord(current, direction, max)
+        : Math.max(0, Math.min(max, current + direction)),
   };
 
   const project: Nudged = {

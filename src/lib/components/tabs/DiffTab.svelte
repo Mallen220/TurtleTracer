@@ -13,7 +13,6 @@
   let { settings }: Props = $props();
   let result = $derived($diffResult);
 
-  // Derived lists from the flat eventDiff array
   let addedEvents = $derived(
     result ? result.eventDiff.filter((e) => e.changeType === "added") : [],
   );

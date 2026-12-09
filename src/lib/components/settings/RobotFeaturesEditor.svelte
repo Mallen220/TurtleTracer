@@ -147,9 +147,8 @@
           />
 
           <g transform="rotate(-90, {centerX}, {centerY})">
-            <!-- Actual Robot Image (if not none/turtle) -->
             {#if settings.robotImage && settings.robotImage !== "none" && settings.robotImage !== "turtle"}
-              <!-- The image is natively oriented facing right. To make it face right, we just use it normally -->
+              <!-- Robot images face right (heading 0) already. -->
               <image
                 href={settings.robotImage === "/robot.png"
                   ? "/robot.png"
@@ -301,7 +300,6 @@
       {/if}
     </div>
 
-    <!-- Add Buttons -->
     <div class="flex gap-2 mb-3">
       <button
         class={ui.btnSm.secondary}
@@ -559,7 +557,6 @@
                 </div>
               {/if}
 
-              <!-- Color -->
               <div class="flex flex-col col-span-1">
                 <label
                   for="feature-{feature.id}-color"

@@ -186,7 +186,6 @@ describe("Time Calculator", () => {
     );
 
     expect(rotationEvents.length).toBeGreaterThan(0);
-    // With restored acceleration logic:
     // maxAccel = 5, rWidth = 18 => maxAngAccel = 5 / 9 = 0.555 rad/s^2
     // Angle = 90 deg = 1.57 rad.
     // Triangle profile: t = 2 * sqrt(dist / a) = 2 * sqrt(1.57 / 0.555) = 2 * 1.68 = 3.36s.

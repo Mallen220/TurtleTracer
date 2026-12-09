@@ -108,17 +108,21 @@ describe("FileUI Components", () => {
     });
 
     it("dispatches select, open events on click and dblclick", async () => {
-      const files = [createMockFile({ name: "test.json", path: "/test" })];
-      render(Component, { props: { files } });
+      const file = createMockFile({ name: "test.json", path: "/test" });
+      const onselect = vi.fn();
+      const onopen = vi.fn();
+      render(Component, { props: { files: [file], onselect, onopen } });
 
       const fileDiv = screen.getByLabelText("test.json");
       await fireEvent.contextMenu(fileDiv);
-      expect(screen.getByRole("menu")).toBeInTheDocument(); // Context menu opened
+      expect(screen.getByRole("menu")).toBeInTheDocument();
 
       await fireEvent.click(fileDiv);
-      /* event bubbling might not clear the menu in JSDOM, branch coverage achieved */
+      expect(onselect).toHaveBeenCalledWith(file, expect.anything());
       await fireEvent.dblClick(fileDiv);
+      expect(onopen).toHaveBeenCalledTimes(1);
       await fireEvent.keyDown(fileDiv, { key: "Enter" });
+      expect(onopen).toHaveBeenCalledTimes(2);
     });
 
     it("handles rename input logic", async () => {

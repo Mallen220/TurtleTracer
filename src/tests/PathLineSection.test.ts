@@ -311,10 +311,26 @@ describe("the target position", () => {
     expect(t.lines()[0].endPoint.y).toBeCloseTo(20);
   });
 
+  it("centres FTC coordinates on a custom-sized field", () => {
+    settingsStore.set({
+      ...DEFAULT_SETTINGS,
+      coordinateSystem: "FTC",
+      fieldWidth: 100,
+      fieldHeight: 60,
+    });
+    mount([line("a", {}, { x: 30, y: 40 })]);
+    // User X = fieldHeight / 2 - field Y = 30 - 40.
+    expect(Number(xBox().value)).toBeCloseTo(-10, 1);
+    expect(xBox().min).toBe("-30");
+    expect(xBox().max).toBe("30");
+  });
+
   it("works in the FTC coordinate system, with limits centred on the field", async () => {
     settingsStore.set({ ...DEFAULT_SETTINGS, coordinateSystem: "FTC" } as any);
     const t = mount([line("a", {}, { x: 30, y: 40 })]);
-    const shown = toUser({ x: 30, y: 40 } as Point, "FTC");
+    const shown = toUser({ x: 30, y: 40 } as Point, {
+      coordinateSystem: "FTC",
+    });
     expect(Number(xBox().value)).toBeCloseTo(shown.x, 1);
     expect(xBox().min).toBe("-72");
     expect(xBox().max).toBe("72");

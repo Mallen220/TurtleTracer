@@ -25,24 +25,20 @@ export function highlightSnippet(text: string, query: string): string {
   let i = 0;
 
   while ((i = lowerText.indexOf(lowerQuery, lastIndex)) !== -1) {
-    // Append text before match (escaped)
     result += escapeHtml(text.slice(lastIndex, i));
 
-    // Append match (escaped and wrapped)
     const match = text.slice(i, i + query.length);
     result += `<span class="bg-yellow-200 dark:bg-yellow-800 text-neutral-900 dark:text-neutral-100 rounded-md px-0.5">${escapeHtml(match)}</span>`;
 
     lastIndex = i + query.length;
   }
 
-  // Append remaining text
   result += escapeHtml(text.slice(lastIndex));
 
   return result;
 }
 
 export function highlightText(root: Element, query: string): void {
-  // Helper to remove any existing <mark> highlights inside root
   const removeExistingMarks = () => {
     const existing = root.querySelectorAll("mark");
     existing.forEach((m) => {
@@ -51,14 +47,9 @@ export function highlightText(root: Element, query: string): void {
     });
     // Merge adjacent text nodes (important after replacing marks) so searches
     // that span previously marked boundaries can match again.
-    try {
-      root.normalize();
-    } catch {
-      // Ignore if normalize is not available
-    }
+    root.normalize();
   };
 
-  // If query is empty, clear existing highlights and return
   if (!query.trim()) {
     removeExistingMarks();
     return;
@@ -88,7 +79,6 @@ export function highlightText(root: Element, query: string): void {
     if (!text) continue;
     const lowerText = text.toLowerCase();
 
-    // Check if match exists
     if (!lowerText.includes(q)) continue;
 
     const fragment = document.createDocumentFragment();

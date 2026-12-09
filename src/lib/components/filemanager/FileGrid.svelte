@@ -166,7 +166,6 @@
             if (e.key === "Enter") onopen?.(file);
           }}
         >
-          <!-- Icon / Preview -->
           <div class="mb-2 relative">
             <!-- Git Status Badge -->
             {#if showGitStatus && file.gitStatus && file.gitStatus !== "clean"}
@@ -242,7 +241,6 @@
             </button>
           </div>
 
-          <!-- Content -->
           <div class="w-full text-center">
             {#if renamingFile?.path === file.path}
               <div class="w-full px-1">

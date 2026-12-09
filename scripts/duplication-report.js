@@ -31,14 +31,8 @@ async function run() {
   console.log("Running duplication check...");
 
   try {
-    // Ensure tmp directory exists
-    if (!fs.existsSync(reportDir)) {
-      fs.mkdirSync(reportDir, { recursive: true });
-    }
+    fs.mkdirSync(reportDir, { recursive: true });
 
-    // Run jscpd
-    // Execute jscpd
-    // We restrict to typescript and javascript as per ..yaml to match the expected count
     try {
       execSync(
         `npx jscpd src --reporters json --output tmp/jscpd --threshold 0 --min-tokens 40 --format typescript,javascript`,
@@ -67,7 +61,7 @@ async function run() {
       return;
     }
 
-    // Clustering logic to find unique clones (instances) across all duplication events
+    // Group the duplicate pairs into clusters, one per cloned piece of code.
     const clusters = [];
     duplicates.forEach(({ firstFile, secondFile }) => {
       const loc1 = `${firstFile.name}:${firstFile.startLoc.line}-${firstFile.endLoc.line}`;

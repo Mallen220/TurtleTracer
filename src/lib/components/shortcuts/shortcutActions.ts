@@ -148,7 +148,7 @@ type ControlTabInstance = ReturnType<typeof ControlTab>;
 export type ActionHandler = (...args: any[]) => void;
 
 /**
- * Builds the comprehensive mapping of action identifiers to executable shortcut functions.
+ * Every shortcut action id, mapped to what it does.
  */
 export function buildActionHandlers(
   ctx: ShortcutActionContext,

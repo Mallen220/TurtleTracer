@@ -1,16 +1,10 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <!-- A settings row for one number: a labelled input that keeps to a minimum, with a reset to the default. -->
 <script lang="ts">
-  import { settingsEditor } from "../settingsEditor";
+  import { settingsEditor, type NumberKey } from "../settingsEditor";
   import SettingsItem from "../../dialogs/SettingsItem.svelte";
   import type { Settings } from "../../../../types/index";
   import { ui } from "../../../ui";
-
-  type NumberKey = {
-    [K in keyof Settings]-?: [Settings[K]] extends [number | undefined]
-      ? K
-      : never;
-  }[keyof Settings];
 
   interface Props {
     settings: Settings;

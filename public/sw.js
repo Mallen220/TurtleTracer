@@ -18,7 +18,6 @@ const APP_STATIC_RESOURCES = [
   "/fonts/Poppins-ExtraLight.ttf",
 ];
 
-// On install, cache the static resources
 globalThis.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
@@ -34,7 +33,6 @@ globalThis.addEventListener("install", (event) => {
   );
 });
 
-// delete old caches on activate
 globalThis.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
@@ -52,9 +50,7 @@ globalThis.addEventListener("activate", (event) => {
   );
 });
 
-// On fetch, intercept server requests
 globalThis.addEventListener("fetch", (event) => {
-  // Only handle GET requests
   if (event.request.method !== "GET") return;
 
   // Use a Network First, falling back to cache strategy
@@ -65,10 +61,8 @@ globalThis.addEventListener("fetch", (event) => {
       const cache = await caches.open(CACHE_NAME);
 
       try {
-        // 1. Try to fetch from the network first
         const networkResponse = await fetch(event.request);
 
-        // If we get a valid response, update the cache and return it
         if (networkResponse?.ok) {
           event.waitUntil(
             cache
@@ -78,7 +72,6 @@ globalThis.addEventListener("fetch", (event) => {
         }
         return networkResponse;
       } catch {
-        // 2. If the network fails (offline), try to get from cache
         const cachedResponse = await cache.match(event.request);
         if (cachedResponse) {
           return cachedResponse;
@@ -90,7 +83,6 @@ globalThis.addEventListener("fetch", (event) => {
           if (cachedIndex) return cachedIndex;
         }
 
-        // 4. If all else fails, return a 404 or a generic error
         return new Response("Offline and not found in cache", {
           status: 503,
           statusText: "Service Unavailable",

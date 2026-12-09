@@ -63,7 +63,6 @@ export async function scanEventsInDirectory(directory: string) {
 
   try {
     const files = await electronAPI.listFiles(directory);
-    // Filter for project files
     const projectFiles = files.filter((f: any) =>
       isSupportedProjectFileName(f.name),
     );
@@ -93,9 +92,8 @@ export async function scanEventsInDirectory(directory: string) {
           if (Array.isArray(data.sequence)) {
             data.sequence.forEach((item: SequenceItem) => {
               if (item.kind === "wait" || item.kind === "rotate") {
-                const waitOrRotate = item as any; // Cast to access eventMarkers if not in type def
-                if (waitOrRotate.eventMarkers) {
-                  waitOrRotate.eventMarkers.forEach((m: any) => {
+                if (item.eventMarkers) {
+                  item.eventMarkers.forEach((m) => {
                     if (m.name && m.name.trim() !== "") {
                       eventNames.add(m.name.trim());
                     }

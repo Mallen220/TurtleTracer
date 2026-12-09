@@ -93,7 +93,6 @@
   }
   $effect(() => {
     if ($showFeedbackDialog) {
-      // Check cooldown
       const lastSubmitStr = $settingsStore.lastFeedbackSubmit;
       if (lastSubmitStr) {
         const elapsed = Date.now() - Number.parseInt(lastSubmitStr);
@@ -130,7 +129,6 @@
       in:fly={{ y: 20, duration: 200, delay: 50 }}
       out:fly={{ y: 20, duration: 150 }}
     >
-      <!-- Header -->
       <div class={ui.dialogHeader}>
         <h2 class="{ui.title} flex items-center gap-2">
           <FeedbackIcon
@@ -149,7 +147,6 @@
         </button>
       </div>
 
-      <!-- Content -->
       <div class="px-6 py-5 space-y-6">
         <div>
           <label for="description" class="{ui.label} block mb-2">
@@ -194,7 +191,6 @@
         />
       </div>
 
-      <!-- Footer -->
       <div class="{ui.dialogFooter} justify-between">
         <div>
           {#if !($settingsStore.submittedRatings && $settingsStore.submittedRatings[pkg.version])}

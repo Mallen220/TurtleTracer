@@ -306,12 +306,10 @@
     wasPlayingBeforeDrag = playing;
     if (playing) pause();
 
-    // Cache rect
     if (timelineContainer) {
       timelineRect = timelineContainer.getBoundingClientRect();
     }
 
-    // Add window listeners
     globalThis.addEventListener("mousemove", handleWindowMouseMove);
     globalThis.addEventListener("mouseup", handleWindowMouseUp);
   }
@@ -328,7 +326,6 @@
 
   function handleWindowMouseUp() {
     if (draggingMarkerIndex !== null) {
-      // Commit change
       if (draggingMarkerId) {
         onmarkerChange?.({
           id: draggingMarkerId,
@@ -351,7 +348,6 @@
     e.preventDefault();
     e.stopPropagation();
 
-    // Position menu based on mouse cursor
     contextMenuX = e.clientX;
     contextMenuY = e.clientY;
     contextMenuTargetId = id;
@@ -515,7 +511,6 @@
       </div>
     {/if}
 
-    <!-- The Slider -->
     <input
       id="timeline-slider"
       bind:value={percent}
@@ -586,7 +581,6 @@
           style={`left: ${item.percent}%; top: 50%; transform: translate(-50%, -50%); width: 24px; height: 24px; cursor: pointer;`}
           aria-label={item.name}
         >
-          <!-- Visual Dot (14x14px) to preserve exact original look -->
           <div
             class="rounded-full ring-2 ring-black/5 dark:ring-white/20"
             style={`width: 14px; height: 14px; background: ${item.color};`}
@@ -667,7 +661,6 @@
 
     <!-- Center Controls: Play/Skip/Step -->
     <div class="flex items-center gap-2">
-      <!-- Split Path -->
       <button
         title="Split Path Here"
         aria-label="Split Path Here"
@@ -677,7 +670,6 @@
         <ScissorsIcon className="size-5" />
       </button>
 
-      <!-- Skip to Start -->
       <button
         title="Skip to Start"
         aria-label="Skip to Start"
@@ -687,7 +679,6 @@
         <SkipToStartIcon className="size-4" />
       </button>
 
-      <!-- Step Back -->
       <button
         title="Step Back"
         aria-label="Step Back"
@@ -697,7 +688,6 @@
         <ChevronLeftIcon className="size-5" />
       </button>
 
-      <!-- Play/Pause -->
       <button
         id="play-pause-btn"
         title={playing
@@ -723,7 +713,6 @@
         {/if}
       </button>
 
-      <!-- Step Forward -->
       <button
         title="Step Forward"
         aria-label="Step Forward"
@@ -733,7 +722,6 @@
         <ChevronRightIcon className="size-5" />
       </button>
 
-      <!-- Skip to End -->
       <button
         title="Skip to End"
         aria-label="Skip to End"
@@ -760,7 +748,6 @@
         />
       </div>
 
-      <!-- Section Loop Toggle Button -->
       <button
         title="Toggle Section Looping"
         aria-label="Toggle Section Looping"
@@ -784,7 +771,6 @@
         .|...|.
       </button>
 
-      <!-- Loop Toggle Button -->
       <button
         title={loopAnimation ? "Disable Loop" : "Enable Loop"}
         aria-label="Loop animation"

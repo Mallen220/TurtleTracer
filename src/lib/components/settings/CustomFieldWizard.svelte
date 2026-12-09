@@ -40,7 +40,6 @@
   $effect(() => {
     if (isOpen && !wasOpen) {
       wasOpen = true;
-      // Reset state on open
       step = 1;
       box = { x: 0.1, y: 0.1, width: 0.8, height: 0.8 };
 
@@ -210,7 +209,6 @@
       newBox.height = 0.05;
     }
 
-    // Clamp to 0-1
     if (newBox.x < 0) {
       if (dragType !== "move") newBox.width += newBox.x;
       newBox.x = 0;
@@ -252,7 +250,6 @@
       transition:fly={{ y: 20, duration: 300, easing: cubicInOut }}
       class="{ui.dialog} w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
     >
-      <!-- Header -->
       <div class={ui.dialogHeader}>
         <h2 class="text-xl font-bold text-neutral-900 dark:text-neutral-100">
           Custom Field Map Wizard
@@ -267,7 +264,6 @@
         </button>
       </div>
 
-      <!-- Body -->
       <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
         <!-- Progress Steps -->
         <div class="flex items-center justify-center gap-2 mb-4">

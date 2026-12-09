@@ -129,7 +129,6 @@
 
       isOpen = false;
 
-      // Reset values
       translateX = 0;
       translateY = 0;
       rotateDegrees = 0;

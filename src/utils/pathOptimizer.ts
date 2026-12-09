@@ -12,7 +12,6 @@ import type {
   CollisionMarker,
 } from "../types";
 import { calculatePathTime, type TimeOptions } from "./timeCalculator";
-import { FIELD_SIZE } from "../config";
 import { pointInPolygon, polygonsOverlap, getRobotCorners } from "./geometry";
 import { getCurvePoint } from "./math";
 import { robotPoseDuring, type RobotState as Pose } from "./animation";
@@ -131,8 +130,6 @@ const MIN_CONTROL_POINT_GAP = 10;
 /** Slack allowed past the field edge before it counts as leaving. */
 const BOUNDARY_EPSILON = 0.05;
 
-const clampToField = (v: number) => Math.max(0, Math.min(FIELD_SIZE, v));
-
 function boundingBox(shape: Shape): Box {
   const xs = shape.vertices.map((v) => v.x);
   const ys = shape.vertices.map((v) => v.y);
@@ -154,12 +151,6 @@ const boxAround = (x: number, y: number, r: number): Box => ({
 
 const boxesOverlap = (a: Box, b: Box) =>
   a.maxX >= b.minX && a.minX <= b.maxX && a.maxY >= b.minY && a.minY <= b.maxY;
-
-const isOutsideField = (p: BasePoint) =>
-  p.x < -BOUNDARY_EPSILON ||
-  p.x > FIELD_SIZE + BOUNDARY_EPSILON ||
-  p.y < -BOUNDARY_EPSILON ||
-  p.y > FIELD_SIZE + BOUNDARY_EPSILON;
 
 const isValidPoint = (p: { x?: number; y?: number } | undefined) =>
   Number.isFinite(p?.x) && Number.isFinite(p?.y);
@@ -192,6 +183,8 @@ export class PathOptimizer {
   private startPoint: Point;
   private originalLines: Line[];
   private settings: Settings;
+  private readonly fieldW: number;
+  private readonly fieldH: number;
   private timeOptions: TimeOptions;
   private sequence: SequenceItem[];
   private shapes: Shape[];
@@ -230,6 +223,8 @@ export class PathOptimizer {
     this.startPoint = structuredClone(startPoint);
     this.originalLines = structuredClone(lines);
     this.settings = settings;
+    this.fieldW = settings.fieldWidth ?? 144;
+    this.fieldH = settings.fieldHeight ?? 144;
     this.timeOptions = { chainCorrection: options.chainCorrection };
     this.sequence = sequence;
     this.shapes = shapes;
@@ -409,6 +404,24 @@ export class PathOptimizer {
     return markers;
   }
 
+  private clampX(x: number) {
+    return Math.max(0, Math.min(this.fieldW, x));
+  }
+
+  private clampY(y: number) {
+    return Math.max(0, Math.min(this.fieldH, y));
+  }
+
+  /** Whether `box` reaches past the field's edge (by more than BOUNDARY_EPSILON). */
+  private leavesField(box: Box) {
+    return (
+      box.minX < -BOUNDARY_EPSILON ||
+      box.maxX > this.fieldW + BOUNDARY_EPSILON ||
+      box.minY < -BOUNDARY_EPSILON ||
+      box.maxY > this.fieldH + BOUNDARY_EPSILON
+    );
+  }
+
   private paddedHalfDiagonal() {
     const margin = this.settings.safetyMargin || 0;
     return Math.hypot(
@@ -440,11 +453,8 @@ export class PathOptimizer {
 
     if (
       checkBoundaries &&
-      (reach.minX < -BOUNDARY_EPSILON ||
-        reach.maxX > FIELD_SIZE + BOUNDARY_EPSILON ||
-        reach.minY < -BOUNDARY_EPSILON ||
-        reach.maxY > FIELD_SIZE + BOUNDARY_EPSILON) &&
-      paddedCorners().some(isOutsideField)
+      this.leavesField(reach) &&
+      paddedCorners().some((p) => this.leavesField(boxAround(p.x, p.y, 0)))
     ) {
       return "boundary";
     }
@@ -631,11 +641,11 @@ export class PathOptimizer {
         if (cps.length < mostControlPoints && Math.random() < 0.6) {
           const jitter = strength * (isColliding ? 4 : 2);
           cps.splice(Math.floor(cps.length / 2), 0, {
-            x: clampToField(
+            x: this.clampX(
               (lineStart.x + line.endPoint.x) / 2 +
                 (Math.random() - 0.5) * jitter,
             ),
-            y: clampToField(
+            y: this.clampY(
               (lineStart.y + line.endPoint.y) / 2 +
                 (Math.random() - 0.5) * jitter,
             ),
@@ -647,8 +657,8 @@ export class PathOptimizer {
 
       for (const [j, cp] of cps.entries()) {
         if (Math.random() < rate) {
-          cp.x = clampToField(cp.x + (Math.random() - 0.5) * strength);
-          cp.y = clampToField(cp.y + (Math.random() - 0.5) * strength);
+          cp.x = this.clampX(cp.x + (Math.random() - 0.5) * strength);
+          cp.y = this.clampY(cp.y + (Math.random() - 0.5) * strength);
         }
         // Stay near where this control point started (or the path's middle,
         // for a new one).
@@ -721,9 +731,10 @@ export class PathOptimizer {
    */
   private gridSeeds(): Candidate[] {
     const seeds: Candidate[] = [];
-    const step = FIELD_SIZE / 8;
-    for (let x = step / 2; x < FIELD_SIZE; x += step) {
-      for (let y = step / 2; y < FIELD_SIZE; y += step) {
+    const stepX = this.fieldW / 8;
+    const stepY = this.fieldH / 8;
+    for (let x = stepX / 2; x < this.fieldW; x += stepX) {
+      for (let y = stepY / 2; y < this.fieldH; y += stepY) {
         const lines = structuredClone(this.originalLines);
         const editable = lines.filter(
           (l) => !l.locked && l.controlPoints.length === 0,
@@ -745,10 +756,10 @@ export class PathOptimizer {
       for (const line of lines) {
         if (!line.locked && line.controlPoints.length < 2) {
           line.controlPoints.push({
-            x: clampToField(
+            x: this.clampX(
               (prevPoint.x + line.endPoint.x) / 2 + (Math.random() - 0.5) * 96,
             ),
-            y: clampToField(
+            y: this.clampY(
               (prevPoint.y + line.endPoint.y) / 2 + (Math.random() - 0.5) * 96,
             ),
           });

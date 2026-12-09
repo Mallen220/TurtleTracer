@@ -172,10 +172,9 @@
       ) {
         val = cmToInch(val);
       }
-      const system = settings?.coordinateSystem || "Pedro";
-      const userPt = toUser(point, system);
+      const userPt = toUser(point, settings);
       const newUserPt = { ...userPt, [field]: val };
-      const fieldPt = toField(newUserPt, system);
+      const fieldPt = toField(newUserPt, settings);
 
       // Update both since change in user X might affect field Y and vice versa
       point.x = fieldPt.x;
@@ -199,35 +198,26 @@
     recordChange();
   }
 
-  // Helper to find the index in the real `sequence` array for a display item
   function findSequenceIndex(item: SequenceItem) {
-    if (!Array.isArray(sequence)) return -1;
     const key = sequenceItemKey(item);
     return sequence.findIndex(
       (s) => s.kind === item.kind && sequenceItemKey(s) === key,
     );
   }
 
-  // Ensure UI shows any lines that might be missing from the sequence (robustness)
-  let displaySequence = $derived(
-    (() => {
-      try {
-        // Keep original sequence order and append any missing path items for lines
-        const seqCopy = Array.isArray(sequence) ? [...sequence] : [];
-        const pathIds = new Set(
-          seqCopy.flatMap((s) => (s.kind === "path" ? [s.lineId] : [])),
-        );
-        lines.forEach((l) => {
-          if (l.id && !pathIds.has(l.id) && !l.isMacroElement) {
-            seqCopy.push({ kind: "path", lineId: l.id });
-          }
-        });
-        return seqCopy;
-      } catch {
-        return sequence || [];
+  // Lines missing from the sequence are appended so the table still shows them.
+  let displaySequence = $derived.by(() => {
+    const seqCopy = [...sequence];
+    const pathIds = new Set(
+      seqCopy.flatMap((s) => (s.kind === "path" ? [s.lineId] : [])),
+    );
+    lines.forEach((l) => {
+      if (l.id && !pathIds.has(l.id) && !l.isMacroElement) {
+        seqCopy.push({ kind: "path", lineId: l.id });
       }
-    })(),
-  );
+    });
+    return seqCopy;
+  });
 
   let referenceProblems = $derived(pathReferenceProblems(lines, sequence));
 
@@ -331,7 +321,6 @@
     }
   });
 
-  // Delete helpers
   function deleteLine(lineId: string) {
     // Prevent deleting the last remaining path
     if (lines.length <= 1) return;
@@ -342,14 +331,12 @@
       lines = [...lines];
     }
 
-    // Remove sequence entries that reference this line
     const newSeq = sequence.filter(
       (item) => !(item.kind === "path" && item.lineId === lineId),
     );
     sequence = newSeq;
     syncLinesToSequence(newSeq);
 
-    // Clear selection if it referenced the deleted line
     selectedLineId.set(null);
     selectedPointId.set(null);
 
@@ -405,18 +392,17 @@
   let copyButtonText = $state("Copy Table");
 
   export function copyTableToClipboard() {
-    const system = settings?.coordinateSystem || "Pedro";
     const rows = [];
     rows.push("| Name | X (in) / Dur (ms) | Y (in) / Deg |");
     rows.push("| :--- | :--- | :--- |");
-    const sPt = toUser(startPoint, system);
+    const sPt = toUser(startPoint, settings);
     rows.push(`| Start Point | ${sPt.x.toString()} | ${sPt.y.toString()} |`);
 
     for (const item of displaySequence) {
       if (item.kind === "path") {
         const line = lines.find((l) => l.id === item.lineId);
         if (line) {
-          const ePt = toUser(line.endPoint, system);
+          const ePt = toUser(line.endPoint, settings);
           let xVal = ePt.x.toString();
           if (line.waitBeforeName || line.waitBeforeMs) {
             xVal += ` (${line.waitBeforeName || line.waitBeforeMs})`;
@@ -426,7 +412,7 @@
             `| ${line.name || `Path ${lineIdx + 1}`} | ${xVal} | ${ePt.y.toString()} |`,
           );
           line.controlPoints.forEach((cp, idx) => {
-            const cPt = toUser(cp, system);
+            const cPt = toUser(cp, settings);
             rows.push(
               `| ↳ Control ${idx + 1} | ${cPt.x.toString()} | ${cPt.y.toString()} |`,
             );
@@ -527,7 +513,6 @@
 
     const items = [];
 
-    // Lock/Unlock
     items.push({
       label: isLocked ? "Unlock" : "Lock",
       onClick: () => toggleLock(seqIndex),
@@ -551,7 +536,6 @@
       items.push({ separator: true });
     }
 
-    // Duplicate
     items.push({
       label: "Duplicate",
       onClick: () => duplicateItem(seqIndex),
@@ -575,7 +559,6 @@
 
     items.push({ separator: true });
 
-    // Delete
     items.push({
       label: "Delete",
       onClick: () => deleteSequenceItem(seqIndex),
@@ -820,7 +803,7 @@
             class="{ui.inputXs} w-20"
             step={stepSize}
             value={formatDisplayCoordinate(
-              toUser(startPoint, settings?.coordinateSystem || "Pedro").x,
+              toUser(startPoint, settings).x,
               settings || {},
             )}
             aria-label="Start Point X"
@@ -839,7 +822,7 @@
             class="{ui.inputXs} w-20"
             step={stepSize}
             value={formatDisplayCoordinate(
-              toUser(startPoint, settings?.coordinateSystem || "Pedro").y,
+              toUser(startPoint, settings).y,
               settings || {},
             )}
             aria-label="Start Point Y"
@@ -1011,10 +994,7 @@
                     class="{ui.inputXs} w-20"
                     step={stepSize}
                     value={formatDisplayCoordinate(
-                      toUser(
-                        line.endPoint,
-                        settings?.coordinateSystem || "Pedro",
-                      ).x,
+                      toUser(line.endPoint, settings).x,
                       settings || {},
                     )}
                     aria-label="{line.name || `Path ${lineIdx + 1}`} X"
@@ -1038,8 +1018,7 @@
                   class="{ui.inputXs} w-20"
                   step={stepSize}
                   value={formatDisplayCoordinate(
-                    toUser(line.endPoint, settings?.coordinateSystem || "Pedro")
-                      .y,
+                    toUser(line.endPoint, settings).y,
                     settings || {},
                   )}
                   aria-label="{line.name || `Path ${lineIdx + 1}`} Y"
@@ -1053,7 +1032,6 @@
                 />
               </td>
               <td class="px-3 py-2 flex items-center justify-between gap-1">
-                <!-- Eye/Hide icon -->
                 <button
                   title={line.hidden ? "Show Path" : "Hide Path"}
                   aria-label={line.hidden ? "Show Path" : "Hide Path"}
@@ -1133,7 +1111,7 @@
                     class="{ui.inputXs} w-20"
                     step={stepSize}
                     value={formatDisplayCoordinate(
-                      toUser(cp, settings?.coordinateSystem || "Pedro").x,
+                      toUser(cp, settings).x,
                       settings || {},
                     )}
                     aria-label="Control Point {j + 1} X for {line.name ||
@@ -1153,7 +1131,7 @@
                     class="{ui.inputXs} w-20"
                     step={stepSize}
                     value={formatDisplayCoordinate(
-                      toUser(cp, settings?.coordinateSystem || "Pedro").y,
+                      toUser(cp, settings).y,
                       settings || {},
                     )}
                     aria-label="Control Point {j + 1} Y for {line.name ||
@@ -1278,13 +1256,11 @@
           aria-label={`Add ${def.label} command`}
           title={`Add ${def.label} command${getShortcutFromSettings(settings, def.kind === "wait" ? "add-wait" : def.kind === "rotate" ? "add-rotate" : "")}`}
         >
-          <!-- Render Icon based on kind for now as SVG string is not easily injectable here without raw HTML -->
           {#if def.kind === "wait"}
             <ClockIcon className="size-3" />
           {:else if def.kind === "rotate"}
             <ArrowCircleIcon className="size-3" />
           {:else}
-            <!-- Fallback icon -->
             <PlusIcon className="size-3" strokeWidth={2} />
           {/if}
           Add {def.label}

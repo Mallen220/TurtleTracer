@@ -4,7 +4,6 @@
   import { get } from "svelte/store";
   import debounce from "lodash/debounce";
 
-  // Components
   import ControlTab from "./lib/ControlTab.svelte";
   import Navbar from "./lib/Navbar.svelte";
   import LeftSidebar from "./lib/components/LeftSidebar.svelte";
@@ -26,7 +25,6 @@
   import FeedbackDialog from "./lib/components/dialogs/FeedbackDialog.svelte";
   import RatingDialog from "./lib/components/dialogs/RatingDialog.svelte";
 
-  // Stores
   import {
     currentFilePath,
     isUnsaved,
@@ -72,7 +70,6 @@
     scaleShapesToField,
   } from "./lib/projectStore";
 
-  // Logic
   import { FieldLayout } from "./lib/fieldLayout.svelte";
   import { Playback } from "./lib/playback.svelte";
   import {
@@ -580,7 +577,7 @@
   let controlTabRef: any = $state(null);
   let statsOpen = $state(false);
   // The field renderer's Two.js instance is needed by the export dialogs.
-  let fieldRenderer: any = $state();
+  let fieldRenderer: FieldRenderer | undefined = $state();
   let exportDialog: ExportCodeDialog | undefined = $state();
   let exportCodeOpen = $state(false);
 
@@ -716,36 +713,38 @@
   {fieldRenderer}
 />
 
-{#if $showExportGif && fieldRenderer && playback.controller}
-  <ExportGifDialog
-    bind:show={$showExportGif}
-    twoInstance={fieldRenderer.getTwoInstance()}
-    animationController={playback.controller}
-    {settings}
-    robotLengthPx={layout.xScale(robotLength)}
-    robotWidthPx={layout.xScale(robotWidth)}
-    robotStateFunction={(p) =>
-      playback.poseAtPercent(p, layout.xScale, layout.yScale)}
-    onclose={() => showExportGif.set(false)}
-  />
-{/if}
-
-{#if $showExportImage && fieldRenderer}
-  <ExportImageDialog
-    bind:show={$showExportImage}
-    twoInstance={fieldRenderer.getTwoInstance()}
-    {settings}
-    robotLengthPx={layout.xScale(robotLength)}
-    robotWidthPx={layout.xScale(robotWidth)}
-    xScale={layout.xScale}
-    yScale={layout.yScale}
-    robotState={{
-      x: $startPointStore.x,
-      y: $startPointStore.y,
-      heading: playback.poseAtPercent(0).heading,
-    }}
-    onclose={() => showExportImage.set(false)}
-  />
+{#if fieldRenderer && ($showExportGif || $showExportImage)}
+  {@const two = fieldRenderer.getTwoInstance()}
+  {@const scales = fieldRenderer.getScales()}
+  {#if two && $showExportGif && playback.controller}
+    <ExportGifDialog
+      bind:show={$showExportGif}
+      twoInstance={two}
+      animationController={playback.controller}
+      {settings}
+      robotLengthPx={scales.x(robotLength) - scales.x(0)}
+      robotWidthPx={scales.x(robotWidth) - scales.x(0)}
+      robotStateFunction={(p) => playback.poseAtPercent(p, scales.x, scales.y)}
+      onclose={() => showExportGif.set(false)}
+    />
+  {/if}
+  {#if two && $showExportImage}
+    <ExportImageDialog
+      bind:show={$showExportImage}
+      twoInstance={two}
+      {settings}
+      robotLengthPx={scales.x(robotLength) - scales.x(0)}
+      robotWidthPx={scales.x(robotWidth) - scales.x(0)}
+      xScale={scales.x}
+      yScale={scales.y}
+      robotState={{
+        x: $startPointStore.x,
+        y: $startPointStore.y,
+        heading: playback.poseAtPercent(0).heading,
+      }}
+      onclose={() => showExportImage.set(false)}
+    />
+  {/if}
 {/if}
 
 {#if $showStrategySheet && fieldRenderer}

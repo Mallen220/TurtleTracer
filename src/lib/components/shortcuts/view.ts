@@ -110,7 +110,6 @@ export function panToStart(fieldRenderer: any) {
   if (fieldRenderer?.panToField) {
     fieldRenderer.panToField(startPoint.x, startPoint.y);
   } else {
-    // Fallback
     resetZoom();
   }
 }
@@ -123,7 +122,6 @@ export function panToEnd(fieldRenderer: any) {
     if (fieldRenderer?.panToField) {
       fieldRenderer.panToField(endPoint.x, endPoint.y);
     } else {
-      // Fallback
       selectedPointId.set(`point-${lastLineIdx + 1}-0`);
       selectedLineId.set(lines[lastLineIdx].id!);
     }

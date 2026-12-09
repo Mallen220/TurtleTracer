@@ -19,11 +19,9 @@ export function generateDiffEventMarkerElements(
   const { x, y, uiLength, hoveredMarkerId } = ctx;
   const elems: InstanceType<typeof Two.Group>[] = [];
 
-  // Helper to extract marker positions from a dataset
   const getMarkerMap = (dataLines: Line[], dataStart: Point) => {
     const map = new Map<string, { x: number; y: number }>();
 
-    // Lines
     dataLines.forEach((l, idx) => {
       const parentName = l.name || `Path ${idx + 1}`;
       const start = idx === 0 ? dataStart : dataLines[idx - 1].endPoint;
@@ -55,7 +53,6 @@ export function generateDiffEventMarkerElements(
     : new Map<string, { x: number; y: number }>();
 
   diffData.eventDiff.forEach((change) => {
-    // Helper to create marker
     const createMarker = (
       pos: { x: number; y: number },
       color: string,

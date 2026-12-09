@@ -111,12 +111,8 @@ describe("animation", () => {
         },
       ];
 
-      // At 50% (0.5s)
-      // Profile is linear 0 to 1. So 0.5s matches index 0.5 roughly?
-      // logic: finds segment. 0.5 is between 0 and 1.
-      // localProgress = (0.5 - 0) / (1 - 0) = 0.5
-      // linePercent = tStart + ... tStart=0, tEnd=1. So 0.5.
-      // Curve point at 0.5 (linear line 0,0 to 10,0) -> 5,0
+      // At 50% (0.5s) the linear profile is half way, so the robot is half
+      // way along the line from (0,0) to (10,0).
 
       const state = calculateRobotState(
         50,

@@ -19,7 +19,6 @@
     $forceShowValidation = isHovering;
   });
 
-  // Derive error types from collision markers
   let errorTypes = $derived(
     Array.from(new Set($collisionMarkers.map((m) => m.type || "unknown"))),
   );

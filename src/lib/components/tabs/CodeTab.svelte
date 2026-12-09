@@ -2,6 +2,7 @@
 <script lang="ts">
   import { getElectronAPI } from "../../../utils/platform";
   import { triggerDownload } from "../../../utils/file";
+  import { projectFileJson } from "../../../utils/fileHandlers";
   import type {
     Point,
     Line,
@@ -12,6 +13,7 @@
   } from "../../../types/index";
   import { exporterRegistry } from "../../exporters";
   import {
+    currentFilePath,
     notification,
     showSettings,
     settingsActiveTab,
@@ -20,7 +22,6 @@
   import { onMount } from "svelte";
   import codeStyle from "svelte-highlight/styles/androidstudio";
   import { get } from "svelte/store";
-  import { currentFilePath } from "../../../stores";
   import { extraDataStore } from "../../projectStore";
   import { getShortcutFromSettings } from "../../../utils";
   import { diffLines } from "diff";
@@ -35,11 +36,9 @@
     highlightPoints,
   } from "../../../utils/htmlHighlighter";
   import LoadingSpinner from "../common/LoadingSpinner.svelte";
-  import pkg from "../../../../package.json";
   import { CogIcon, DownloadIcon, CheckIcon, ClipboardIcon } from "../icons";
   import { ui } from "../../ui";
 
-  // Register languages for core highlight.js
   hljs.registerLanguage("java", java);
   hljs.registerLanguage("kotlin", kotlin);
   hljs.registerLanguage("json", json);
@@ -65,28 +64,6 @@
 
   const electronAPI = getElectronAPI();
 
-  async function relativizeSequenceForPreview(seq: SequenceItem[]) {
-    const cloned = $state.snapshot(seq);
-
-    const base = get(currentFilePath);
-    if (!electronAPI?.makeRelativePath || !base) return cloned;
-
-    for (const item of cloned) {
-      if (item.kind === "macro" && item.filePath) {
-        try {
-          item.filePath = await electronAPI.makeRelativePath(
-            base,
-            item.filePath,
-          );
-        } catch (err) {
-          console.warn("Failed to relativize macro path for preview", err);
-        }
-      }
-    }
-
-    return cloned;
-  }
-
   // Points exports cycle colors per pose; everything else is syntax-highlighted.
   const highlight = (src: string, lang: string) =>
     format === "points" ? highlightPoints(src) : highlightAndSplit(src, lang);
@@ -111,7 +88,6 @@
           : "java",
   );
 
-  // Sync state with settings
   $effect(() => {
     if (settings) {
       if (settings.autoExportFormat) {
@@ -140,24 +116,7 @@
     try {
       let newCode = "";
       if (format === "json") {
-        const relativeSequence = await relativizeSequenceForPreview(sequence);
-        newCode = JSON.stringify(
-          {
-            version: pkg.version,
-            header: {
-              info: "Created with Turtle Tracer",
-              copyright:
-                "Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.",
-              link: "https://github.com/Mallen220/TurtleTracer",
-            },
-            startPoint,
-            lines,
-            shapes,
-            sequence: relativeSequence,
-          },
-          null,
-          2,
-        );
+        newCode = await projectFileJson(get(currentFilePath) || undefined);
       } else {
         const registry = get(exporterRegistry);
         const exporter = registry[format];
@@ -182,13 +141,10 @@
       if (format === "points") codeLanguage = "plaintext";
       if (format === "json") codeLanguage = "json";
 
-      // If first run, just set it
       if (code) {
-        // Highlight old and new code using context-aware highlighter
         const oldLinesHL = highlight(previousCode, codeLanguage);
         const newLinesHL = highlight(newCode, codeLanguage);
 
-        // Diff against previous state
         const diffs = diffLines(previousCode, newCode);
         let newDisplayLines: DiffLine[] = [];
         let lineCounter = 0;
@@ -201,7 +157,6 @@
           const count = partLinesRaw.length;
 
           if (part.added) {
-            // Take lines from newLinesHL
             for (let i = 0; i < count; i++) {
               newDisplayLines.push({
                 content: newLinesHL[newLineIndex + i] || partLinesRaw[i],
@@ -211,7 +166,6 @@
             }
             newLineIndex += count;
           } else if (part.removed) {
-            // Take lines from oldLinesHL
             for (let i = 0; i < count; i++) {
               newDisplayLines.push({
                 content: oldLinesHL[oldLineIndex + i] || partLinesRaw[i],
@@ -221,14 +175,11 @@
             }
             oldLineIndex += count;
           } else {
-            // Unchanged
-            // Take lines from newLinesHL (same content as old)
             for (let i = 0; i < count; i++) {
               newDisplayLines.push({
                 content: newLinesHL[newLineIndex + i] || partLinesRaw[i],
                 type: "unchanged",
-                id: `uc-${lineCounter++}`, // Preserve stable IDs if possible?
-                // Re-using counter helps somewhat but isn't perfect for Svelte.
+                id: `uc-${lineCounter++}`,
               });
             }
             oldLineIndex += count;
@@ -266,10 +217,8 @@
     }
   }, 1000);
 
-  // Trigger update when dependencies change
-  // Trigger update when dependencies change
   $effect(() => {
-    // Deeply track dependencies in Svelte 5
+    // Snapshots read every nested field, so any edit re-runs the export.
     $state.snapshot(startPoint);
     $state.snapshot(lines);
     $state.snapshot(sequence);
@@ -285,13 +234,10 @@
     }
   });
 
-  // Force update on mount
   onMount(() => {
     if (isActive) {
       updateCode();
-      if (typeof (updateCode as any).flush === "function") {
-        (updateCode as any).flush();
-      }
+      updateCode.flush();
     }
   });
 
@@ -317,10 +263,6 @@
       }, 2000);
     });
   }
-
-  // Reset diff state when format changes
-  // $: if (format || targetLibrary) {
-  // }
 
   async function handleDownloadJava() {
     if (!code) return;
@@ -357,7 +299,7 @@
     }
 
     try {
-      const isVirtual = electronAPI ? (electronAPI as any).isVirtual : true;
+      const isVirtual = electronAPI ? electronAPI.isVirtual : true;
       if (
         !isVirtual &&
         electronAPI &&
@@ -388,7 +330,6 @@
 <div
   class="w-full h-full flex flex-col overflow-hidden bg-neutral-50 dark:bg-neutral-900"
 >
-  <!-- Toolbar -->
   <div class="{ui.bar} flex-none p-4 flex flex-wrap gap-4 items-center">
     <div class="flex flex-col gap-0.5">
       <div class="text-sm font-medium text-neutral-900 dark:text-neutral-100">
@@ -457,7 +398,6 @@
     </button>
   </div>
 
-  <!-- Code Preview -->
   <div
     class="flex-1 min-h-0 overflow-hidden relative group bg-[#282b2e] outline-none"
     id="code-preview-container"

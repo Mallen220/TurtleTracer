@@ -82,9 +82,6 @@ function createRouter(base: ElectronAPI, repos: GitHubRepos): ElectronAPI {
   optional("createDirectory", (dir) =>
     gh(dir) ? repos.createDirectory(dir) : base.createDirectory!(dir),
   );
-  optional("getDirectoryStats", (dir) =>
-    gh(dir) ? repos.getDirectoryStats(dir) : base.getDirectoryStats!(dir),
-  );
   optional("renameFile", async (from, to) => {
     if (gh(from) && gh(to)) return repos.renameFile(from, to);
     if (gh(from) || gh(to)) {

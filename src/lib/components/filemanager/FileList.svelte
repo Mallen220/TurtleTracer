@@ -131,7 +131,6 @@
             if (e.key === "Enter") onopen?.(file);
           }}
         >
-          <!-- Icon -->
           <div class="mr-3 text-blue-500 dark:text-blue-400 shrink-0">
             {#if file.isDirectory}
               <div
@@ -157,7 +156,6 @@
             {/if}
           </div>
 
-          <!-- Content -->
           <div class="flex-1 min-w-0">
             {#if renamingFile?.path === file.path}
               <div

@@ -1,5 +1,4 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
-<!-- src/lib/components/filemanager/FileContextMenu.svelte -->
 <script lang="ts">
   import { tick } from "svelte";
   import { fade } from "svelte/transition";
@@ -11,6 +10,7 @@
     PenIcon,
     DocumentIcon,
     ArrowCircleIcon,
+    SwitchIcon,
     TrashIcon,
     ChevronRightIcon,
     FolderIcon,
@@ -181,9 +181,7 @@
     </button>
 
     <button onclick={() => onaction?.("mirror")} class={ui.menuItem}>
-      <!-- Need to flip vertically or similar for Mirror vs Reverse, we'll use ArrowCircleIcon or reverse its scale.
-      <!-- Since ArrowCircleIcon is symmetrical, we'll just use it for both for now to replace SVG, or ArrowRightIcon -->
-      <ArrowCircleIcon className="size-4" strokeWidth={1.5} />
+      <SwitchIcon className="size-4" strokeWidth={1.5} />
       Mirror Copy{all}
     </button>
 

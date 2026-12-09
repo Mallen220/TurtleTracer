@@ -173,7 +173,6 @@
     }
   }
 
-  // Sync active tab from store when opening
   $effect(() => {
     if (isOpen) {
       const savedTab = ($settingsActiveTab as TabId) || "general";
@@ -222,13 +221,10 @@
       transition:fly={{ duration: 300, easing: cubicInOut, y: 20 }}
       class="{ui.dialog} flex flex-col w-full max-w-4xl h-[85vh] overflow-hidden"
     >
-      <!-- Main Layout -->
       <div class="flex h-full">
-        <!-- Sidebar -->
         <div
           class="w-64 bg-neutral-50 dark:bg-neutral-950 border-r border-neutral-200 dark:border-neutral-700 flex flex-col"
         >
-          <!-- Sidebar Header & Search -->
           <div class="p-4 border-b border-neutral-200 dark:border-neutral-700">
             <div class="flex items-center justify-between pr-1">
               <h2 id="settings-title" class="{ui.title} pl-1">Settings</h2>
@@ -279,7 +275,6 @@
             </div>
           </div>
 
-          <!-- Navigation -->
           <nav class="flex-1 overflow-y-auto p-2 space-y-1">
             {#each tabs as tab}
               <button
@@ -295,7 +290,6 @@
             {/each}
           </nav>
 
-          <!-- Sidebar Footer (Reset) -->
           <div class="p-4 border-t border-neutral-200 dark:border-neutral-700">
             <button onclick={handleReset} class="{ui.btn.dangerSoft} w-full">
               <ArrowCircleIcon className="size-4" />
@@ -304,11 +298,9 @@
           </div>
         </div>
 
-        <!-- Content Area -->
         <div
           class="flex-1 flex flex-col h-full min-w-0 bg-white dark:bg-neutral-900"
         >
-          <!-- Header (with close button) -->
           <div class="{ui.dialogHeader} sticky top-0 z-10">
             <h3
               class="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
@@ -334,12 +326,10 @@
             </div>
           </div>
 
-          <!-- Scrollable Content -->
           <div
             class="flex-1 overflow-y-auto p-6 scroll-smooth"
             class:is-searching={!!searchQuery}
           >
-            <!-- Warning Banner -->
             <div class="{ui.alert.warning} mb-6 flex gap-3">
               <TriangleWarningIcon
                 className="size-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5"
@@ -353,42 +343,34 @@
               </div>
             </div>
 
-            <!-- General Section -->
             {#if activeTab === "general" || searchQuery}
               <GeneralSettingsTab bind:settings {searchQuery} bind:isOpen />
             {/if}
 
-            <!-- Robot Section -->
             {#if activeTab === "robot" || searchQuery}
               <RobotSettingsTab bind:settings {searchQuery} />
             {/if}
 
-            <!-- Motion Section -->
             {#if activeTab === "motion" || searchQuery}
               <MotionSettingsTab bind:settings {searchQuery} />
             {/if}
 
-            <!-- Interface Section -->
             {#if activeTab === "interface" || searchQuery}
               <InterfaceSettingsTab bind:settings {searchQuery} />
             {/if}
 
-            <!-- Sidebar Tab -->
             {#if activeTab === "sidebar" || searchQuery}
               <SidebarSettingsTab bind:settings {searchQuery} />
             {/if}
 
-            <!-- Code Export Section -->
             {#if !isBrowser && (activeTab === "code-export" || searchQuery)}
               <CodeExportSettingsTab bind:settings {searchQuery} />
             {/if}
 
-            <!-- Advanced Section -->
             {#if activeTab === "advanced" || searchQuery}
               <AdvancedSettingsTab bind:settings {searchQuery} />
             {/if}
 
-            <!-- About Section -->
             {#if activeTab === "about" || searchQuery}
               <AboutSettingsTab {searchQuery} />
             {/if}

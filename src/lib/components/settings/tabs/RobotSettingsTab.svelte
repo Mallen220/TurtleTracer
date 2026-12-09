@@ -240,7 +240,7 @@
       </div>
     </div>
     <div class="{ui.well} flex flex-col items-center gap-3 p-4">
-      <!-- Image Preview & Controls (Same as original) -->
+      <!-- Image Preview & Controls -->
       <div
         class="relative w-24 h-24 border-2 border-neutral-300 dark:border-neutral-600 rounded-md overflow-hidden bg-white dark:bg-neutral-900"
       >

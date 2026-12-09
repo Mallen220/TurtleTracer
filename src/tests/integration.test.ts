@@ -71,8 +71,7 @@ describe("Field Logic and Visibility Integration", () => {
     const app = screen.getByRole("application");
     expect(app).toBeInTheDocument();
 
-    // Two.js might append the svg asynchronously or it might be failing silently.
-    // Let's retry finding svg with a small delay.
+    // Two.js adds its svg after the first frame.
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     // Check for ANY svg.

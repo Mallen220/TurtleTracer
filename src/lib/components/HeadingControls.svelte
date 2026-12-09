@@ -512,7 +512,6 @@
             class:opacity-50={draggingIndex === i}
             class:cursor-move={!locked}
           >
-            <!-- Drag Handle Column -->
             {#if !locked}
               <div
                 class="cursor-grab active:cursor-grabbing text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 shrink-0"
@@ -554,7 +553,6 @@
               </button>
             </div>
 
-            <!-- Segment Body -->
             <div class="flex-1 min-w-0 pr-1 py-1">
               <HeadingControls
                 bind:endPoint={segments[i]}

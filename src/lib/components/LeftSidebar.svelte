@@ -42,6 +42,7 @@
     showRuler,
     showProtractor,
     showGrid,
+    showRobot,
     snapToGrid,
     protractorLockToRobot,
     gridSize,
@@ -91,7 +92,7 @@
     id: string;
     label: string;
     type?: SidebarItemConfig["type"];
-    settingKey?: string;
+    settingKey?: keyof Settings;
     shortcutKey?: string;
     commandId?: string;
     iconSvg?: string;
@@ -126,8 +127,8 @@
   function setSetting(key: keyof Settings, value: unknown) {
     settingsStore.update((s) => ({ ...s, [key]: value }));
   }
-  const toggleSetting = (key: string) =>
-    setSetting(key as keyof Settings, !(settings as any)[key]);
+  const toggleSetting = (key: keyof Settings) =>
+    setSetting(key, !settings[key]);
   const toggle = (store: Writable<boolean>) => () => store.update((v) => !v);
 
   let historyStore = $derived(history?.historyStore);
@@ -176,7 +177,7 @@
         icon,
         iconClass: "sidebar-icon flex-none",
         title: titled(item.label, item.shortcutKey),
-        active: !!(settings as any)[item.settingKey],
+        active: !!settings[item.settingKey],
         onclick: () => toggleSetting(item.settingKey!),
       };
     }
@@ -260,6 +261,14 @@
           "aria-label": "Toggle Grid",
           active: $showGrid,
           onclick: toggle(showGrid),
+        };
+      case "showRobot":
+        return {
+          icon,
+          title: titled(item.label, item.shortcutKey),
+          "aria-label": item.label,
+          active: $showRobot,
+          onclick: toggle(showRobot),
         };
       case "onionSkin":
         return {

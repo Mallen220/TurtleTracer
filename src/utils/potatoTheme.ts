@@ -116,7 +116,6 @@ export function firePotatoConfetti(x: number, y: number) {
 
     document.body.appendChild(potato);
 
-    // Animate
     requestAnimationFrame(() => {
       const angle = Math.random() * Math.PI * 2;
       const velocity = 50 + Math.random() * 100;
@@ -127,7 +126,6 @@ export function firePotatoConfetti(x: number, y: number) {
       potato.style.opacity = "0";
     });
 
-    // Cleanup
     setTimeout(() => {
       potato.remove();
     }, 1000);

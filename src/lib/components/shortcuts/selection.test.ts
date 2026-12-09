@@ -14,6 +14,7 @@ vi.mock("./utils", () => ({
 import {
   linesStore,
   sequenceStore,
+  settingsStore,
   shapesStore,
   startPointStore,
 } from "../../projectStore";
@@ -259,6 +260,22 @@ describe("movePoint", () => {
     });
     movePoint(1, -1, record);
     expect(get(linesStore)[0].endPoint).toMatchObject({ x: 144, y: 0 });
+  });
+
+  it("keeps points on a custom-sized field", () => {
+    const settings = get(settingsStore);
+    settingsStore.set({ ...settings, fieldWidth: 100, fieldHeight: 72 });
+    setState({
+      lines: [
+        line("a", {
+          endPoint: { x: 99.5, y: 71.5, heading: "tangential" } as never,
+        }),
+      ],
+      selected: "point-1-0",
+    });
+    movePoint(1, 1, record);
+    expect(get(linesStore)[0].endPoint).toMatchObject({ x: 100, y: 72 });
+    settingsStore.set(settings);
   });
 
   it("leaves locked paths and missing control points alone", () => {

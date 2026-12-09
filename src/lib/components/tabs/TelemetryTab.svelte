@@ -48,7 +48,6 @@
     recordChange,
   }: Props = $props();
 
-  // Inputs
   let ip = $state("192.168.43.1");
   let protocol: "tcp" | "websocket" = $state("tcp");
   let port = $state(8888);
@@ -64,7 +63,6 @@
   let fps = $derived($telemetryState.fps);
   let lines = $derived($telemetryLines);
 
-  // Sort keys alphabetically
   let sortedKeys = $derived(Object.keys(lines).sort());
 
   onMount(() => {
@@ -79,7 +77,6 @@
 
     const offStatus = api.telemetry.onStatus((s: any) => {
       setStatus(s);
-      // Sync connecting state
       if (s === "CONNECTED" || s === "DISCONNECTED" || s === "ERROR") {
         connecting = false;
       }

@@ -25,15 +25,13 @@ export function formatShortcut(
       if (p === "ctrl") return "Ctrl";
     }
 
-    // Key content
     if (p.length === 1) return p.toUpperCase();
     // Special keys like 'space', 'enter', 'up' -> Capitalize
     return p.charAt(0).toUpperCase() + p.slice(1);
   });
 
   if (isMacFlag) {
-    // Mac style: usually no pluses, but space between logic?
-    // Standard macOS menus: ⇧⌘S (no space).
+    // macOS menus write shortcuts with no separator: ⇧⌘S.
     return formattedParts.join("");
   } else {
     return formattedParts.join("+");
@@ -52,7 +50,6 @@ export function getShortcutFromSettings(
   // Get the first key in the list (comma separated)
   let key = binding.key.split(",")[0].trim();
 
-  // Handle empty key
   if (!key) return "";
 
   return ` (${formatShortcut(key, isMac)})`;

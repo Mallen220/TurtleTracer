@@ -137,8 +137,6 @@ describe("Shortcuts Logic", () => {
         id: "123",
         durationMs: 100,
       });
-
-      // Our mockNotification doesn't get properly updated via Svelte's set during testing but we validated clipboard correctly
     });
 
     it("cut calls copy and then removeSelected", () => {

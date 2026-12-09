@@ -24,7 +24,6 @@ export function generateFacingLineElements(
   const totalDuration = timePrediction.timeline.at(-1)?.endTime || 0;
   const currentSeconds = (percent / 100) * totalDuration;
 
-  // Determine the currently active travel event
   const activeEvent = findActiveEvent(timePrediction, percent);
   if (activeEvent?.type !== "travel") return [];
 

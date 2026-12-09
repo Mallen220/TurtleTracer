@@ -1,8 +1,8 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
   import type { Point, Line, BasePoint } from "../../../types";
-  import * as d3 from "d3";
   import { getCurvePoint } from "../../../utils/math";
+  import { settingsStore } from "../../projectStore";
 
   interface Props {
     startPoint: Point;
@@ -20,20 +20,17 @@
     fieldImage = null,
   }: Props = $props();
 
-  const FIELD_SIZE = 144;
+  // The field keeps its shape, as large as fits, centred in the box.
+  let fieldW = $derived($settingsStore.fieldWidth ?? 144);
+  let fieldH = $derived($settingsStore.fieldHeight ?? 144);
+  let pxPerInch = $derived(Math.min(width / fieldW, height / fieldH));
+  let boxW = $derived(fieldW * pxPerInch);
+  let boxH = $derived(fieldH * pxPerInch);
+  let offsetX = $derived((width - boxW) / 2);
+  let offsetY = $derived((height - boxH) / 2);
 
-  // Use a uniform scale based on the minimum dimension so the field preview
-  // keeps its aspect and is not stretched. Center the scaled field inside the
-  // available width/height.
-  let iconSize = $derived(Math.min(width, height));
-  let offsetX = $derived(Math.max(0, Math.round((width - iconSize) / 2)));
-  let offsetY = $derived(Math.max(0, Math.round((height - iconSize) / 2)));
-
-  let _scale = $derived(
-    d3.scaleLinear().domain([0, FIELD_SIZE]).range([0, iconSize]),
-  );
-  let scaleX = $derived((v: number) => _scale(v) + offsetX);
-  let scaleY = $derived((v: number) => offsetY + (iconSize - _scale(v)));
+  const scaleX = (v: number) => offsetX + v * pxPerInch;
+  const scaleY = (v: number) => offsetY + boxH - v * pxPerInch;
 
   const isValidPoint = (p: unknown): p is BasePoint =>
     !!p &&
@@ -82,23 +79,22 @@
   style="width: {width}px; height: {height}px; border-radius: 4px;"
 >
   <svg {width} {height} viewBox="0 0 {width} {height}" class="block">
-    <!-- Field Background -->
     {#if fieldImage}
-      <!-- Fit the field image into the centered square without stretching -->
+      <!-- Stretched over the field, like the main view. -->
       <image
         href={fieldImage}
         x={offsetX}
         y={offsetY}
-        width={iconSize}
-        height={iconSize}
-        preserveAspectRatio="xMidYMid meet"
+        width={boxW}
+        height={boxH}
+        preserveAspectRatio="none"
       />
     {/if}
     <rect
       x={offsetX}
       y={offsetY}
-      width={iconSize}
-      height={iconSize}
+      width={boxW}
+      height={boxH}
       fill="none"
       stroke={fieldImage ? "none" : "#ccc"}
     />

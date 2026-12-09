@@ -302,7 +302,6 @@ export function togglePiecewise(recordChange: (action?: string) => void) {
 
     const isPiecewise = line.endPoint.heading === "piecewise";
     if (isPiecewise) {
-      // Toggle back to tangential
       lines[lineIndex] = {
         ...line,
         endPoint: {
@@ -313,7 +312,6 @@ export function togglePiecewise(recordChange: (action?: string) => void) {
         } as unknown as Point,
       };
     } else {
-      // Toggle to piecewise
       lines[lineIndex] = {
         ...line,
         endPoint: {

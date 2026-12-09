@@ -178,6 +178,7 @@ describe("toggleChain", () => {
 
 describe("duplicateStep", () => {
   const startPoint = { x: 0, y: 0, heading: "tangential" as const };
+  const field = { width: 144, height: 144 };
 
   it("copies a named turn right after it, unlocked, with a fresh name", () => {
     const turn: SequenceItem = {
@@ -190,6 +191,7 @@ describe("duplicateStep", () => {
     const result = duplicateStep(
       { startPoint, lines: [], sequence: [turn, wait("w1")] },
       0,
+      field,
     )!;
     expect(result.sequence.map((s) => s.kind)).toEqual([
       "rotate",
@@ -208,6 +210,7 @@ describe("duplicateStep", () => {
     const result = duplicateStep(
       { startPoint, lines: [], sequence: [wait("w1")] },
       0,
+      field,
     )!;
     expect(result.copy).toMatchObject({ kind: "wait", name: "" });
   });
@@ -226,6 +229,7 @@ describe("duplicateStep", () => {
     const result = duplicateStep(
       { startPoint, lines: [b, a], sequence: [path("a"), path("b")] },
       1,
+      field,
     )!;
 
     const copyId = (result.copy as { lineId: string }).lineId;
@@ -247,6 +251,7 @@ describe("duplicateStep", () => {
     const result = duplicateStep(
       { startPoint, lines: [a], sequence: [path("a")] },
       0,
+      field,
     )!;
     expect(result.lines[1].endPoint).toMatchObject({ x: 144, y: 144 });
   });
@@ -259,7 +264,7 @@ describe("duplicateStep", () => {
       filePath: "/m.turt",
     };
     expect(
-      duplicateStep({ startPoint, lines: [], sequence: [macro] }, 0),
+      duplicateStep({ startPoint, lines: [], sequence: [macro] }, 0, field),
     ).toBeNull();
   });
 });

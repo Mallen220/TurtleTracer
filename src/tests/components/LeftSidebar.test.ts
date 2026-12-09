@@ -4,7 +4,8 @@ import { render, fireEvent } from "@testing-library/svelte";
 import LeftSidebar from "../../lib/components/LeftSidebar.svelte";
 
 import { settingsStore } from "../../lib/projectStore";
-import { showHistory } from "../../stores";
+import { showHistory, showRobot } from "../../stores";
+import { get } from "svelte/store";
 import { createHistory } from "../../utils/history";
 
 describe("LeftSidebar", () => {
@@ -32,6 +33,25 @@ describe("LeftSidebar", () => {
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute("href", "https://discord.gg/chHSzS4ewF");
     expect(link).toHaveAttribute("target", "_blank");
+  });
+
+  it("hides and shows the robot from its sidebar button", async () => {
+    showRobot.set(true);
+    const { getByLabelText } = render(LeftSidebar, {
+      props: {
+        settings: {
+          sidebarItems: ["showRobot"],
+          customSidebarItems: [],
+          sidebarExpanded: true,
+          sidebarWidth: 240,
+        } as any,
+      } as any,
+    });
+
+    await fireEvent.click(getByLabelText("Toggle Robot Visibility"));
+    expect(get(showRobot)).toBe(false);
+    await fireEvent.click(getByLabelText("Toggle Robot Visibility"));
+    expect(get(showRobot)).toBe(true);
   });
 
   it("renders the GitHub link in the sidebar", () => {

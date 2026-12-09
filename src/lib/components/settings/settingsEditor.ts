@@ -8,6 +8,13 @@ export interface SettingsTabProps {
   searchQuery: string;
 }
 
+/** The settings that hold a number. */
+export type NumberKey = {
+  [K in keyof Settings]-?: [Settings[K]] extends [number | undefined]
+    ? K
+    : never;
+}[keyof Settings];
+
 /**
  * Helpers for a settings tab. The tabs' `settings` prop is bound to the
  * settings store, so changes must replace the object (not mutate it) for
@@ -26,7 +33,7 @@ export function settingsEditor(
    * Clearing the input restores the default.
    */
   function setNumber(
-    key: keyof Settings,
+    key: NumberKey,
     text: string,
     min = -Infinity,
     max = Infinity,
@@ -36,7 +43,7 @@ export function settingsEditor(
       return;
     }
     const num = Number.parseFloat(text);
-    set(key, Math.min(max, Math.max(min, Number.isNaN(num) ? 0 : num)) as any);
+    set(key, Math.min(max, Math.max(min, Number.isNaN(num) ? 0 : num)));
   }
 
   /** `isModified` and `onReset` for a SettingsItem that edits one setting. */

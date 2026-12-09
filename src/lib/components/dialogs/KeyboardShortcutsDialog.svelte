@@ -25,16 +25,13 @@
   let recordingKeyFor: string | null = $state(null);
   let selectedCategory: string = $state("All");
 
-  // Use settings keyBindings if available, otherwise default
   let keyBindings = $derived(settings?.keyBindings || DEFAULT_KEY_BINDINGS);
 
-  // Extract unique categories
   let categories = $derived([
     "All",
     ...new Set(keyBindings.map((b) => b.category || "Uncategorized")),
   ]);
 
-  // Filter bindings based on search and category
   let filteredBindings = $derived(
     keyBindings.filter((binding) => {
       const matchesSearch =
@@ -155,7 +152,6 @@
   function handleKeyDown(event: KeyboardEvent) {
     if (!isOpen) return;
 
-    // Close on Escape if not recording
     if (event.key === "Escape" && !recordingKeyFor) {
       isOpen = false;
       return;
@@ -167,7 +163,7 @@
   }
 
   function handleRecordingKeyDown(event: KeyboardEvent) {
-    // Ensure keyBindings exists in settings and is a copy before trying to modify it
+    // Edit a copy, never the shared defaults.
     if (
       !settings.keyBindings ||
       settings.keyBindings === DEFAULT_KEY_BINDINGS
@@ -201,20 +197,17 @@
       return;
     }
 
-    // Check if the key pressed is a modifier key (ignore if it is)
     const modifierKeys = ["Control", "Alt", "Shift", "Meta", "Command"];
     if (modifierKeys.includes(event.key)) {
       return; // Wait for a non-modifier key to be pressed
     }
 
-    // Build the key string
     let key = "";
     if (event.ctrlKey) key += "ctrl+";
     if (event.altKey) key += "alt+";
     if (event.shiftKey) key += "shift+";
     if (event.metaKey) key += "cmd+";
 
-    // Handle special keys or regular keys
     let code = event.code.toLowerCase();
     let keyName = event.key.toLowerCase();
 
@@ -262,7 +255,7 @@
       return;
     }
 
-    // Fallback: if no default exists but binding exists in settings, clear it
+    // No default to go back to: clear the binding.
     if (bindingIndex !== undefined && bindingIndex !== -1) {
       settings = {
         ...settings,
@@ -339,7 +332,6 @@
       transition:fly={{ duration: 300, y: 20, easing: cubicInOut }}
       class="{ui.dialog} w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col"
     >
-      <!-- Header -->
       <div class="{ui.bar} flex flex-col gap-4 px-6 py-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -370,7 +362,6 @@
         </div>
 
         <div class="flex gap-4">
-          <!-- Search -->
           <div class="relative flex-1">
             <SearchIcon
               className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-neutral-500 dark:text-neutral-400"
@@ -383,7 +374,6 @@
             />
           </div>
 
-          <!-- Category Filter -->
           <select
             bind:value={selectedCategory}
             aria-label="Filter by category"
@@ -396,7 +386,6 @@
         </div>
       </div>
 
-      <!-- Content -->
       <div class="flex-1 overflow-y-auto p-6 bg-white dark:bg-neutral-900">
         {#if filteredBindings.length === 0}
           <div
@@ -511,7 +500,6 @@
         {/if}
       </div>
 
-      <!-- Footer -->
       <div class="{ui.dialogFooter} justify-between">
         <div class="flex items-center gap-4">
           <button

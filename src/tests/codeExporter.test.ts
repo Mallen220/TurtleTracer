@@ -10,7 +10,7 @@ import { registerCoreUI } from "../lib/coreRegistrations";
 registerCoreUI();
 import { pathKind, waitKind } from "./testUtils";
 
-// Mock prettier to just return the code as-is or with simple modification
+// Prettier is mocked to return the code unchanged.
 vi.mock("prettier", () => ({
   default: {
     format: vi.fn().mockImplementation((code) => Promise.resolve(code)),

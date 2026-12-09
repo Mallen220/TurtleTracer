@@ -86,7 +86,6 @@ export function getDisplayShortcut(
 
   const isMac = runningOnMac();
 
-  // Format the keys
   return preferredShortcut(binding.key, isMac)
     .split("+")
     .map((key) => key.trim())

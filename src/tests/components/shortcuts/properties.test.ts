@@ -53,8 +53,6 @@ import {
   toggleLock,
 } from "../../../lib/components/shortcuts/properties";
 
-// The issue is trying to import these stores directly when they are not all actually exported
-// from `stores` natively. We use dynamically mocked module.
 import * as storesModule from "../../../stores";
 import * as projectStoreModule from "../../../lib/projectStore";
 

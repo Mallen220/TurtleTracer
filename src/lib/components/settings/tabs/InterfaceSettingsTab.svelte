@@ -6,7 +6,7 @@
     DEFAULT_SETTINGS,
     AVAILABLE_FIELD_MAPS,
   } from "../../../../config/defaults";
-  import type { CustomFieldConfig } from "../../../../types/index";
+  import type { CustomFieldConfig, Settings } from "../../../../types/index";
   import { BUILT_IN_THEMES } from "../../../../utils/builtInThemes";
   import { followRobotStore, shapesStore } from "../../../projectStore";
   import { fieldZoom, fieldPan } from "../../../../stores";
@@ -109,7 +109,7 @@
     <select
       id="theme-select"
       value={settings.theme}
-      onchange={(e) => set("theme", e.currentTarget.value as any)}
+      onchange={(e) => set("theme", e.currentTarget.value as Settings["theme"])}
       class="{ui.input} w-full"
     >
       <option value="auto">Auto (System Preference)</option>
@@ -169,7 +169,8 @@
       <select
         id="field-map-select"
         value={settings.fieldMap}
-        onchange={(e) => set("fieldMap", e.currentTarget.value as any)}
+        onchange={(e) =>
+          set("fieldMap", e.currentTarget.value as Settings["fieldMap"])}
         class="{ui.input} w-full"
       >
         {#each availableMaps as field}
@@ -289,7 +290,11 @@
     <select
       id="coordinate-system-select"
       value={settings.coordinateSystem}
-      onchange={(e) => set("coordinateSystem", e.currentTarget.value as any)}
+      onchange={(e) =>
+        set(
+          "coordinateSystem",
+          e.currentTarget.value as Settings["coordinateSystem"],
+        )}
       class="{ui.input} w-full"
     >
       <option value="Pedro">Pedro Pathing (0-144)</option>
@@ -307,7 +312,11 @@
     <select
       id="visualizer-units-select"
       value={settings.visualizerUnits}
-      onchange={(e) => set("visualizerUnits", e.currentTarget.value as any)}
+      onchange={(e) =>
+        set(
+          "visualizerUnits",
+          e.currentTarget.value as Settings["visualizerUnits"],
+        )}
       class="{ui.input} w-full"
     >
       <option value="imperial">Imperial (Inches)</option>

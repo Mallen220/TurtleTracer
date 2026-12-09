@@ -39,7 +39,6 @@
 
 {#if !isPresentationMode}
   {#if isDirty || !lockFieldView}
-    <!-- Zoom Controls -->
     <div
       class="absolute bottom-2 right-2 flex flex-col gap-1 z-30 bg-white/80 dark:bg-neutral-800/80 p-1 rounded-md shadow-sm border border-neutral-200 dark:border-neutral-700"
     >

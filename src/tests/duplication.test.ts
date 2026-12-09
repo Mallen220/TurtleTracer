@@ -4,31 +4,23 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-/**
- * This test runs the duplication detection script and ensures
- * that a report is generated. It prints the report to the console.
- */
+/** Runs the duplication report and checks it was written. Clones don't fail the test. */
 describe("Code Duplication Check", () => {
   it("identifies and reports code clones", () => {
     const rootDir = process.cwd();
     const scriptPath = path.join(rootDir, "scripts/duplication-report.js");
     const reportPath = path.join(rootDir, "DuplicationReport.txt");
 
-    // Run the report script
-    // We use stdio: 'inherit' so that the formatted output appears in the test logs
+    // stdio: inherit puts the report in the test log.
     try {
       execSync(`node ${scriptPath}`, { stdio: "inherit" });
     } catch {
-      // The script might fail if jscpd returns exit code 1, but we want to check the report file
+      // jscpd exits with 1 when it finds clones; the report is still written.
     }
 
-    // Verify that the report file was created
     expect(fs.existsSync(reportPath)).toBe(true);
 
     const reportContent = fs.readFileSync(reportPath, "utf-8");
     expect(reportContent).toContain("Duplication");
-
-    // We don't necessarily fail the test based on clone count unless desired,
-    // but the output will be visible in the vitest run.
   });
 });

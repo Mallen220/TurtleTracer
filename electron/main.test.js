@@ -1,8 +1,8 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import { describe, it, expect, vi } from "vitest";
 
-// Main process side effects are heavy and difficult to mock fully here
-// We are testing that the file imports correctly without crashing.
+// The main process has too many side effects to run here; this only checks
+// that the file loads.
 
 vi.mock("electron", () => ({
   app: {

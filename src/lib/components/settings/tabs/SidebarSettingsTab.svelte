@@ -298,7 +298,6 @@
           >
             <ICONS.ListIcon className="size-4" />
           </div>
-          <!-- Icon -->
           <div
             class="flex-none w-5 h-5 flex items-center justify-center text-neutral-500 dark:text-neutral-400"
           >
@@ -322,14 +321,12 @@
               <ICONS.PlusIcon className="size-4" />
             {/if}
           </div>
-          <!-- Label -->
           <div
             class="flex-grow text-sm font-medium text-neutral-700 dark:text-neutral-300 truncate"
             title={item.label}
           >
             {item.label}
           </div>
-          <!-- Controls -->
           <div class="flex items-center gap-0.5">
             <button
               onclick={() => moveSidebarItem(idx, idx - 1)}
@@ -550,7 +547,6 @@
                 <div class="{ui.heading} block">2. Customize Appearance</div>
 
                 <div class="grid grid-cols-2 gap-4">
-                  <!-- Label -->
                   <div class="space-y-1.5">
                     <label
                       for="customActionLabel"
@@ -566,7 +562,6 @@
                     />
                   </div>
 
-                  <!-- Icon Selection -->
                   <div class="space-y-1.5">
                     <div
                       class="block text-xs font-medium text-neutral-500 dark:text-neutral-400 ml-1"
@@ -684,7 +679,6 @@
                 </div>
               </div>
 
-              <!-- Actions -->
               <div class="flex gap-3 pt-2">
                 <button
                   onclick={addNewCustomItem}

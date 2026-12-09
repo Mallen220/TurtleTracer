@@ -50,7 +50,7 @@
   let isEditingY = $state(false);
 
   $effect(() => {
-    const user = toUser(startPoint, settings?.coordinateSystem || "Pedro");
+    const user = toUser(startPoint, settings);
     if (!isEditingX) {
       xDraft = formatDisplayCoordinate(user.x, settings);
     }
@@ -62,7 +62,7 @@
   function commitStartPointInput(axis: "x" | "y") {
     let parsed = Number.parseFloat(axis === "x" ? xDraft : yDraft);
     if (Number.isNaN(parsed)) {
-      const user = toUser(startPoint, settings?.coordinateSystem || "Pedro");
+      const user = toUser(startPoint, settings);
       xDraft = formatDisplayCoordinate(user.x, settings);
       yDraft = formatDisplayCoordinate(user.y, settings);
       return;
@@ -72,17 +72,11 @@
       parsed = cmToInch(parsed);
     }
 
-    const user = toUser(startPoint, settings?.coordinateSystem || "Pedro");
+    const user = toUser(startPoint, settings);
     const newPt =
       axis === "x"
-        ? toField(
-            { x: parsed, y: user.y },
-            settings?.coordinateSystem || "Pedro",
-          )
-        : toField(
-            { x: user.x, y: parsed },
-            settings?.coordinateSystem || "Pedro",
-          );
+        ? toField({ x: parsed, y: user.y }, settings)
+        : toField({ x: user.x, y: parsed }, settings);
 
     startPoint.x = newPt.x;
     startPoint.y = newPt.y;
@@ -96,7 +90,6 @@
       firstPathStartsPrev(startPoint, lines, $sequenceStore),
   );
 
-  // Subscribe to focus requests
   $effect(() => {
     if ($focusRequest) {
       if ($selectedPointId === "point-0-0") {
@@ -147,7 +140,6 @@
   </div>
 
   <div class="flex items-end gap-3">
-    <!-- Position Inputs -->
     <div class="flex items-center gap-2 flex-1 flex-wrap">
       <div class="relative flex-1 min-w-[5rem]">
         <span

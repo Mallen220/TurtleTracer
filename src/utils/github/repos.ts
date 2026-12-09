@@ -642,23 +642,6 @@ export class GitHubRepos {
     return { success: true, newPath: to };
   }
 
-  async getDirectoryStats(dir: string) {
-    const { record, repoPath } = await this.#locate(dir);
-    const prefix = repoPath ? repoPath + "/" : "";
-    let files = 0;
-    let size = 0;
-    for (const path of this.#currentFiles(record)) {
-      if (!path.startsWith(prefix)) continue;
-      files++;
-      const change = record.changes[path];
-      size +=
-        typeof change?.content === "string"
-          ? byteLength(change.content)
-          : (record.files[path]?.size ?? 0);
-    }
-    return { size, files };
-  }
-
   // --- Git ---
 
   /** The file as it is on GitHub (at the commit the working copy is based on). */

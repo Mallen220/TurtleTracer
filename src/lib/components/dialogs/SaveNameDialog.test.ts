@@ -112,7 +112,7 @@ describe("SaveNameDialog", () => {
       onCancel,
     });
 
-    // Escape on document body or window or input? The code has `onkeydown={handleKeydown}` on the input.
+    // The input handles Escape itself.
     const input2 =
       screen.getAllByRole("textbox")[1] || screen.getAllByRole("textbox")[0];
     await fireEvent.keyDown(input2, { key: "Escape" });

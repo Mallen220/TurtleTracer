@@ -134,7 +134,6 @@ async function renameInDB(
 // We treat "/" as root.
 const VIRTUAL_ROOT = "/browser_fs";
 
-// Simple path resolution
 function resolvePath(base: string, relative: string): string {
   if (relative.startsWith("/")) return relative; // absolute
 
@@ -234,7 +233,6 @@ export const browserFileSystem = {
     return val;
   },
   writeFile: async (filePath: string, content: string): Promise<boolean> => {
-    // ensure parent dir exists
     const parts = filePath.split("/").filter(Boolean);
     parts.pop(); // remove filename
     if (parts.length > 0) {
@@ -266,8 +264,6 @@ export const browserFileSystem = {
     await set(dirPath, { type: "dir" });
     return true;
   },
-  getDirectoryStats: (_dirPath: string): Promise<any> =>
-    Promise.resolve({ size: 0, files: 0 }),
   resolvePath: (base: string, relative: string): Promise<string> =>
     Promise.resolve(resolvePath(base, relative)),
   renameFile: async (

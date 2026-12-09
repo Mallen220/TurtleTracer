@@ -638,7 +638,6 @@
     }
   });
 
-  // Count lines for display
   let lineCount = $derived(exportedCode.split("\n").length);
 </script>
 
@@ -650,7 +649,6 @@
 <svelte:window onkeydown={handleKeydown} />
 
 {#if isOpen}
-  <!-- Backdrop -->
   <div
     transition:fade={{ duration: 200 }}
     class="{ui.overlay} z-[1000]"
@@ -659,7 +657,6 @@
       if (e.target === e.currentTarget) isOpen = false;
     }}
   >
-    <!-- Dialog Panel -->
     <div
       bind:this={dialogRef}
       transition:fly={{ y: 20, duration: 300 }}
@@ -669,7 +666,6 @@
       aria-labelledby="export-dialog-title"
       tabindex="-1"
     >
-      <!-- Header -->
       <div class="{ui.dialogHeader} shrink-0">
         <div class="flex flex-col gap-0.5">
           <h2
@@ -698,7 +694,6 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- Search Toggle -->
           {#if !showSearch}
             <button
               onclick={focusSearch}
@@ -709,7 +704,6 @@
               <SearchIcon strokeWidth={2} className="size-5" />
             </button>
           {:else}
-            <!-- Search Bar -->
             <div
               class="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-800 rounded-md p-1 animate-in slide-in-from-right duration-200"
             >
@@ -770,7 +764,6 @@
             </div>
           {/if}
 
-          <!-- Close Button -->
           <button
             onclick={() => (isOpen = false)}
             class={ui.iconBtn.neutral}
@@ -793,7 +786,6 @@
         <div class="{ui.bar} px-6 py-3 flex flex-col gap-3 shrink-0">
           <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
             {#if hasLanguage}
-              <!-- Language Selector -->
               <div class="flex flex-col gap-1.5">
                 <span class={ui.heading}> Language </span>
                 <div
@@ -822,7 +814,6 @@
             {/if}
 
             {#if exportFormat === "sequential"}
-              <!-- Target Library Selector -->
               <div class="flex flex-col gap-1.5">
                 <span class={ui.heading}> Target Library </span>
                 <div
@@ -849,7 +840,6 @@
                 </div>
               </div>
 
-              <!-- Class Name Input -->
               <div class="flex flex-col gap-1.5">
                 <label for="class-name-input" class={ui.heading}>
                   Class Name
@@ -882,7 +872,6 @@
               </span>
             </div>
 
-            <!-- Options disclosure -->
             <div class="ml-auto flex items-center">
               <button
                 type="button"
@@ -909,7 +898,6 @@
               class="grid gap-x-6 gap-y-5 sm:grid-cols-2"
               transition:fade={{ duration: 150 }}
             >
-              <!-- Package Name Input -->
               <div class="flex flex-col gap-1.5">
                 <label for="package-name-input" class={ui.heading}>
                   Package Name
@@ -926,7 +914,6 @@
               </div>
 
               {#if exportFormat === "java"}
-                <!-- Command Registrar Input -->
                 <div class="relative flex flex-col gap-1.5">
                   <label for="command-registrar-input" class={ui.heading}>
                     Command Registrar (optional)
@@ -962,7 +949,6 @@
                 </div>
               {/if}
 
-              <!-- Code Units -->
               <div class="flex flex-col gap-1.5">
                 <span class={ui.heading}> Code Units </span>
                 <div class="flex gap-4" role="radiogroup">
@@ -991,7 +977,6 @@
                 </div>
               </div>
 
-              <!-- Checkboxes -->
               <div class="flex flex-col gap-2 sm:justify-end">
                 {#if exportFormat === "java"}
                   <label
@@ -1059,7 +1044,6 @@
         </div>
       {/if}
 
-      <!-- Code Content -->
       <div class="relative flex-1 min-h-0 bg-[#282b2e] overflow-hidden group">
         <div
           bind:this={scrollContainer}
@@ -1091,7 +1075,6 @@
             {/each}
           </div>
 
-          <!-- Actual Code Layer -->
           {#if exportFormat === "points"}
             <!-- Points get a color per pose, which hljs can't do. Same markup Highlight renders. -->
             <!-- highlightPoints escapes the code before wrapping it. -->
@@ -1112,7 +1095,6 @@
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="{ui.dialogFooter} justify-between rounded-b-xl shrink-0">
         <div class="text-xs text-neutral-500 dark:text-neutral-400 font-mono">
           {lineCount} lines generated

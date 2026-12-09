@@ -78,40 +78,4 @@ describe("FieldRenderer", () => {
     expect(glow.fill).toBe("rgba(249, 115, 22, 0.3)");
     expect(circle.fill).toBe("rgba(249, 115, 22, 0.5)");
   });
-
-  it("validates coordinate mapping from d3 integration as used in FieldRenderer", () => {
-    // FieldRenderer uses d3.scaleLinear to map [0, FIELD_SIZE] to the pixel width/height.
-    const FIELD_SIZE = 144;
-    const width = 1000;
-    const height = 1000;
-    const baseSize = Math.min(width, height);
-    const scaleFactor = 1; // zoom = 1
-    const pan = { x: 0, y: 0 };
-
-    // Simulate the component's exact d3 derived scale mapping
-    const x = d3
-      .scaleLinear()
-      .domain([0, FIELD_SIZE])
-      .range([
-        width / 2 - (baseSize * scaleFactor) / 2 + pan.x,
-        width / 2 + (baseSize * scaleFactor) / 2 + pan.x,
-      ]);
-
-    const y = d3
-      .scaleLinear()
-      .domain([0, FIELD_SIZE])
-      .range([
-        height / 2 + (baseSize * scaleFactor) / 2 + pan.y,
-        height / 2 - (baseSize * scaleFactor) / 2 + pan.y,
-      ]);
-
-    // 72 is the exact center of a 144 FIELD_SIZE, which should map to the exact center of 1000 width/height
-    expect(x(72)).toBe(500);
-    expect(y(72)).toBe(500);
-
-    // 144 is the edge, which should map to 1000 on x-axis
-    expect(x(FIELD_SIZE)).toBe(1000);
-    // 0 is the start edge, which should map to 1000 on y-axis (y is inverted visually in rendering)
-    expect(y(0)).toBe(1000);
-  });
 });

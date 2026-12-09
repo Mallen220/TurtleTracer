@@ -14,14 +14,12 @@ export function updateLinkedWaypoints(
   const changedLine = allLines.find((l) => l.id === changedLineId);
   if (!changedLine?.name) return allLines;
 
-  // Find other lines with the same non-empty name
   const linkedLines = allLines.filter(
     (l) => l.id !== changedLineId && l.name === changedLine.name,
   );
 
   if (linkedLines.length === 0) return allLines;
 
-  // Update their endpoints to match the changed line
   return allLines.map((l) => {
     if (l.id !== changedLineId && l.name === changedLine.name) {
       return {
@@ -37,7 +35,6 @@ export function updateLinkedWaypoints(
   });
 }
 
-// Handle renaming of a waypoint
 export function handleWaypointRename(
   allLines: Line[],
   lineId: string,
@@ -46,12 +43,10 @@ export function handleWaypointRename(
   const lineToRename = allLines.find((l) => l.id === lineId);
   if (!lineToRename) return allLines;
 
-  // If new name is empty, just rename and it is unlinked
   if (!newName) {
     return allLines.map((l) => (l.id === lineId ? { ...l, name: newName } : l));
   }
 
-  // Check if there are existing lines with the new name
   const targetGroupLine = allLines.find(
     (l) => l.name === newName && l.id !== lineId,
   );
@@ -106,7 +101,6 @@ export function updateLinkedWaits(
   });
 }
 
-// Handle renaming of a wait event
 export function handleWaitRename(
   sequence: SequenceItem[],
   waitId: string,
@@ -118,14 +112,12 @@ export function handleWaitRename(
 
   if (!waitToRename) return sequence;
 
-  // If new name is empty, just rename
   if (!newName) {
     return sequence.map((s) =>
       s.kind === "wait" && s.id === waitId ? { ...s, name: newName } : s,
     );
   }
 
-  // Check if there are existing waits with the new name
   const targetGroupWait = sequence.find(
     (s) => s.kind === "wait" && s.name === newName && s.id !== waitId,
   ) as SequenceWaitItem | undefined;
@@ -151,7 +143,6 @@ export function handleWaitRename(
   );
 }
 
-// Check if a line is linked
 export function isLineLinked(allLines: Line[], lineId: string): boolean {
   const line = allLines.find((l) => l.id === lineId);
   if (!line?.name) return false;
@@ -212,7 +203,6 @@ export function linkedStepNote(
   return "";
 }
 
-// Check if a wait is linked
 export function isWaitLinked(
   sequence: SequenceItem[],
   waitId: string,
@@ -252,7 +242,6 @@ export function updateLinkedRotations(
   });
 }
 
-// Handle renaming of a rotate event
 export function handleRotateRename(
   sequence: SequenceItem[],
   rotateId: string,
@@ -264,14 +253,12 @@ export function handleRotateRename(
 
   if (!rotateToRename) return sequence;
 
-  // If new name is empty, just rename
   if (!newName) {
     return sequence.map((s) =>
       s.kind === "rotate" && s.id === rotateId ? { ...s, name: newName } : s,
     );
   }
 
-  // Check if there are existing rotates with the new name
   const targetGroupRotate = sequence.find(
     (s) => s.kind === "rotate" && s.name === newName && s.id !== rotateId,
   ) as SequenceRotateItem | undefined;
@@ -297,7 +284,6 @@ export function handleRotateRename(
   );
 }
 
-// Check if a rotate is linked
 export function isRotateLinked(
   sequence: SequenceItem[],
   rotateId: string,

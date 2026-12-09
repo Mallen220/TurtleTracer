@@ -114,11 +114,8 @@ describe("nameGenerator", () => {
       );
     });
 
-    it("should find gaps in sequence if logic permitted or just next available", () => {
-      // The current implementation just finds the next available suffix starting from count+1
+    it("fills the first free number", () => {
       const existing = ["Name", "Name duplicate", "Name duplicate 2"];
-      // Logic check: if "Name duplicate 1" is missing, does it fill it?
-      // Code: match " duplicate" -> count 0. loop i=1. "Name duplicate 1" -> not in set -> return it.
       expect(generateName("Name", existing)).toBe("Name duplicate 1");
     });
 
@@ -165,17 +162,8 @@ describe("nameGenerator", () => {
     });
 
     it("should handle extra spaces correctly when checking existence", () => {
-      // The implementation normalizes spaces by trimming and lowercasing.
-      // So "Name  " is normalized to "name".
-      // If we try to duplicate "Name  ", and existing has "Name", "Name" will be matched.
-      // Wait, if baseName is "Name  ", it doesn't have " duplicate" in it.
-      // It checks existingSet for "name". If it exists, it falls through to append " duplicate" to "Name  ".
-      // Result: "Name   duplicate" (note: "Name  " + " duplicate").
-      // Wait, the implementation says `if (!existingSet.has(normalize(baseName))) { return baseName; }`
-      // So if existing is ["Name"], and baseName is "Name  ", normalize("Name  ") === "name", which IS in existingSet.
-      // Then it checks for match " duplicate(?: \\d+)?$" -> no match.
-      // It appends " duplicate" to "Name  " -> "Name   duplicate".
-      // Let's test this behavior.
+      // Names are compared trimmed and lower-cased, so "Name  " is taken,
+      // but the suffix goes onto the name as typed.
       const existing = ["Name"];
       expect(generateName("Name  ", existing)).toBe("Name   duplicate");
 

@@ -157,7 +157,8 @@ export async function generateSequentialCommandCode(
       return;
     }
 
-    const lineIdx = lines.findIndex((l) => l.id === (item as any).lineId);
+    if (item.kind !== "path") return;
+    const lineIdx = lines.findIndex((l) => l.id === item.lineId);
     if (lineIdx < 0) {
       return; // skip if sequence references a missing line
     }

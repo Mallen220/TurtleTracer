@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/svelte";
 import StrategySheetPreview from "./StrategySheetPreview.svelte";
-import TestWrapper from "../../../../tests/components/dialogs/TestWrapper.svelte";
+import StrategySheetPreviewWrapper from "../../../tests/StrategySheetPreviewWrapper.svelte";
 import type { Point, Line, SequenceItem, Settings } from "../../../types";
 
 // Mock the global stores used by StrategySheetPreview
@@ -153,7 +153,6 @@ describe("StrategySheetPreview Component", () => {
 
     // Statistics
     expect(screen.getAllByText("5.500s").length).toBeGreaterThan(0); // Displayed twice (header and stats block)
-    // Distance format output depends on user format settings, but checking for presence of distance logic
     expect(screen.getByText(/45.0\s*in/)).toBeInTheDocument();
     expect(
       screen.getByText("1", { selector: ".grid > .font-medium" }),
@@ -191,8 +190,6 @@ describe("StrategySheetPreview Component", () => {
 
     // Dynamic import takes a moment
     await waitFor(() => {
-      // The mock html2pdf logic verifies that we triggered the module function
-      // Since it's dynamically imported, the full trace involves a promise resolution
       expect(mockSet).toHaveBeenCalledWith(
         expect.objectContaining({
           filename: "my_project-strategy-sheet.pdf",
@@ -282,7 +279,7 @@ describe("StrategySheetPreview Component", () => {
 
   it("closes the dialog when the close button is clicked", async () => {
     // Svelte 5 prop binding test pattern using wrapper component
-    const { component, container } = render(TestWrapper, {
+    const { component, container } = render(StrategySheetPreviewWrapper, {
       isOpen: true,
       startPoint: mockStartPoint,
       lines: mockLines,

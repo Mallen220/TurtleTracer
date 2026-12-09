@@ -401,7 +401,6 @@
               {/if}
             </button>
 
-            <!-- Export Button -->
             <button
               aria-label="Export Profile"
               onclick={handleExportProfile}
@@ -411,7 +410,6 @@
               <DownloadIcon className="size-4" strokeWidth={2} />
             </button>
 
-            <!-- Delete Button -->
             <DeleteButtonWithConfirm
               onclick={handleDeleteProfile}
               title="Delete Profile"

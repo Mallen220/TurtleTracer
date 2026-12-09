@@ -50,8 +50,6 @@ export const DEFAULT_ROBOT_WIDTH = 16;
  */
 export const POINT_RADIUS = 1.15;
 export const LINE_WIDTH = 0.57;
-// DEPRECATED: use settingsStore.fieldWidth / fieldHeight instead
-export const FIELD_SIZE = 144;
 
 /** Macros nested deeper than this are treated as a mistake rather than expanded. */
 export const MAX_MACRO_DEPTH = 50;
@@ -102,8 +100,6 @@ export const DEFAULT_SETTINGS: Settings = {
   pedroLinearBrakeStrafe: 0,
   fieldMap: DEFAULT_FIELD_MAP,
   fieldRotation: 0,
-  // use no-image by default; users can opt in to the lightweight
-  // legacy robot.png graphic via the settings panel if desired.
   robotImage: "none",
   robotDriveType: "holonomic",
   showRobotArrows: true,

@@ -22,6 +22,7 @@
     [key: string]: unknown;
   }
 
+  // svelte-ignore custom_element_props_identifier
   let {
     value = $bindable(""),
     options = [],
@@ -72,14 +73,12 @@
       : undefined,
   );
 
-  // Filter options based on current input
   let filteredOptions = $derived(
     options
       .filter((opt) => opt.toLowerCase().includes(value.toLowerCase()))
       .sort(),
   );
 
-  // Reset highlight when options change
   $effect(() => {
     if (filteredOptions) {
       highlightedIndex = -1;
@@ -144,8 +143,6 @@
         selectOption(filteredOptions[highlightedIndex]);
         input?.blur();
       } else {
-        // Just standard enter behavior (submit form?) or close?
-        // If simply typing, Enter might mean "I'm done typing"
         isOpen = false;
         input?.blur();
       }
@@ -162,8 +159,6 @@
     if (listElement && highlightedIndex >= 0) {
       const optionEl = listElement.children[highlightedIndex] as HTMLElement;
       if (optionEl && typeof optionEl.scrollIntoView === "function") {
-        // Simple scrollIntoView or manual calculation?
-        // scrollIntoView({ block: 'nearest' }) is usually good.
         optionEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
     }

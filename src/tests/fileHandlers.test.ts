@@ -357,8 +357,6 @@ describe("fileHandlers", () => {
 
       await fileHandlers.handleExternalFileOpen("/external/file.pp");
 
-      // Should check if it copies to /my/projects/file.pp
-      // Depending on separator logic in implementation
       expect(mockElectronAPI.copyFile).toHaveBeenCalled();
     });
 
@@ -653,7 +651,7 @@ describe("fileHandlers", () => {
       const content = JSON.parse(callArgs![1] as string);
 
       expect(content.startPoint.startDeg).toBe(45);
-      // End heading depends on logic. Since it's a straight line, end heading is 45.
+      // A straight line: the end heading is the start heading.
       expect(content.startPoint.endDeg).toBe(45);
     });
   });
@@ -810,11 +808,9 @@ describe("fileHandlers", () => {
     });
 
     it("falls back to loadTrajectoryFromFile when electronAPI is absent or currentFilePath is empty", async () => {
-      currentFilePath.set(""); // This will trigger fallback
+      currentFilePath.set("");
 
-      // Since it uses the web fallback, we need to mock loadTrajectoryFromFile
-      // But wait, loadTrajectoryFromFile is exported from "./index.ts" and imported into fileHandlers
-      // Let's just mock the FileReader that loadTrajectoryFromFile creates!
+      // The browser route reads the file with a FileReader.
 
       const { evt, getOnloadHandler } = setupMockFileReaderAndEvent("web.turt");
 

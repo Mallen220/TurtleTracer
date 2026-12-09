@@ -1,5 +1,4 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
-<!-- src/lib/components/filemanager/FileManagerBreadcrumbs.svelte -->
 <script lang="ts">
   import { tick } from "svelte";
   import { FolderIcon, UndoIcon } from "../icons";

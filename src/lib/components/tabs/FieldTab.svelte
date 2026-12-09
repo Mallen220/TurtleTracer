@@ -44,14 +44,12 @@
     timePrediction,
   }: Props = $props();
 
-  // Local state for optimization
-  let optDialogRef: any = $state(null);
+  let optDialogRef: OptimizationDialog | undefined = $state();
   let globalMarkersRef: GlobalEventMarkers | undefined = $state();
   let optIsRunning: boolean = $state(false);
   let optOptimizedLines: Line[] | null = $state(null);
   let optFailed: boolean = $state(false);
 
-  // Collapsed state
   let collapsedSections = $state({
     obstacles: shapes.map(() => true),
     obstaclesSection: false,
@@ -125,54 +123,24 @@
     recordChange?.();
   }
 
-  // Exported methods for ControlTab to call
-  export async function openAndStartOptimization() {
-    try {
-      if (optDialogRef && optDialogRef.startOptimization)
-        await optDialogRef.startOptimization();
-    } catch (e) {
-      console.error("Error opening/starting field optimizer:", e);
-    }
+  export function openAndStartOptimization() {
+    return optDialogRef?.startOptimization();
   }
 
   export function stopOptimization() {
-    if (optDialogRef && optDialogRef.stopOptimization) {
-      try {
-        optDialogRef.stopOptimization();
-      } catch (e) {
-        console.error("Error stopping field optimizer:", e);
-      }
-    }
+    optDialogRef?.stopOptimization();
   }
 
   export function applyOptimization() {
-    if (optDialogRef && optDialogRef.handleApply) {
-      try {
-        optDialogRef.handleApply();
-      } catch (e) {
-        console.error("Error applying field optimizer result:", e);
-      }
-    }
+    optDialogRef?.handleApply();
   }
 
   export function discardOptimization() {
-    if (optDialogRef && optDialogRef.handleClose) {
-      try {
-        optDialogRef.handleClose();
-      } catch (e) {
-        console.error("Error discarding/closing field optimizer:", e);
-      }
-    }
+    optDialogRef?.handleClose();
   }
 
   export function retryOptimization() {
-    if (optDialogRef && optDialogRef.startOptimization) {
-      try {
-        optDialogRef.startOptimization();
-      } catch (e) {
-        console.error("Error retrying field optimizer:", e);
-      }
-    }
+    optDialogRef?.startOptimization();
   }
 
   export function getOptimizationStatus() {

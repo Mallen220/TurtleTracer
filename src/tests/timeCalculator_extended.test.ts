@@ -210,11 +210,7 @@ describe("Time Calculator Extended", () => {
     });
 
     it("should handle cusps (sharp turns) in Bezier curves", () => {
-      // A cusp happens when velocity goes to zero.
-      // P0(0,0), P1(10,0), P2(0,0). Go out and back.
-      // At t=0.5, P=(5,0). Velocity is not zero there?
-      // P(t) = (1-t)^2*0 + 2(1-t)t*10 + t^2*0 = 20(t - t^2).
-      // P'(t) = 20(1 - 2t). At t=0.5, P'(t)=0. Velocity zero. Cusp.
+      // Out to (5,0) and back: P(t) = 20(t - t^2), so P'(0.5) = 0, a cusp.
 
       const start = { x: 0, y: 0 };
       const cp = { x: 10, y: 0 };

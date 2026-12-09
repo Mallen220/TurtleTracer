@@ -29,9 +29,7 @@ export function isInputFocused(): boolean {
   const inputType = focusedInputType(el);
   if (inputType !== null) return !NON_TEXT_INPUT_TYPES.includes(inputType);
 
-  return (
-    ["TEXTAREA", "SELECT"].includes(el.tagName) || (el as any).isContentEditable
-  );
+  return ["TEXTAREA", "SELECT"].includes(el.tagName) || el.isContentEditable;
 }
 
 export function isUIElementFocused(): boolean {

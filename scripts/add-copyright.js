@@ -28,7 +28,6 @@ function getHeader(yearRange, styleType) {
   } else if (styleType === "HASH") {
     return `# ${text}\n`;
   } else if (styleType === "BLOCK") {
-    // Fallback
     return `/* ${text} */\n`;
   }
 }
@@ -103,7 +102,7 @@ function processFile(filePath, styleType) {
 
   let body = bodyLines.join("\n");
 
-  // Logic to remove existing headers (both multi-line and single-line variants)
+  // Remove old headers, in both the multi-line and single-line forms.
 
   // 1. Remove Multi-line Block Comments (/* ... */)
   // Matches start of block comment, content including "Copyright" and "Matthew Allen", end of block comment.

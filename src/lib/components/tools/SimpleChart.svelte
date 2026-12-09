@@ -27,7 +27,6 @@
   let tooltip: HTMLDivElement | undefined = $state();
   let width = $state(0);
 
-  // Keep references to update efficiently
   let playheadSelection: any;
   let cursorSelection: any;
   let cursorDotSelection: any;
@@ -70,11 +69,9 @@
     const yExtent = d3.extent(data, (d) => d.value) as [number, number];
     let [minVal, maxVal] = yExtent;
 
-    // Default fallback
     if (minVal === undefined) minVal = 0;
     if (maxVal === undefined) maxVal = 1;
 
-    // Add padding
     const range = maxVal - minVal;
     const pad = range === 0 ? maxVal * 0.1 || 1 : range * 0.1;
 
@@ -123,14 +120,12 @@
       .attr("stop-color", color)
       .attr("stop-opacity", 0.05);
 
-    // Add Area
     svg
       .append("path")
       .datum(data)
       .attr("fill", `url(#${gradientId})`)
       .attr("d", area);
 
-    // Add Line
     svg
       .append("path")
       .datum(data)
@@ -210,7 +205,6 @@
         const [mx] = d3.pointer(event);
         const t = x.invert(mx);
 
-        // Find closest data point
         const bisect = d3.bisector((d: any) => d.time).center;
         const i = bisect(data, t);
         const d = data[i];
@@ -225,7 +219,6 @@
             <div>Value: ${d.value.toFixed(2)} ${unit}</div>
           `;
 
-          // Draw cursor line
           cursorSelection
             .attr("x1", x(d.time))
             .attr("x2", x(d.time))
@@ -260,7 +253,6 @@
       .attr("opacity", 0);
   }
 
-  // Handle Resize
   function handleResize() {
     if (container) {
       width = container.clientWidth;
