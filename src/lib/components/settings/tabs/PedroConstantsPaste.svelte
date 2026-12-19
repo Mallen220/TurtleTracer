@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <!-- Takes a Pedro constants file pasted in whole and sets the settings it has numbers for. -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import type { Settings } from "../../../../types";
   import {
     readPastedConstants,
@@ -9,9 +10,13 @@
   import { ui } from "../../../ui";
   import * as ICONS from "../../icons";
 
-  let { settings = $bindable() }: { settings: Settings } = $props();
+  let {
+    settings = $bindable(),
+    startOpen = false,
+  }: { settings: Settings; startOpen?: boolean } = $props();
 
-  let open = $state(false);
+  // Only the first render decides whether it starts open.
+  let open = $state(untrack(() => startOpen));
   let text = $state("");
   /** How many settings the last Apply changed; cleared when the text does. */
   let applied = $state(0);
@@ -42,8 +47,15 @@
     <p>
       Paste your whole <code>Constants.java</code> (or <code>.kt</code>) here.
       Turtle Tracer reads the numbers written in it and offers to set the
-      matching settings below. Anything it can't work out from the text is left
-      alone.
+      matching settings in Motion. Anything it can't work out from the text is
+      left alone. If your robot runs Pedro Pathing, its Foresight AutoTune
+      measures most of these (see
+      <a
+        href="https://pedropathing.com/docs/pathing/tuning/foresight"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="{ui.link} underline">Tuning Foresight</a
+      >).
     </p>
 
     <textarea

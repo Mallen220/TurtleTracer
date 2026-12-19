@@ -23,6 +23,7 @@
   import GeneralSettingsTab from "../settings/tabs/GeneralSettingsTab.svelte";
   import RobotSettingsTab from "../settings/tabs/RobotSettingsTab.svelte";
   import MotionSettingsTab from "../settings/tabs/MotionSettingsTab.svelte";
+  import FieldSettingsTab from "../settings/tabs/FieldSettingsTab.svelte";
   import InterfaceSettingsTab from "../settings/tabs/InterfaceSettingsTab.svelte";
   import SidebarSettingsTab from "../settings/tabs/SidebarSettingsTab.svelte";
   import CodeExportSettingsTab from "../settings/tabs/CodeExportSettingsTab.svelte";
@@ -45,6 +46,7 @@
     | "general"
     | "robot"
     | "motion"
+    | "field"
     | "interface"
     | "code-export"
     | "sidebar"
@@ -64,26 +66,11 @@
   }
 
   const allTabs = [
-    {
-      id: "general",
-      label: "General",
-      iconComponent: ICONS.CogIcon,
-    },
-    {
-      id: "robot",
-      label: "Robot",
-      iconComponent: ICONS.ShowRobotIcon,
-    },
-    {
-      id: "motion",
-      label: "Motion",
-      iconComponent: ICONS.ZapIcon,
-    },
-    {
-      id: "interface",
-      label: "Interface",
-      iconComponent: ICONS.PenIcon,
-    },
+    { id: "general", label: "General", iconComponent: ICONS.CogIcon },
+    { id: "robot", label: "Robot", iconComponent: ICONS.ShowRobotIcon },
+    { id: "motion", label: "Motion", iconComponent: ICONS.ZapIcon },
+    { id: "field", label: "Field", iconComponent: ICONS.FieldTabIcon },
+    { id: "interface", label: "Interface", iconComponent: ICONS.PenIcon },
     {
       id: "sidebar",
       label: "Sidebar",
@@ -94,16 +81,9 @@
       label: "Code Export",
       iconComponent: ICONS.CodeBracketSquareIcon,
     },
-    {
-      id: "advanced",
-      label: "Advanced",
-      iconComponent: ICONS.WrenchIcon,
-    },
-    {
-      id: "about",
-      label: "About",
-      iconComponent: ICONS.InfoIcon,
-    },
+    // The id stays "advanced" so a saved tab choice still opens it.
+    { id: "advanced", label: "Tools", iconComponent: ICONS.WrenchIcon },
+    { id: "about", label: "About", iconComponent: ICONS.InfoIcon },
   ] as const;
 
   let tabs = $derived(
@@ -308,7 +288,7 @@
               {#if searchQuery}
                 Search Results
               {:else}
-                {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
+                {allTabs.find((t) => t.id === activeTab)?.label}
               {/if}
             </h3>
             <div class="flex gap-2 items-center">
@@ -353,6 +333,10 @@
 
             {#if activeTab === "motion" || searchQuery}
               <MotionSettingsTab bind:settings {searchQuery} />
+            {/if}
+
+            {#if activeTab === "field" || searchQuery}
+              <FieldSettingsTab bind:settings {searchQuery} />
             {/if}
 
             {#if activeTab === "interface" || searchQuery}

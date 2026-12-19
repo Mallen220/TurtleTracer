@@ -27,7 +27,9 @@ export function tooltipPortal(node: HTMLElement, anchor: HTMLElement | null) {
       const tRect = node.getBoundingClientRect();
 
       // By default align right edge of tooltip with right edge of anchor (like right-0)
-      let left = aRect.right - tRect.width;
+      // data-align="left" starts it at the anchor's left edge instead.
+      let left =
+        node.dataset.align === "left" ? aRect.left : aRect.right - tRect.width;
       left = Math.max(8, Math.min(left, window.innerWidth - tRect.width - 8));
 
       // Place above the anchor (bottom-full); if not enough space, place below

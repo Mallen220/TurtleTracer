@@ -160,22 +160,18 @@ describe("Pedro Pathing behavior settings", () => {
     expect(container.querySelector("details")!.open).toBe(true);
   });
 
-  it("describes friction as only for the wheel slip warning", () => {
+  it("describes friction as the sideways limit behind the wheel slip warning", () => {
     mount();
     expect(field("Friction Coefficient")).toBeInTheDocument();
     expect(
-      screen.getByText(/Used for the wheel slip warning in Path Statistics/),
+      screen.getByText(
+        /runs wide on bends and Path Statistics shows a wheel-slip warning/,
+      ),
     ).toBeInTheDocument();
   });
 
-  it("says where to get the numbers, and tells each setting which Pedro value to copy", () => {
+  it("tells each setting which Pedro value to copy, in its hover note", async () => {
     mount();
-    const note = screen.getByTestId("where-to-find-numbers");
-    expect(note.textContent).toContain("Foresight");
-    expect(note.querySelector("a")).toHaveAttribute(
-      "href",
-      "https://pedropathing.com/docs/pathing/tuning/foresight",
-    );
     expect(
       screen.getByText(/maxAchievableForwardVelocity/),
     ).toBeInTheDocument();
@@ -185,11 +181,16 @@ describe("Pedro Pathing behavior settings", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("says the handover brake settings come from the robot's code", async () => {
+  it("starts at the velocities, with no explanation blocks above them", () => {
+    mount();
+    expect(screen.queryByTestId("where-to-find-numbers")).toBeNull();
+    expect(screen.queryByText(/From your robot's code/)).toBeNull();
+  });
+
+  it("describes the handover brake settings by their Pedro numbers", async () => {
     const view = mount();
-    expect(screen.getByText(/From your robot's code/)).toBeInTheDocument();
     expect(
-      screen.getAllByText(/From your code: the (first|second) number/),
+      screen.getAllByText(/Your Pedro (quadratic|linear)BrakeCoefficients/),
     ).toHaveLength(4);
     const settings = {
       "Handover Brake, Quadratic (forward)": "pedroQuadraticBrakeForward",
@@ -203,9 +204,9 @@ describe("Pedro Pathing behavior settings", () => {
     }
   });
 
-  it("leaves the note out while searching", () => {
-    mount({ searchQuery: "velocity" });
-    expect(screen.queryByTestId("where-to-find-numbers")).toBeNull();
+  it("finds a setting by words only in its ? text", () => {
+    mount({ searchQuery: "maxAchievableStrafeVelocity" });
+    expect(field("Strafe Velocity (in/s)")).toBeVisible();
   });
 });
 
@@ -270,6 +271,16 @@ public class Constants {
     const before = t.current();
     await paste(file);
     expect(t.current()).toEqual(before);
+  });
+
+  it("links to Pedro's Foresight tuning guide", () => {
+    mount();
+    expect(
+      screen.getByRole("link", { name: "Tuning Foresight" }),
+    ).toHaveAttribute(
+      "href",
+      "https://pedropathing.com/docs/pathing/tuning/foresight",
+    );
   });
 
   it("is found when searching for it", () => {

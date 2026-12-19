@@ -12,6 +12,7 @@
     name: NumberKey;
     label: string;
     description?: string;
+    details?: string;
     searchQuery: string;
     /** The id of the input, which the label points at. */
     id: string;
@@ -25,6 +26,7 @@
     name,
     label,
     description = "",
+    details = "",
     searchQuery,
     id,
     min = 0,
@@ -41,6 +43,7 @@
   {label}
   {...resettable(name)}
   {description}
+  {details}
   {searchQuery}
   forId={id}
 >

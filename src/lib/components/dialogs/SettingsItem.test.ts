@@ -82,4 +82,51 @@ describe("SettingsItem", () => {
       expect(screen.getByRole("spinbutton", { name: "Width" })).toBeTruthy();
     });
   });
+
+  it("describes its control with the description", () => {
+    render(SettingsItem, {
+      label: "Units",
+      description: "Pick one.",
+      children: createRawSnippet(() => ({
+        render: () => "<select><option>in</option></select>",
+      })),
+    });
+    expect(
+      screen.getByRole("combobox", { name: "Units" }),
+    ).toHaveAccessibleDescription("Pick one.");
+  });
+
+  describe("more info", () => {
+    it("shows an info icon whose hover note holds the longer text", () => {
+      render(SettingsItem, {
+        label: "Speed",
+        description: "How fast.",
+        details: "Measured at the wheels.",
+      });
+      const info = screen.getByRole("button", { name: "More about Speed" });
+      expect(info).toHaveAccessibleDescription("Measured at the wheels.");
+    });
+
+    it("shows the note on hover and removes it after", async () => {
+      render(SettingsItem, {
+        label: "Speed",
+        details: "Measured at the wheels.",
+      });
+      const info = screen.getByRole("button", { name: "More about Speed" });
+      const note = () =>
+        screen.queryByText("Measured at the wheels.", {
+          selector: '[aria-hidden="true"]',
+        });
+      expect(note()).toBeNull();
+      await fireEvent.mouseEnter(info);
+      expect(note()).not.toBeNull();
+      await fireEvent.mouseLeave(info);
+      expect(note()).toBeNull();
+    });
+
+    it("has no info icon without details", () => {
+      render(SettingsItem, { label: "Speed", description: "How fast." });
+      expect(screen.queryByRole("button", { name: /More about/ })).toBeNull();
+    });
+  });
 });

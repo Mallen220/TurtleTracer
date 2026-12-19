@@ -7,6 +7,7 @@
   import { MIN_TRANSLATIONAL_P } from "../../../../utils/timeCalculator/chainRecovery";
   import TranslationalPPreview from "./TranslationalPPreview.svelte";
   import PedroConstantsPaste from "./PedroConstantsPaste.svelte";
+  import { robotProject } from "../../../robotProject";
   import { ui } from "../../../ui";
 
   type Props = SettingsTabProps;
@@ -71,27 +72,8 @@
     <h4 class="{ui.heading} mb-4 border-b pb-1">Motion</h4>
   {/if}
 
-  {#if searchQuery === ""}
-    <p
-      class="{ui.well} mb-4 p-3 text-xs leading-snug text-neutral-500 dark:text-neutral-400"
-      data-testid="where-to-find-numbers"
-    >
-      Not sure what to enter? If your robot runs Pedro Pathing, its Foresight
-      AutoTune measures most of these and writes them into a
-      <code>ForesightConfig</code>. See
-      <a
-        href="https://pedropathing.com/docs/pathing/tuning/foresight"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="{ui.link} underline">Tuning Foresight</a
-      >. You can paste your whole constants file below to fill them in, or copy
-      each value yourself: every setting says which one. Otherwise, time your
-      robot over a measured distance, or start with the defaults.
-    </p>
-  {/if}
-
   {#if searchQuery === "" || "paste import constants file pedro".includes(searchQuery.toLowerCase())}
-    <PedroConstantsPaste bind:settings />
+    <PedroConstantsPaste bind:settings startOpen={!$robotProject} />
   {/if}
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -99,7 +81,8 @@
       bind:settings
       name="xVelocity"
       label="Forward Velocity (in/s)"
-      description="Top speed driving the way the robot faces. With Strafe Velocity it sets how much slower the robot is sideways; Max Velocity stays the overall cap. In Pedro: maxAchievableForwardVelocity."
+      description="How fast the robot drives straight ahead."
+      details="Measure it by driving the robot straight forward at full power. Only the ratio to Strafe Velocity matters: the simulation slows the robot as its travel direction turns away from its heading, and Max Velocity stays the cap. Equal values turn this off. Pedro: maxAchievableForwardVelocity."
       {searchQuery}
       id="x-velocity"
     />
@@ -107,31 +90,47 @@
       bind:settings
       name="yVelocity"
       label="Strafe Velocity (in/s)"
-      description="Top speed driving sideways. Set it the same as Forward Velocity for a robot that is as fast in every direction. In Pedro: maxAchievableStrafeVelocity."
+      description="How fast the robot drives sideways."
+      details="Measure it by driving the robot sideways at full power. Usually lower than forward on mecanum. Set it equal to Forward Velocity to make every direction equally fast. Pedro: maxAchievableStrafeVelocity."
       {searchQuery}
       id="y-velocity"
     />
   </div>
 
-  <SettingsItem
-    label={`Max Angular Acceleration (${angularVelocityUnit === "rad" ? "rad/s²" : "deg/s²"})`}
-    description="Set to 0 to auto-calculate from linear acceleration"
+  <NumberSetting
+    bind:settings
+    name="maxVelocity"
+    label="Max Velocity (in/s)"
+    description="The speed cap for every path."
+    details="Paths never go faster than this, and Path Statistics warns when a path reaches it. Use your Pedro maxVelocityConstraint, or your Forward Velocity if you didn't set one. A path's own Max Speed can go lower but not higher."
     {searchQuery}
-    forId="max-angular-acceleration"
-  >
-    <input
-      id="max-angular-acceleration"
-      type="number"
-      value={Number((maxAngularAccelerationDisplay ?? 0).toFixed(2))}
-      min="0"
-      step={angularVelocityUnit === "rad" ? 0.1 : 10}
-      oninput={handleMaxAngularAccelerationInput}
-      class="{ui.input} w-full"
+    id="max-velocity"
+  />
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <NumberSetting
+      bind:settings
+      name="maxAcceleration"
+      label="Max Acceleration (in/s²)"
+      description="How fast the robot gains speed, in in/s²."
+      details="Roughly top speed ÷ the time the robot takes to reach it. Pedro: maxAccelerationConstraint. Also sets the turning acceleration if Max Angular Acceleration is 0, and the sideways limit on bends when Friction gives less."
+      {searchQuery}
+      id="max-acceleration"
     />
-  </SettingsItem>
+    <NumberSetting
+      bind:settings
+      name="maxDeceleration"
+      label="Max Deceleration (in/s²)"
+      description="How fast the robot slows when it brakes, in in/s²."
+      details="Pedro: maxDecelerationConstraint. Otherwise the Telemetry tab can measure it from your robot's stops. Don't use naturalForwardDeceleration: that is coasting with no power, far slower than braking. Ignored if you fill in Braking Distance."
+      {searchQuery}
+      id="max-deceleration"
+    />
+  </div>
 
   <SettingsItem
     label="Angular Velocity"
+    details="The fastest the robot turns. It limits turns in place and how fast it can rotate while driving. The π / deg toggle only changes the units. 1 π rad/s is 180°/s."
     {...resettable("aVelocity")}
     {searchQuery}
     forId="angular-velocity"
@@ -165,39 +164,30 @@
     />
   </SettingsItem>
 
-  <NumberSetting
-    bind:settings
-    name="maxVelocity"
-    label="Max Velocity (in/s)"
-    description="The fastest the robot goes along a path. A good start is your forward velocity, or your maxVelocityConstraint if you set one in Pedro."
+  <SettingsItem
+    label={`Max Angular Acceleration (${angularVelocityUnit === "rad" ? "rad/s²" : "deg/s²"})`}
+    description="How fast the turn speeds up and slows down."
+    details="At 0, the simulation uses Max Acceleration ÷ half the robot width. Set a number only if your robot spins up faster or slower than that."
     {searchQuery}
-    id="max-velocity"
-  />
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <NumberSetting
-      bind:settings
-      name="maxAcceleration"
-      label="Max Acceleration (in/s²)"
-      description="Pedro: maxAccelerationConstraint, if you set one. Otherwise time how long the robot takes to reach top speed."
-      {searchQuery}
-      id="max-acceleration"
+    forId="max-angular-acceleration"
+  >
+    <input
+      id="max-angular-acceleration"
+      type="number"
+      value={Number((maxAngularAccelerationDisplay ?? 0).toFixed(2))}
+      min="0"
+      step={angularVelocityUnit === "rad" ? 0.1 : 10}
+      oninput={handleMaxAngularAccelerationInput}
+      class="{ui.input} w-full"
     />
-    <NumberSetting
-      bind:settings
-      name="maxDeceleration"
-      label="Max Deceleration (in/s²)"
-      description="Pedro: maxDecelerationConstraint, if set. Otherwise measure it: the Telemetry tab does it from your robot's stops. Don't use naturalForwardDeceleration, which is how fast the robot slows with no power, far slower than it brakes. If you enter braking coefficients below, those are used instead."
-      {searchQuery}
-      id="max-deceleration"
-    />
-  </div>
+  </SettingsItem>
 
   <NumberSetting
     bind:settings
     name="kFriction"
     label="Friction Coefficient"
-    description="Higher values = more grip. Used for the wheel slip warning in Path Statistics"
+    description="How much sideways force the tires hold before slipping."
+    details="The sideways acceleration limit is this × 386 in/s². Past it the robot runs wide on bends and Path Statistics shows a wheel-slip warning. If that limit comes out below Max Acceleration, Max Acceleration is used instead. 0 turns the check off."
     {searchQuery}
     id="friction-coefficient"
     step={0.1}
@@ -205,33 +195,12 @@
 
   <h4 class="{ui.heading} mt-8 mb-4 border-b pb-1">Path following</h4>
 
-  {#if searchQuery === "" || "handover brake pedro code coefficients".includes(searchQuery.toLowerCase())}
-    <div class="mb-3 text-xs text-neutral-600 dark:text-neutral-400 space-y-2">
-      <p>
-        <span class="font-semibold">From your robot's code.</span> In a chain, Pedro
-        moves on to the next path once its own brake model says the robot could stop
-        before the corner. Copy the numbers from your Pedro constants:
-      </p>
-      <pre
-        class="overflow-x-auto rounded bg-neutral-100 dark:bg-neutral-900 p-2 font-mono text-[11px] text-neutral-800 dark:text-neutral-200">c.quadraticBrakeCoefficients.set(Matrix.diag(<span
-          class="font-semibold">forward</span
-        >, <span class="font-semibold">strafe</span>));
-c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
-          >forward</span
-        >, <span class="font-semibold">strafe</span>));</pre>
-      <p>
-        These only decide where chained paths hand over (Pedro v3). How the
-        robot really stops is the Braking setting below. Left at 0, the Braking
-        setting is used for both.
-      </p>
-    </div>
-  {/if}
-
   <NumberSetting
     bind:settings
     name="pedroQuadraticBrakeForward"
     label="Handover Brake, Quadratic (forward)"
-    description="From your code: the first number in quadraticBrakeCoefficients (Matrix.diag(forward, strafe)) in your ForesightConfig."
+    description="Where chained paths hand over at corners."
+    details="Your Pedro quadraticBrakeCoefficients, forward value (Pedro v3). In a chain, Pedro starts the next path once this model says the robot could stop before the corner. It affects only the handover point, not how the robot really stops (see Braking Distance). Left at 0, Braking Distance is used."
     {searchQuery}
     id="pedro-quadratic-brake-forward"
     step={0.0001}
@@ -241,7 +210,8 @@ c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
     bind:settings
     name="pedroQuadraticBrakeStrafe"
     label="Handover Brake, Quadratic (strafe)"
-    description="From your code: the second number in quadraticBrakeCoefficients. Left at 0, the forward values are used."
+    description="Same, for sideways travel."
+    details="Your Pedro quadraticBrakeCoefficients, strafe value. Left at 0, the forward value is used."
     {searchQuery}
     id="pedro-quadratic-brake-strafe"
     step={0.0001}
@@ -251,7 +221,8 @@ c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
     bind:settings
     name="pedroLinearBrakeForward"
     label="Handover Brake, Linear (forward)"
-    description="From your code: the first number in linearBrakeCoefficients."
+    description="Same model, the linear term."
+    details="Your Pedro linearBrakeCoefficients, forward value. Used with the quadratic value above."
     {searchQuery}
     id="pedro-linear-brake-forward"
     step={0.001}
@@ -261,7 +232,8 @@ c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
     bind:settings
     name="pedroLinearBrakeStrafe"
     label="Handover Brake, Linear (strafe)"
-    description="From your code: the second number in linearBrakeCoefficients. Left at 0, the forward values are used."
+    description="Same, for sideways travel."
+    details="Your Pedro linearBrakeCoefficients, strafe value. Left at 0, the forward value is used."
     {searchQuery}
     id="pedro-linear-brake-strafe"
     step={0.001}
@@ -271,7 +243,8 @@ c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
     bind:settings
     name="pathSettleTime"
     label="Path Settle Time (s)"
-    description="Pedro counts a path as done 97.5% of the way along it, then holds the end until the robot settles there or this long passes (its timeoutConstraint, 0.1 s by default). The robot can still be moving when the next step starts."
+    description="The longest Pedro holds at a path's end."
+    details="Pedro treats a path as finished near its end, then holds there until the robot settles or this time runs out. This is its timeoutConstraint (0.1 s by default). The next path can start while the robot is still moving."
     {searchQuery}
     id="path-settle-time"
     step={0.01}
@@ -281,7 +254,8 @@ c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
     bind:settings
     name="translationalP"
     label="Translational P"
-    description="How hard the simulation pulls the robot back onto the path at chained corners (power per inch of error). It is not your Pedro kP: Pedro has separate forward and strafe gains and caps braking power, so the value that makes the simulation swing like your robot is usually lower. The Telemetry tab can fit it from real corners. Minimum 0.01; values above 1 act like 1, since power is already full. Pedro's default kP is 0.1."
+    description="How strongly the simulation pulls the robot back onto the path."
+    details="Higher is stiffer, with less drift at chained corners. This is not your Pedro kP. It is an effective stiffness, so the value that matches your robot is usually lower. The Telemetry tab can fit it from real corners. Range 0.01–1."
     {searchQuery}
     id="translational-p"
     min={MIN_TRANSLATIONAL_P}
@@ -295,7 +269,8 @@ c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
   <SettingsItem
     label="Stop to Turn"
     {...resettable("stopToTurn")}
-    description="Stop and turn in place before a path that starts at a different heading. Pedro itself turns while it drives, so this is off by default."
+    description="Wait in place for the turn before each path, instead of turning while driving."
+    details="Pedro turns while it drives, so leave this off unless your code stops first. When on, each heading change adds a stationary turn to the time."
     {searchQuery}
     layout="row"
     forId="stop-to-turn"
@@ -319,7 +294,8 @@ c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
       bind:settings
       name="brakingQuadratic"
       label="Braking Distance, Quadratic"
-      description="How far the robot really takes to stop: distance = quadratic × speed² + linear × speed. The Telemetry tab can measure it from your robot. Leave both at 0 to brake at the max deceleration. Pedro's own estimate, from your code, goes in the Handover Brake settings."
+      description="How far the robot really takes to stop."
+      details="Stopping distance (in) = quadratic × speed² + linear × speed, with speed in in/s. The Telemetry tab can measure both from your robot. Leave both at 0 to brake at Max Deceleration. This is how the robot actually stops. Pedro's own estimate goes in the Handover Brake settings."
       {searchQuery}
       id="braking-quadratic"
       step={0.0001}
@@ -329,7 +305,8 @@ c.linearBrakeCoefficients.set(Matrix.diag(<span class="font-semibold"
       bind:settings
       name="brakingLinear"
       label="Braking Distance, Linear"
-      description="The linear part of the braking model above."
+      description="The speed term of the stopping distance."
+      details="Stopping distance = quadratic × speed² + linear × speed. The linear term dominates at low speeds."
       {searchQuery}
       id="braking-linear"
       step={0.001}

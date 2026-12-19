@@ -765,3 +765,9 @@ src/tests/statisticsNoProfile.test.ts
 src/utils/builtInThemes.ts
 src/utils/exportFromFile.ts
 tsconfig.eslint.json
+src/lib/components/settings/tabs/FieldSettingsTab.svelte
+src/lib/components/settings/tabs/PedroConstantsPaste.svelte
+src/lib/components/settings/tabs/RobotCodeCard.svelte
+src/tests/MotionSettingsTabWrapper.svelte
+src/tests/robotCodeCard.test.ts
+src/tests/fieldSettingsTab.test.ts

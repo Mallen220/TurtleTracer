@@ -5,6 +5,7 @@
   import SettingsItem from "../../dialogs/SettingsItem.svelte";
   import { DEFAULT_SETTINGS } from "../../../../config/defaults";
   import RobotProfileManager from "../../settings/RobotProfileManager.svelte";
+  import RobotCodeCard from "./RobotCodeCard.svelte";
   import RobotFeaturesEditor from "../RobotFeaturesEditor.svelte";
   import { notification } from "../../../../stores";
   import { CloseIcon, RobotPlaceholderIcon } from "../../icons";
@@ -48,60 +49,7 @@
     <h4 class="{ui.heading} mb-4 border-b pb-1">Robot</h4>
   {/if}
 
-  <SettingsItem
-    label="Robot Profiles"
-    description="Save and load robot configurations"
-    {searchQuery}
-    section
-  >
-    <RobotProfileManager
-      {settings}
-      onSettingsChange={() => (settings = { ...settings })}
-    />
-  </SettingsItem>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <SettingsItem
-      label="Robot Length (in)"
-      {...resettable("rLength")}
-      description="Length of the robot base"
-      {searchQuery}
-      forId="robot-length"
-    >
-      <input
-        id="robot-length"
-        type="number"
-        value={settings.rLength}
-        oninput={(e) =>
-          set("rLength", Number.parseFloat(e.currentTarget.value) || 0)}
-        min="1"
-        max="36"
-        step="0.5"
-        onchange={(e) => setNumber("rLength", e.currentTarget.value, 1, 36)}
-        class="{ui.input} w-full"
-      />
-    </SettingsItem>
-    <SettingsItem
-      label="Robot Width (in)"
-      {...resettable("rWidth")}
-      description="Width of the robot base"
-      {searchQuery}
-      forId="robot-width"
-    >
-      <input
-        id="robot-width"
-        type="number"
-        value={settings.rWidth}
-        oninput={(e) =>
-          set("rWidth", Number.parseFloat(e.currentTarget.value) || 0)}
-        min="1"
-        max="36"
-        step="0.5"
-        onchange={(e) => setNumber("rWidth", e.currentTarget.value, 1, 36)}
-        class="{ui.input} w-full"
-      />
-    </SettingsItem>
-  </div>
+  <h4 class="{ui.heading} mb-4 border-b pb-1">Path checks</h4>
 
   <SettingsItem
     label="Disable Validation"
@@ -122,7 +70,8 @@
     <SettingsItem
       label="Safety Margin (in)"
       {...resettable("safetyMargin")}
-      description="Buffer around obstacles and field boundaries. Setting this to 1.25 will respect the size of field walls and 0 will allow the robot to go to the edge."
+      description="Gap kept between the robot and walls or obstacles."
+      details="Setting this to 1.25 respects the thickness of field walls. Setting it to 0 lets the robot go right to the edge."
       {searchQuery}
       forId="safety-margin"
     >
@@ -192,7 +141,8 @@
     <SettingsItem
       label="Start Wall Inset (in)"
       {...resettable("startWallInset")}
-      description="How far the start point sits in from the field edge (width of the wall's black border). The start may touch it. Use 0 for fields without a border."
+      description="How far the start point sits in from the field edge."
+      details="This is the width of the wall's black border. The start may touch it. Use 0 for fields without a border."
       {searchQuery}
       forId="start-wall-inset"
     >
@@ -211,6 +161,61 @@
       />
     </SettingsItem>
   {/if}
+
+  <SettingsItem
+    label="Robot Profiles"
+    description="Save and load robot configurations"
+    {searchQuery}
+    section
+  >
+    <RobotProfileManager
+      {settings}
+      onSettingsChange={() => (settings = { ...settings })}
+    />
+  </SettingsItem>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <SettingsItem
+      label="Robot Length (in)"
+      {...resettable("rLength")}
+      description="Length of the robot base"
+      {searchQuery}
+      forId="robot-length"
+    >
+      <input
+        id="robot-length"
+        type="number"
+        value={settings.rLength}
+        oninput={(e) =>
+          set("rLength", Number.parseFloat(e.currentTarget.value) || 0)}
+        min="1"
+        max="36"
+        step="0.5"
+        onchange={(e) => setNumber("rLength", e.currentTarget.value, 1, 36)}
+        class="{ui.input} w-full"
+      />
+    </SettingsItem>
+    <SettingsItem
+      label="Robot Width (in)"
+      {...resettable("rWidth")}
+      description="Width of the robot base"
+      {searchQuery}
+      forId="robot-width"
+    >
+      <input
+        id="robot-width"
+        type="number"
+        value={settings.rWidth}
+        oninput={(e) =>
+          set("rWidth", Number.parseFloat(e.currentTarget.value) || 0)}
+        min="1"
+        max="36"
+        step="0.5"
+        onchange={(e) => setNumber("rWidth", e.currentTarget.value, 1, 36)}
+        class="{ui.input} w-full"
+      />
+    </SettingsItem>
+  </div>
 
   <SettingsItem
     label="Robot Image"
@@ -406,7 +411,7 @@
       <SettingsItem
         label="Show Fake Heading Arrow"
         {...resettable("showFakeHeadingArrow")}
-        description="Display an arrow indicating the robot's heading to help with custom images"
+        description="Draws an arrow showing which way a custom image faces"
         {searchQuery}
         layout="row"
       >
@@ -436,4 +441,6 @@
       {/if}
     </div>
   {/if}
+
+  <RobotCodeCard bind:settings {searchQuery} />
 </div>
