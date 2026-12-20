@@ -348,8 +348,11 @@
     fetchGitStatus();
   });
 
+  // A boolean, so the effect below doesn't re-run (and re-notify) on every settings change.
+  let autoCheckUpdates = $derived($settingsStore.autoCheckUpdates !== false);
+
   $effect(() => {
-    if ($currentDirectoryStore) {
+    if ($currentDirectoryStore && autoCheckUpdates) {
       checkLibraryVersion(
         $currentDirectoryStore,
         electronAPI,
@@ -448,6 +451,10 @@
     setTimeout(finishStartup, 500);
 
     if (electronAPI) connectToElectron();
+    // An older settings file has no value, which means on.
+    if (savedSettings.autoCheckUpdates !== false) {
+      electronAPI?.checkForUpdatesAtStartup?.();
+    }
   }
 
   async function finishStartup() {

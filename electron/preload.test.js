@@ -87,6 +87,7 @@ describe("preload.js", () => {
       api.downloadUpdate("version"),
       api.skipUpdate("version"),
       api.checkForUpdates(),
+      api.checkForUpdatesAtStartup(),
     ]);
 
     // Call back functions

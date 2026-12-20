@@ -282,6 +282,7 @@ export const DEFAULT_SETTINGS: Settings = {
   visualizerUnits: "imperial",
   codeUnits: "imperial",
   showTelemetryTab: false,
+  autoCheckUpdates: true,
   telemetrySuggestFixes: true,
   telemetrySyncPlayback: true,
   sidebarItems: [

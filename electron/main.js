@@ -4,7 +4,6 @@ import path from "node:path";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
 import fsSync from "node:fs";
-import AppUpdater from "./updater.js";
 import { isProjectFilePath } from "./utils.js";
 import { createStaticHandler } from "./staticServer.js";
 import { registerIpcHandlers } from "./ipc/index.js";
@@ -112,16 +111,8 @@ if (gotTheLock) {
     updateDockMenu();
     updateJumpList();
 
-    // Check for updates (only once)
-    setTimeout(() => {
-      if (windows.size > 0) {
-        const firstWindow = windows.values().next().value;
-        if (!appUpdater) {
-          appUpdater = new AppUpdater(firstWindow);
-        }
-        appUpdater.checkForUpdates();
-      }
-    }, 3000);
+    // The startup update check is asked for by the page (update:check-startup),
+    // because only it knows whether "Check for updates automatically" is on.
   });
 } else {
   app.quit();

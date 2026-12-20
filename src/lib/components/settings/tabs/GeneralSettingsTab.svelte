@@ -230,6 +230,20 @@
         {isCheckingForUpdates ? "Checking..." : "Check for Updates"}
       </button>
     </SettingsItem>
+
+    <SettingsItem
+      label="Check for updates automatically"
+      description="Look for new versions of Turtle Tracer at launch and of TurtleTracerLib when a project opens. The app check takes effect on the next launch."
+      {searchQuery}
+      layout="row"
+    >
+      <input
+        type="checkbox"
+        checked={settings.autoCheckUpdates !== false}
+        onchange={(e) => (settings.autoCheckUpdates = e.currentTarget.checked)}
+        class={ui.checkbox}
+      />
+    </SettingsItem>
   {/if}
 
   {#if !(isBrowser && isOnline)}

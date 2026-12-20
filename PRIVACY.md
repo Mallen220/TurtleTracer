@@ -1,6 +1,6 @@
 # Privacy Policy for Turtle Tracer
 
-_Last Updated: 2026-10-07_
+_Last Updated: 2026-12-20_
 
 ## Introduction
 
@@ -29,7 +29,9 @@ We use Google Analytics to collect information about how users interact with the
 
 ### GitHub Releases (Updates)
 
-The desktop version of the Application uses GitHub Releases to check for and download software updates. When the Application checks for an update, it makes a standard web request to GitHub's servers.
+The desktop version of the Application uses GitHub Releases to check for and download software updates. When the Application checks for an update, it makes a standard web request to GitHub's servers. The Application also contacts GitHub automatically to look for new versions of itself at startup, to look for new versions of TurtleTracerLib when a project opens, and to read the public download count shown in Settings. You can turn all of these off under Settings → General → "Check for updates automatically", after which the Application only checks when you click "Check for Updates".
+
+The Microsoft Store version also downloads a small file from a GitHub release once, the first time it runs. GitHub's download count for that file is how we count Store installs. The file contains nothing about you, and this request is not affected by the setting above.
 
 - **Data Involved:** GitHub may receive your IP address and other standard request headers as part of this process.
 - **Purpose:** To provide you with the latest version of the software.

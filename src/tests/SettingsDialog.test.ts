@@ -75,4 +75,21 @@ describe("SettingsDialog", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("does not fetch the download count when automatic update checks are off", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(SettingsDialog, {
+        props: {
+          isOpen: true,
+          settings: { ...DEFAULT_SETTINGS, autoCheckUpdates: false },
+        },
+      });
+      await new Promise((r) => setTimeout(r, 0));
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

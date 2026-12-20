@@ -94,7 +94,12 @@
   // footer. Fetched the first time the dialog opens, not at app start.
   let downloadCountRequested = false;
   $effect(() => {
-    if (isOpen && !downloadCountRequested) {
+    // The download count is one more automatic GitHub request, so the same toggle stops it.
+    if (
+      isOpen &&
+      settings.autoCheckUpdates !== false &&
+      !downloadCountRequested
+    ) {
       downloadCountRequested = true;
       fetchDownloadCount().then((count) => (downloadCount = count));
     }

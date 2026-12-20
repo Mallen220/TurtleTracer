@@ -79,6 +79,14 @@ export function registerAppHandlers(state) {
     }
   });
 
+  // Once per run: a later window finds the updater already there.
+  ipcMain.handle("update:check-startup", (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (state.appUpdater || !win) return;
+    state.appUpdater = new AppUpdater(win);
+    state.appUpdater.checkForUpdates();
+  });
+
   ipcMain.handle("update:check", async (_event) => {
     try {
       if (!state.appUpdater) {

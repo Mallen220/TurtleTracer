@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const mocks = vi.hoisted(() => ({
   handlers: new Map(),
   openExternal: vi.fn(() => Promise.resolve()),
+  startupCheck: vi.fn(),
 }));
 
 vi.mock("electron", () => ({
@@ -15,7 +16,11 @@ vi.mock("electron", () => ({
   shell: { openExternal: mocks.openExternal },
   app: { getPath: () => "/fake", getVersion: () => "9.9.9" },
 }));
-vi.mock("../updater.js", () => ({ default: class {} }));
+vi.mock("../updater.js", () => ({
+  default: class {
+    checkForUpdates = mocks.startupCheck;
+  },
+}));
 
 const { registerAppHandlers, openFileInWindow } =
   await import("./appHandlers.js");
@@ -110,5 +115,25 @@ describe("opening a file the OS asked for", () => {
   it("holds the file when there is no window yet", () => {
     openFileInWindow(state, undefined, "/c.turt");
     expect(state.pendingFilePath).toBe("/c.turt");
+  });
+});
+
+describe("update:check-startup", () => {
+  it("checks once, for the window that asked", async () => {
+    state.appUpdater = undefined;
+    const sender = { win: {} };
+    const ask = () => mocks.handlers.get("update:check-startup")({ sender });
+    mocks.startupCheck.mockClear();
+    await ask();
+    await ask();
+    expect(mocks.startupCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing without a window", async () => {
+    state.appUpdater = undefined;
+    mocks.startupCheck.mockClear();
+    await call("update:check-startup");
+    expect(state.appUpdater).toBeUndefined();
+    expect(mocks.startupCheck).not.toHaveBeenCalled();
   });
 });

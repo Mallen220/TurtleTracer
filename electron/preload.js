@@ -109,4 +109,5 @@ contextBridge.exposeInMainWorld("electronAPI", {
   downloadUpdate: (version) => ipcRenderer.invoke("update:download", version),
   skipUpdate: (version) => ipcRenderer.invoke("update:skip", version),
   checkForUpdates: () => ipcRenderer.invoke("update:check"),
+  checkForUpdatesAtStartup: () => ipcRenderer.invoke("update:check-startup"),
 });

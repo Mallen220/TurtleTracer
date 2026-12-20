@@ -414,6 +414,8 @@ export interface Settings {
   visualizerUnits?: "imperial" | "metric";
   codeUnits?: "imperial" | "metric";
   showTelemetryTab?: boolean;
+  /** Look for a new app version at launch. The Check for Updates button always works. */
+  autoCheckUpdates?: boolean;
   /** Pop up a notice when live telemetry has measured a better motion setting. */
   telemetrySuggestFixes?: boolean;
   /** Start the simulation when the live robot starts its first path. */
@@ -1016,6 +1018,7 @@ export interface ElectronAPI {
   downloadUpdate?: (version: string) => void;
   skipUpdate?: (version: string) => void;
   checkForUpdates?: () => Promise<any>;
+  checkForUpdatesAtStartup?: () => Promise<void>;
 
   // Set by the in-browser file system, which has no real disk.
   isVirtual?: boolean;
