@@ -771,3 +771,11 @@ src/lib/components/settings/tabs/RobotCodeCard.svelte
 src/tests/MotionSettingsTabWrapper.svelte
 src/tests/robotCodeCard.test.ts
 src/tests/fieldSettingsTab.test.ts
+src/lib/components/common/TurtleTracerLibBadge.svelte
+src/lib/components/dialogs/SubmissionStatus.svelte
+src/lib/components/dialogs/SubmitButton.svelte
+src/lib/components/icons/names.ts
+src/lib/components/sections/AllianceMirroringSection.svelte
+src/lib/components/sections/CardControls.svelte
+src/lib/components/sections/PathOptionsSection.svelte
+src/lib/components/sections/SpeedLimitField.svelte

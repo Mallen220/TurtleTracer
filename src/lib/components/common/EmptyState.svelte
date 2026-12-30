@@ -25,10 +25,7 @@
   >
     {#if icon}{@render icon()}{:else}
       <!-- Default Icon -->
-      <DocumentIcon
-        className="size-6 text-neutral-500 dark:text-neutral-400"
-        strokeWidth={1.5}
-      />
+      <DocumentIcon className="size-6 text-neutral-500 dark:text-neutral-400" />
     {/if}
   </div>
   <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">

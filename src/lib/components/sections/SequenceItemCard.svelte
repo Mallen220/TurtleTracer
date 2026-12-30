@@ -148,7 +148,7 @@
         aria-expanded={!collapsed}
       >
         <ChevronRightIcon
-          className="size-3.5 transition-transform duration-200 {collapsed
+          className="size-5 transition-transform duration-200 {collapsed
             ? 'rotate-0'
             : 'rotate-90'}"
         />

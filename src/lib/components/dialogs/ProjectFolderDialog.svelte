@@ -37,7 +37,7 @@
       <div
         class="w-20 h-20 shrink-0 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-8"
       >
-        <FolderIcon className="w-6 h-6" />
+        <FolderIcon className="size-12" />
       </div>
       <h2
         id="project-folder-title"
@@ -67,7 +67,7 @@
           class="{ui.btn.success} w-full sm:w-auto"
           onclick={chooseFolder}
         >
-          <FolderIcon className="w-6 h-6" />
+          <FolderIcon />
           Select Directory...
         </button>
       </div>

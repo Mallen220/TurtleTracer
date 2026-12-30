@@ -262,7 +262,7 @@
         {:else}
           <!-- show the green square with directional arrows when no-image mode is active -->
           <div class="w-full h-full flex items-center justify-center">
-            <RobotPlaceholderIcon className="w-[80%] h-[80%]" />
+            <RobotPlaceholderIcon className="w-[80%] h-[80%] text-green-600" />
           </div>
         {/if}
         {#if settings.robotImage && settings.robotImage !== "/robot.png" && settings.robotImage !== "none"}
@@ -270,7 +270,7 @@
             onclick={() => set("robotImage", "/robot.png")}
             class="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
           >
-            <CloseIcon className="size-3" strokeWidth={3} />
+            <CloseIcon className="size-3" />
           </button>
         {/if}
       </div>

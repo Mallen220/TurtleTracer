@@ -218,7 +218,7 @@
         onclick={toggleSaveDropdown}
       >
         <ChevronUpIcon
-          className="size-3 transition-transform {saveDropdownOpen
+          className="size-5 transition-transform {saveDropdownOpen
             ? 'rotate-180'
             : ''}"
         />
@@ -319,7 +319,7 @@
               title="These changes are only on this device until you commit them to GitHub"
               onclick={() => (showRepoCommit = true)}
             >
-              <GithubIcon className="size-3 flex-shrink-0" />
+              <GithubIcon className="size-4 flex-shrink-0" />
               {openRepoSummary.changeCount} not committed
             </button>
           {/if}
@@ -385,7 +385,7 @@
       >
         <span>Export</span>
         <ChevronUpIcon
-          className="size-3 transition-transform {exportMenuOpen
+          className="size-5 transition-transform {exportMenuOpen
             ? 'rotate-180'
             : ''}"
         />

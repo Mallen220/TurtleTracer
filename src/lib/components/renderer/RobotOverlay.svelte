@@ -202,7 +202,7 @@
         {#each ["frontLeft", "frontRight", "backLeft", "backRight"] as wheel}
           {@const val = speedForWheel(wheel, mecanumSpeeds)}
           {@const isSwerve = settings.robotDriveType === "swerve"}
-          {@const arrowSize = isSwerve ? 15 : 10 + Math.abs(val) * 15}
+          {@const arrowSize = isSwerve ? 13.5 : 9 + Math.abs(val) * 13.5}
           {@const rot = isSwerve ? val : val >= 0 ? 90 : 270}
           <div
             class="absolute flex justify-center items-center"
@@ -215,7 +215,7 @@
             `}
           >
             <ArrowUpIcon
-              strokeWidth={3}
+              strokeWidth={3.5}
               width={arrowSize.toString()}
               height={arrowSize.toString()}
               className="text-green-600"
@@ -230,8 +230,8 @@
         style="position:absolute; top:50%; left:50%; transform: translate(-50%, -50%); color: rgba(34, 197, 94, 1.0);"
       >
         <ChevronRightIcon
-          className="w-6 h-6"
-          strokeWidth={3}
+          className="size-6"
+          strokeWidth={3.5}
           style="filter: drop-shadow(0px 0px 2px rgba(255,255,255,0.8));"
         />
       </div>
@@ -325,8 +325,8 @@
             '#ffffff'};"
         >
           <ChevronRightIcon
-            className="w-6 h-6"
-            strokeWidth={3}
+            className="size-6"
+            strokeWidth={3.5}
             style="filter: drop-shadow(0px 0px 2px rgba(255,255,255,0.8));"
           />
         </div>
@@ -481,8 +481,8 @@
           '#ffffff'}; opacity: 0.5;"
       >
         <ChevronRightIcon
-          className="w-6 h-6"
-          strokeWidth={3}
+          className="size-6"
+          strokeWidth={3.5}
           style="filter: drop-shadow(0px 0px 2px rgba(255,255,255,0.4));"
         />
       </div>

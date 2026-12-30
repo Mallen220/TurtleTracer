@@ -103,7 +103,7 @@
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-2">
       <div class="bg-neutral-100 dark:bg-neutral-700 p-1.5 rounded-md">
-        <MapPinIcon className="size-4 text-neutral-500 dark:text-neutral-400" />
+        <MapPinIcon className="size-5 text-neutral-500 dark:text-neutral-400" />
       </div>
       <span class="text-sm font-bold text-neutral-700 dark:text-neutral-300"
         >STARTING POINT</span
@@ -124,11 +124,10 @@
         class="{ui.iconBtnSm.neutral} ml-1"
       >
         {#if startPoint.locked}
-          <LockIcon className="size-4 text-amber-600 dark:text-amber-400" />
+          <LockIcon className="size-5 text-amber-600 dark:text-amber-400" />
         {:else}
           <UnlockIcon
-            className="size-4 text-neutral-500 dark:text-neutral-400"
-            strokeWidth={2}
+            className="size-5 text-neutral-500 dark:text-neutral-400"
           />
         {/if}
       </button>
@@ -224,7 +223,7 @@
       title={`Add Path${getShortcutFromSettings(settings, "add-path-start")}`}
       class={ui.kindChip("purple")}
     >
-      <PlusIcon className="size-3" strokeWidth={2} />
+      <PlusIcon />
       Path
     </button>
     <button
@@ -233,7 +232,7 @@
       title={`Add Wait${getShortcutFromSettings(settings, "add-wait-start")}`}
       class={ui.kindChip("amber")}
     >
-      <PlusIcon className="size-3" strokeWidth={2} />
+      <PlusIcon />
       Wait
     </button>
     <button
@@ -242,7 +241,7 @@
       title={`Add Rotate${getShortcutFromSettings(settings, "add-rotate-start")}`}
       class={ui.kindChip("pink")}
     >
-      <PlusIcon className="size-3" strokeWidth={2} />
+      <PlusIcon />
       Rotate
     </button>
   </div>

@@ -13,12 +13,12 @@
 
 {#if status === "error"}
   <div class="{ui.alert.danger} flex items-start gap-2">
-    <ErrorIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
+    <ErrorIcon className="size-5 flex-shrink-0 mt-0.5" />
     <p>{errorMessage}</p>
   </div>
 {:else if status === "success"}
   <div class="{ui.alert.success} flex items-center gap-2">
-    <SuccessIcon className="w-5 h-5 flex-shrink-0" />
+    <SuccessIcon className="size-5 flex-shrink-0" />
     <p>Feedback sent successfully! Thank you.</p>
   </div>
 {/if}

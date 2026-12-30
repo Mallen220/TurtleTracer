@@ -120,7 +120,7 @@
       aria-label="Angle is out of bounds. Click to normalize to [-180, 180]."
       class="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-yellow-100 dark:hover:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 transition-colors"
     >
-      <TriangleWarningIcon className="size-3" />
+      <TriangleWarningIcon />
     </button>
   {/if}
 </div>

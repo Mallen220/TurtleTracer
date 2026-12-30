@@ -181,11 +181,11 @@
                 </div>
 
                 {#if file.gitStatus === "modified"}
-                  <PenIcon className="size-3" strokeWidth={2} />
+                  <PenIcon className="size-3" />
                 {:else if file.gitStatus === "staged"}
-                  <CheckIcon className="size-3" strokeWidth={2.5} />
+                  <CheckIcon className="size-3" />
                 {:else}
-                  <QuestionMarkIcon className="size-3" strokeWidth={2} />
+                  <QuestionMarkIcon className="size-3" />
                 {/if}
               </div>
             {/if}
@@ -218,7 +218,7 @@
                   <div
                     class="w-full h-full flex items-center justify-center text-blue-500 dark:text-blue-400"
                   >
-                    <DocumentIcon className="size-8" />
+                    <DocumentIcon className="size-12" />
                   </div>
                 {/if}
               </div>
@@ -236,7 +236,7 @@
               title="More actions"
             >
               <EllipsisHorizontalIcon
-                className="size-4 text-neutral-700 dark:text-neutral-300"
+                className="size-5 text-neutral-700 dark:text-neutral-300"
               />
             </button>
           </div>

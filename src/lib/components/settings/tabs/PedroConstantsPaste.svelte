@@ -35,11 +35,11 @@
       .accentSoft} w-full cursor-pointer select-none justify-between list-none [&::-webkit-details-marker]:hidden"
   >
     <span class="inline-flex items-center gap-2">
-      <ICONS.ClipboardIcon className="size-4" />
+      <ICONS.ClipboardIcon />
       Fill in from your Pedro constants file
     </span>
     <ICONS.ChevronDownIcon
-      className="size-4 transition-transform group-open:rotate-180"
+      className="size-5 transition-transform group-open:rotate-180"
     />
   </summary>
 

@@ -237,10 +237,9 @@
       aria-controls="control-points-list-{lineIdx}"
     >
       <ChevronDownIcon
-        className="size-3 transition-transform duration-200 {collapsed
+        className="size-5 transition-transform duration-200 {collapsed
           ? '-rotate-90'
           : 'rotate-0'}"
-        strokeWidth={2.5}
       />
       <span class={ui.heading}>Control Point ({line.controlPoints.length})</span
       >
@@ -252,7 +251,7 @@
       title="Add Control Point"
       disabled={line.locked}
     >
-      <PlusIcon className="size-3.5" strokeWidth={2.5} />
+      <PlusIcon />
       Add Point
     </button>
   </div>
@@ -294,7 +293,7 @@
               class="cursor-grab active:cursor-grabbing text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
               title="Drag to reorder"
             >
-              <ViewListIcon className="w-4 h-4" />
+              <ViewListIcon className="size-5" />
             </div>
           {/if}
 
@@ -377,7 +376,7 @@
                 class={ui.iconBtnSm.neutral}
                 disabled={idx === 0 || line.locked}
               >
-                <ChevronUpIcon className="size-3.5" />
+                <ChevronUpIcon className="size-5" />
               </button>
               <button
                 title={line.locked ? "Locked" : "Move down"}
@@ -389,7 +388,7 @@
                 class={ui.iconBtnSm.neutral}
                 disabled={idx === line.controlPoints.length - 1 || line.locked}
               >
-                <ChevronDownIcon className="size-3.5" />
+                <ChevronDownIcon className="size-5" />
               </button>
             </div>
 

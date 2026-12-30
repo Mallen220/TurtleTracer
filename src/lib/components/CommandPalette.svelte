@@ -149,8 +149,7 @@
     >
       <div class="{ui.dialog} flex items-center px-5 py-4">
         <SearchIcon
-          className="size-6 text-neutral-500 dark:text-neutral-400 mr-4 flex-shrink-0"
-          strokeWidth={2}
+          className="size-5 text-neutral-500 dark:text-neutral-400 mr-4 flex-shrink-0"
         />
         <input
           bind:this={inputElement}

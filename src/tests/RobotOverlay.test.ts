@@ -237,7 +237,7 @@ describe("wheel arrows on the plain robot", () => {
     );
     const [first] = arrows(container);
     expect(styleOf(first)).toContain("rotate(30deg)");
-    expect(first.getAttribute("width")).toBe("15");
+    expect(first.getAttribute("width")).toBe("13.5");
     expect(styleOf(first.parentElement)).toContain("opacity: 0.8");
   });
 

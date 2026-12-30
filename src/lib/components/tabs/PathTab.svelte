@@ -524,7 +524,6 @@
         <div>
           <MapPinIcon
             className="size-6 text-neutral-500 dark:text-neutral-400"
-            strokeWidth={1.5}
           />
         </div>
       {/snippet}

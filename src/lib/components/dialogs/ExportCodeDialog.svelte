@@ -701,7 +701,7 @@
               aria-label="Search code"
               title="Search (Ctrl+F)"
             >
-              <SearchIcon strokeWidth={2} className="size-5" />
+              <SearchIcon className="size-5" />
             </button>
           {:else}
             <div
@@ -743,7 +743,7 @@
                 class={findStepBtn}
                 aria-label="Previous match"
               >
-                <ChevronUpIcon strokeWidth={2} className="size-4" />
+                <ChevronUpIcon className="size-5" />
               </button>
               <button
                 title="Next match (Enter)"
@@ -752,14 +752,14 @@
                 class={findStepBtn}
                 aria-label="Next match"
               >
-                <ChevronDownIcon strokeWidth={2} className="size-4" />
+                <ChevronDownIcon className="size-5" />
               </button>
               <button
                 onclick={closeSearch}
                 class={ui.iconBtnSm.danger}
                 aria-label="Close search"
               >
-                <CloseIcon strokeWidth={2} className="size-4" />
+                <CloseIcon className="size-5" />
               </button>
             </div>
           {/if}
@@ -770,7 +770,7 @@
             aria-label="Close export dialog"
             title={$exportCycle ? "Skip this file" : "Close"}
           >
-            <CloseIcon strokeWidth={2} className="size-5" />
+            <CloseIcon className="size-5" />
           </button>
         </div>
       </div>
@@ -882,10 +882,9 @@
                 aria-controls="export-options"
               >
                 <ChevronDownIcon
-                  className="size-3 transition-transform duration-200 {optionsShown
+                  className="size-5 transition-transform duration-200 {optionsShown
                     ? 'rotate-0'
                     : '-rotate-90'}"
-                  strokeWidth={2.5}
                 />
                 <span class={ui.heading}>Options</span>
               </button>
@@ -1020,7 +1019,7 @@
                   class="{ui.alert.warning} flex items-center gap-2"
                   role="alert"
                 >
-                  <TriangleWarningIcon className="size-4 shrink-0" />
+                  <TriangleWarningIcon className="size-5 shrink-0" />
                   <span
                     >{selectedLibrary.label} output is
                     <strong>experimental</strong>.</span
@@ -1032,7 +1031,7 @@
                   class="{ui.alert.warning} flex items-center gap-2"
                   role="alert"
                 >
-                  <TriangleWarningIcon className="size-4 shrink-0" />
+                  <TriangleWarningIcon className="size-5 shrink-0" />
                   <span
                     >Metric code generation requires embedding poses. Please
                     enable 'Embed Pose Data'.</span
@@ -1121,14 +1120,14 @@
                 title="Save the generated content to a file"
                 aria-label="Save the generated content to a file"
               >
-                <DownloadIcon className="size-4" />
+                <DownloadIcon />
                 Save to File
               </button>
             {/if}
 
             {#if exportFormat === "json"}
               <button class={ui.btn.secondary} onclick={exportAsProjectFile}>
-                <DownloadIcon className="size-4" />
+                <DownloadIcon />
                 Download as .turt
               </button>
             {/if}
@@ -1143,7 +1142,7 @@
                 />
                 Copied!
               {:else}
-                <ClipboardIcon className="size-4" />
+                <ClipboardIcon />
                 Copy Code
               {/if}
             </button>

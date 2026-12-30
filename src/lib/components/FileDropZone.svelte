@@ -103,7 +103,7 @@
       class="{ui.popover} p-8 flex flex-col items-center animate-bounce-slight"
     >
       <CloudArrowUpIcon
-        className="h-16 w-16 text-emerald-600 dark:text-emerald-400 mb-4"
+        className="size-12 text-emerald-600 dark:text-emerald-400 mb-4"
       />
       <h2 class="text-2xl font-bold mb-2 dark:text-white">Drop to Open</h2>
       <p class="text-neutral-500 dark:text-neutral-400">

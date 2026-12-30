@@ -64,7 +64,7 @@
       >
         <span class="flex items-center gap-2">
           {#if item.icon}
-            <item.icon class="size-4" />
+            <item.icon />
           {/if}
           {item.label}
         </span>

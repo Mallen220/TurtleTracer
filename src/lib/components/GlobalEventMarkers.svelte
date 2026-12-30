@@ -564,7 +564,7 @@
       <span
         class="mb-1.5 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
       >
-        <ZapIcon className="size-3" />
+        <ZapIcon />
         Add event marker
       </span>
     </span>
@@ -596,7 +596,6 @@
               <div>
                 <ZapIcon
                   className="size-6 text-neutral-500 dark:text-neutral-400"
-                  strokeWidth={1.5}
                 />
               </div>
             {/snippet}
@@ -633,7 +632,7 @@
                     title="Remove Marker"
                     aria-label="Remove Marker"
                   >
-                    <TrashIcon className="size-4" />
+                    <TrashIcon className="size-5" />
                   </button>
                 </div>
 

@@ -642,11 +642,11 @@
         <div class="flex items-center gap-2">
           {#if !$exportCycle}
             <button onclick={handlePrint} class={ui.btn.secondary}>
-              <DocumentIcon className="size-4" />
+              <DocumentIcon />
               Print
             </button>
             <button onclick={handleDownloadPdf} class={ui.btn.primary}>
-              <DownloadIcon className="size-4" />
+              <DownloadIcon />
               Download PDF
             </button>
           {/if}
@@ -1000,7 +1000,7 @@
                                     blocks.filter((b) => b.id !== block.id),
                                   )}
                               >
-                                <CloseIcon className="size-4" />
+                                <CloseIcon className="size-5" />
                               </button>
                             {/if}
                           </div>

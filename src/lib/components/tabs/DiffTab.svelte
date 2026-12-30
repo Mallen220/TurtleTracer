@@ -114,7 +114,7 @@
                   class="mt-1 flex-none w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center"
                 >
                   <PlusCircleIcon
-                    className="w-3 h-3 text-green-600 dark:text-green-400"
+                    className="size-3 text-green-600 dark:text-green-400"
                   />
                 </div>
                 <div>
@@ -140,7 +140,7 @@
                   class="mt-1 flex-none w-6 h-6 rounded-full bg-red-100 dark:bg-red-900/50 flex items-center justify-center"
                 >
                   <MinusCircleIcon
-                    className="w-3 h-3 text-red-600 dark:text-red-400"
+                    className="size-3 text-red-600 dark:text-red-400"
                   />
                 </div>
                 <div>
@@ -166,7 +166,7 @@
                   class="mt-1 flex-none w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center"
                 >
                   <PenIcon
-                    className="w-3 h-3 text-blue-600 dark:text-blue-400"
+                    className="size-3 text-blue-600 dark:text-blue-400"
                   />
                 </div>
                 <div class="flex-1">

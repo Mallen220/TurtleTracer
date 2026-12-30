@@ -76,7 +76,7 @@
       onmouseenter={(e) => (tipAnchor = e.currentTarget as HTMLElement)}
       onmouseleave={() => (tipAnchor = null)}
     >
-      <InfoIcon className="size-3.5" />
+      <InfoIcon />
       {#if tipAnchor}
         <div
           use:tooltipPortal={tipAnchor}

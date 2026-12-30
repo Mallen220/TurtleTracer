@@ -315,7 +315,7 @@
       class="sr-only"
     />
     <ArrowCircleIcon
-      className={`size-4 ${endPoint.reverse ? "text-emerald-500" : "text-neutral-500 dark:text-neutral-400"}`}
+      className={`size-5 ${endPoint.reverse ? "text-emerald-500" : "text-neutral-500 dark:text-neutral-400"}`}
     />
   </label>
 
@@ -427,10 +427,9 @@
       class="flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 uppercase tracking-wide transition-colors"
     >
       <ChevronDownIcon
-        className="size-3.5 transition-transform duration-200 {isPiecewiseCollapsed
+        className="size-5 transition-transform duration-200 {isPiecewiseCollapsed
           ? '-rotate-90'
           : 'rotate-0'}"
-        strokeWidth={2.5}
       />
       Piecewise Segments ({segments.length})
     </button>
@@ -442,7 +441,7 @@
         onmouseenter={(e) => showWarning(e, -1)}
         onmouseleave={hideWarning}
       >
-        <TriangleWarningIcon className="size-4" />
+        <TriangleWarningIcon />
         {#if hoveredWarning === -1}
           <div
             use:tooltipPortal={hoveredAnchor}
@@ -488,7 +487,7 @@
                   class={ui.iconBtnSm.danger}
                   title="Remove Transition"
                 >
-                  <TrashIcon className="size-3" />
+                  <TrashIcon className="size-5" />
                 </button>
               {/if}
             </div>
@@ -516,7 +515,7 @@
               <div
                 class="cursor-grab active:cursor-grabbing text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 shrink-0"
               >
-                <EllipsisVerticalIcon className="size-4" />
+                <EllipsisVerticalIcon className="size-5" />
               </div>
             {/if}
 
@@ -533,7 +532,7 @@
                 class={ui.iconBtnSm.neutral}
                 disabled={i === 0 || locked}
               >
-                <ChevronUpIcon className="size-3" />
+                <ChevronUpIcon className="size-5" />
               </button>
               <div
                 class="w-full h-px bg-neutral-200 dark:bg-neutral-700"
@@ -549,7 +548,7 @@
                 class={ui.iconBtnSm.neutral}
                 disabled={i === segments.length - 1 || locked}
               >
-                <ChevronDownIcon className="size-3" />
+                <ChevronDownIcon className="size-5" />
               </button>
             </div>
 
@@ -573,7 +572,7 @@
                 onmouseenter={(e) => showWarning(e, i)}
                 onmouseleave={hideWarning}
               >
-                <TriangleWarningIcon className="size-4" />
+                <TriangleWarningIcon />
                 {#if hoveredWarning === i}
                   <div
                     use:tooltipPortal={hoveredAnchor}

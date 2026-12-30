@@ -255,11 +255,11 @@
             class="flex-none p-1 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
           >
             {#if t.type === "translate"}
-              <AdjustmentsIcon className="size-3" strokeWidth={2} />
+              <AdjustmentsIcon />
             {:else if t.type === "rotate"}
-              <ArrowCircleIcon className="size-3" strokeWidth={2} />
+              <ArrowCircleIcon />
             {:else}
-              <SwitchIcon className="size-3" strokeWidth={2} />
+              <SwitchIcon />
             {/if}
           </div>
 
@@ -288,7 +288,7 @@
               aria-label="Move transform up"
               class="p-0.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 disabled:opacity-0"
             >
-              <ChevronUpIcon className="size-3" />
+              <ChevronUpIcon className="size-5" />
             </button>
             <button
               onclick={() => moveTransform(i, 1)}
@@ -296,14 +296,14 @@
               aria-label="Move transform down"
               class="p-0.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 disabled:opacity-0"
             >
-              <ChevronDownIcon className="size-3" />
+              <ChevronDownIcon className="size-5" />
             </button>
             <button
               onclick={() => removeTransform(i)}
               aria-label="Remove transform"
               class="p-0.5 text-red-400 hover:text-red-600 ml-1"
             >
-              <TrashIcon className="size-3" />
+              <TrashIcon className="size-5" />
             </button>
           </div>
         </div>

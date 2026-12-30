@@ -132,7 +132,7 @@
       <div class={ui.dialogHeader}>
         <h2 class="{ui.title} flex items-center gap-2">
           <FeedbackIcon
-            className="w-5 h-5 text-emerald-600 dark:text-emerald-400"
+            className="size-5 text-emerald-600 dark:text-emerald-400"
           />
           Report Issue / Feedback / Features
         </h2>
@@ -143,7 +143,7 @@
           class="text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition-colors disabled:opacity-50"
           title="Close dialog"
         >
-          <CloseIcon className="h-5 w-5" />
+          <CloseIcon className="size-5" />
         </button>
       </div>
 
@@ -163,7 +163,7 @@
           <div
             class="mt-2 flex items-start gap-1.5 text-xs text-neutral-500 dark:text-neutral-400"
           >
-            <InfoIcon className="w-4 h-4 flex-shrink-0" />
+            <InfoIcon className="size-4 flex-shrink-0" />
             <p>
               All data is private and no personal information is sent unless you
               explicitly provide it.

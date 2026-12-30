@@ -36,7 +36,7 @@
     onmouseenter={() => hover(true)}
     onmouseleave={() => hover(false)}
   >
-    <LinkIcon className="w-3.5 h-3.5" />
+    <LinkIcon />
     {#if hovered}
       <div
         use:tooltipPortal={anchor ?? null}

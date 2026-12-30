@@ -171,8 +171,7 @@
           aria-label="Close"
         >
           <CloseIcon
-            className="w-5 h-5 text-neutral-500 dark:text-neutral-400"
-            strokeWidth={2}
+            className="size-5 text-neutral-500 dark:text-neutral-400"
           />
         </button>
       </div>

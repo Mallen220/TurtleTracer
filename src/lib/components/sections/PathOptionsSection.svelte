@@ -40,10 +40,9 @@
       aria-controls={id}
     >
       <ChevronDownIcon
-        className="size-3 transition-transform duration-200 {open
+        className="size-5 transition-transform duration-200 {open
           ? 'rotate-0'
           : '-rotate-90'}"
-        strokeWidth={2.5}
       />
       <span class={ui.heading}>Chain Motion</span>
     </button>

@@ -113,7 +113,7 @@
   <td
     class="w-8 px-2 py-2 text-center cursor-grab active:cursor-grabbing text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
   >
-    <EllipsisVerticalIcon className="w-4 h-4 mx-auto" />
+    <EllipsisVerticalIcon className="size-5 mx-auto" />
   </td>
   <td class="px-3 py-2">
     <div class="relative w-full max-w-[160px]">
@@ -144,7 +144,7 @@
           class="absolute right-1 top-1/2 -translate-y-1/2 cursor-help flex items-center justify-center {colors.text}"
           title={badge}
         >
-          <LinkIcon className="w-3.5 h-3.5" />
+          <LinkIcon />
         </div>
       {/if}
     </div>
@@ -158,13 +158,13 @@
       }}
       title="{isLocked ? 'Unlock' : 'Lock'} {noun}"
       aria-label="{isLocked ? 'Unlock' : 'Lock'} {noun}"
-      class="{ui.iconBtnSm.neutral} h-6 w-6"
+      class="{ui.iconBtnSm.neutral} h-7 w-7"
       aria-pressed={isLocked}
     >
       {#if isLocked}
-        <LockIcon className="size-5 stroke-yellow-500" />
+        <LockIcon className="size-5 text-amber-600 dark:text-amber-400" />
       {:else}
-        <UnlockIcon className="size-5 stroke-gray-400" />
+        <UnlockIcon className="size-5" />
       {/if}
     </button>
 
@@ -177,12 +177,12 @@
         }}
         title="Delete {noun}"
         aria-label="Delete {noun}"
-        class="{ui.iconBtnSm.danger} h-6 w-6"
+        class="{ui.iconBtnSm.danger} h-7 w-7"
       >
-        <TrashIcon className="size-4" strokeWidth={2} />
+        <TrashIcon className="size-5" />
       </button>
     {:else}
-      <span class="h-6 w-6" aria-hidden="true"></span>
+      <span class="h-7 w-7" aria-hidden="true"></span>
     {/if}
   </td>
 </tr>

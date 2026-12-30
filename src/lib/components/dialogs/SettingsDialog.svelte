@@ -254,7 +254,6 @@
                 class="{ui.input} w-full pl-9 pr-3"
               />
               <SearchIcon
-                strokeWidth={1.5}
                 className="size-4 absolute left-3 top-2.5 text-neutral-500 dark:text-neutral-400"
               />
             </div>
@@ -269,7 +268,7 @@
                 }}
                 class={ui.navItem(activeTab === tab.id && !searchQuery)}
               >
-                <tab.iconComponent className="size-5" />
+                <tab.iconComponent />
                 {tab.label}
               </button>
             {/each}
@@ -277,7 +276,7 @@
 
           <div class="p-4 border-t border-neutral-200 dark:border-neutral-700">
             <button onclick={handleReset} class="{ui.btn.dangerSoft} w-full">
-              <ArrowCircleIcon className="size-4" />
+              <ArrowCircleIcon />
               Reset Defaults
             </button>
           </div>
@@ -306,7 +305,7 @@
                 title="Close settings"
                 class={ui.iconBtnSm.neutral}
               >
-                <CloseIcon className="size-6" />
+                <CloseIcon className="size-5" />
               </button>
             </div>
           </div>

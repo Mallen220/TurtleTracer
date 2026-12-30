@@ -31,7 +31,7 @@
         title="Add {def.label} After"
         aria-label="Add {def.label} After"
       >
-        <PlusIcon className="size-3" strokeWidth={2} />
+        <PlusIcon />
         {def.label}
       </button>
     {/if}

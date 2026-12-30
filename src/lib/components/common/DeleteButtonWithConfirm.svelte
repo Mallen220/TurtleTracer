@@ -80,7 +80,7 @@
     >
   {:else}
     <div in:fade={{ duration: 150 }} class="flex items-center justify-center">
-      <TrashIcon className="size-4" strokeWidth={2} />
+      <TrashIcon className="size-5" />
     </div>
   {/if}
 </button>

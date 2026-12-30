@@ -12,7 +12,7 @@ const named = (name: string, defaults: Record<string, unknown>) =>
   }) as unknown as Component<Record<string, any>>;
 
 export const ActivityIcon = named("activity", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const AdjustmentsIcon = named("adjustments", {
@@ -20,7 +20,7 @@ export const AdjustmentsIcon = named("adjustments", {
   strokeWidth: 2,
 });
 export const ArrowCircleIcon = named("arrow-circle", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ArrowDownIcon = named("arrow-down", {
@@ -28,72 +28,78 @@ export const ArrowDownIcon = named("arrow-down", {
   strokeWidth: 2,
 });
 export const ArrowRightIcon = named("arrow-right", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ArrowUpIcon = named("arrow-up", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const Bars3Icon = named("menu", { className: "size-4" });
-export const BoxIcon = named("box", { className: "size-6", strokeWidth: 2 });
+export const Bars3Icon = named("menu", { className: "size-4", strokeWidth: 2 });
+export const BoxIcon = named("box", { className: "size-4", strokeWidth: 2 });
 export const CheckIcon = named("check", {
   className: "size-4",
   strokeWidth: 2,
 });
 export const ChevronDownIcon = named("chevron-down", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ChevronLeftIcon = named("chevron-left", {
-  className: "h-5 w-5",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ChevronRightIcon = named("chevron-right", {
-  className: "h-5 w-5",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ChevronUpIcon = named("chevron-up", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ClipboardIcon = named("clipboard", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ClockIcon = named("clock", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const CloseIcon = named("close", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const CloudArrowUpIcon = named("cloud-arrow-up", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const CodeBracketSquareIcon = named("code-bracket-square", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const CodeIcon = named("code", { className: "size-6", strokeWidth: 2 });
+export const CodeIcon = named("code", { className: "size-4", strokeWidth: 2 });
 export const CogIcon = named("settings", {
   className: "size-4",
   strokeWidth: 2,
 });
 export const ContinuousValidationIcon = named("continuous-validation", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const CriticalIcon = named("critical", { className: "size-5" });
-export const DisabledIcon = named("disabled", { className: "size-5" });
+export const CriticalIcon = named("critical", {
+  className: "size-4",
+  strokeWidth: 2,
+});
+export const DisabledIcon = named("disabled", {
+  className: "size-4",
+  strokeWidth: 2,
+});
 export const DiscordIcon = named("discord", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const DocumentIcon = named("document", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const DocumentPlusIcon = named("document-plus", {
@@ -101,167 +107,184 @@ export const DocumentPlusIcon = named("document-plus", {
   strokeWidth: 2,
 });
 export const DownloadIcon = named("download", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const EllipsisHorizontalIcon = named("more-horizontal", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const EllipsisVerticalIcon = named("more-vertical", {
-  className: "w-4 h-4",
-});
-export const ErrorIcon = named("circle-double-alert", { className: "size-5" });
-export const ExportGifIcon = named("export-gif", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const EyeIcon = named("eye", { className: "size-6", strokeWidth: 2 });
+export const ErrorIcon = named("circle-double-alert", {
+  className: "size-4",
+  strokeWidth: 2,
+});
+export const ExportGifIcon = named("export-gif", {
+  className: "size-4",
+  strokeWidth: 2,
+});
+export const EyeIcon = named("eye", { className: "size-4", strokeWidth: 2 });
 export const EyeSlashIcon = named("eye-off", {
   className: "size-4",
   strokeWidth: 2,
 });
 export const FeedbackIcon = named("feedback", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const FolderIcon = named("folder", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const FolderPlusIcon = named("folder-plus", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const FollowRobotIcon = named("follow-robot", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const GithubIcon = named("github", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const GridIcon = named("grid", { className: "size-6", strokeWidth: 2 });
-export const InfoIcon = named("info", { className: "size-5", strokeWidth: 2 });
-export const KeyboardIcon = named("keyboard", { className: "size-5" });
-export const LinkIcon = named("link", {
-  className: "w-6 h-6",
-  strokeWidth: 1.5,
+export const GridIcon = named("grid", { className: "size-4", strokeWidth: 2 });
+export const InfoIcon = named("info", { className: "size-4", strokeWidth: 2 });
+export const KeyboardIcon = named("keyboard", {
+  className: "size-4",
+  strokeWidth: 2,
 });
-export const ListIcon = named("list", { className: "size-6", strokeWidth: 2 });
-export const LockIcon = named("lock", { className: "size-6", strokeWidth: 2 });
+export const LinkIcon = named("link", { className: "size-4", strokeWidth: 2 });
+export const ListIcon = named("list", { className: "size-4", strokeWidth: 2 });
+export const LockIcon = named("lock", { className: "size-4", strokeWidth: 2 });
 export const LogOutIcon = named("log-out", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const MagnetIcon = named("magnet", { className: "size-6" });
-export const MailIcon = named("mail", { className: "size-6", strokeWidth: 2 });
+export const MagnetIcon = named("magnet", {
+  className: "size-4",
+  strokeWidth: 2,
+});
+export const MailIcon = named("mail", { className: "size-4", strokeWidth: 2 });
 export const MapPinIcon = named("map-pin", {
-  className: "size-6",
-  strokeWidth: 1.5,
+  className: "size-4",
+  strokeWidth: 2,
 });
 export const MicrosoftStoreIcon = named("microsoft-store", {
-  className: "w-6 h-6",
-});
-export const MinusCircleIcon = named("circle-minus", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const MinusIcon = named("minus", { className: "size-6" });
+export const MinusCircleIcon = named("circle-minus", {
+  className: "size-4",
+  strokeWidth: 2,
+});
+export const MinusIcon = named("minus", {
+  className: "size-4",
+  strokeWidth: 2,
+});
 export const OnionSkinCurrentPathIcon = named("onion-skin-current-path", {
   className: "size-4",
   strokeWidth: 2,
   isActive: false,
 });
 export const OnionSkinIcon = named("onion-skin", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const PathTabIcon = named("path-tab", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const PauseIcon = named("pause", {
   className: "size-4",
   strokeWidth: 2,
 });
-export const PenIcon = named("pencil", { className: "size-6", strokeWidth: 2 });
+export const PenIcon = named("pencil", { className: "size-4", strokeWidth: 2 });
 export const PhotoIcon = named("photo", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const PieSliceIcon = named("pie-slice", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const PlayIcon = named("play", { className: "size-6", strokeWidth: 2 });
+export const PlayIcon = named("play", { className: "size-4", strokeWidth: 2 });
 export const PlusCircleIcon = named("circle-plus", {
   className: "size-4",
   strokeWidth: 2,
 });
-export const PlusIcon = named("plus", { className: "size-6", strokeWidth: 2 });
+export const PlusIcon = named("plus", { className: "size-4", strokeWidth: 2 });
 export const PresentationModeIcon = named("presentation-mode", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ProtractorIcon = named("protractor", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const PuzzleIcon = named("puzzle", { className: "" });
+export const PuzzleIcon = named("puzzle", {
+  className: "size-4",
+  strokeWidth: 2,
+});
 export const QuestionMarkIcon = named("help", {
-  className: "size-3",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const RedoIcon = named("redo", { className: "size-6", strokeWidth: 2 });
+export const RedoIcon = named("redo", { className: "size-4", strokeWidth: 2 });
 export const ResetZoomIcon = named("reset-zoom", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const RestrictDraggingToFieldIcon = named("restrict-dragging-to-field", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const RobotPlaceholderIcon = named("robot-placeholder", {
-  className: "",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const RocketIcon = named("rocket", { className: "size-6" });
+export const RocketIcon = named("rocket", {
+  className: "size-4",
+  strokeWidth: 2,
+});
 export const RotateCcwIcon = named("rotate-ccw", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const RulerIcon = named("ruler", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const SaveIcon = named("save", { className: "size-5", strokeWidth: 2 });
+export const SaveIcon = named("save", { className: "size-4", strokeWidth: 2 });
 export const ScissorsIcon = named("scissors", {
   className: "size-4",
   strokeWidth: 2,
 });
 export const SearchIcon = named("search", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ServerStackIcon = named("server-stack", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ShowFakeHeadingArrowIcon = named("show-fake-heading-arrow", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ShowRobotIcon = named("show-robot", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ShowTelemetryTabIcon = named("show-telemetry-tab", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const SidebarBottomIcon = named("sidebar-bottom", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const SidebarCollapseIcon = named("sidebar-collapse", {
@@ -269,7 +292,7 @@ export const SidebarCollapseIcon = named("sidebar-collapse", {
   strokeWidth: 2,
 });
 export const SidebarLeftIcon = named("sidebar-left", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const SkipToEndIcon = named("skip-to-end", {
@@ -281,25 +304,28 @@ export const SkipToStartIcon = named("skip-to-start", {
   strokeWidth: 2,
 });
 export const SmartSnappingIcon = named("smart-snapping", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const SortNameIcon = named("sort-name", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const SpinnerIcon = named("spinner", { className: "size-6" });
+export const SpinnerIcon = named("spinner", {
+  className: "size-4",
+  strokeWidth: 2,
+});
 export const SquareIcon = named("square", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const StarIcon = named("star", { className: "size-6", strokeWidth: 2 });
+export const StarIcon = named("star", { className: "size-4", strokeWidth: 2 });
 export const StatsIcon = named("stats", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const SuccessIcon = named("circle-check", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const SwitchIcon = named("switch", {
@@ -307,42 +333,48 @@ export const SwitchIcon = named("switch", {
   strokeWidth: 2,
 });
 export const TableTabIcon = named("table-tab", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const TerminalIcon = named("terminal", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const TrashIcon = named("trash", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const TriangleWarningIcon = named("warning", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const UndoIcon = named("undo", { className: "size-6", strokeWidth: 2 });
+export const UndoIcon = named("undo", { className: "size-4", strokeWidth: 2 });
 export const UnlockIcon = named("unlock", {
   className: "size-4",
   strokeWidth: 2,
 });
 export const UploadIcon = named("upload", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const ValidIcon = named("valid", { className: "size-5" });
+export const ValidIcon = named("valid", {
+  className: "size-4",
+  strokeWidth: 2,
+});
 export const ValidateFieldBoundariesIcon = named("validate-field-boundaries", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
 export const ViewListIcon = named("view-list", {
-  className: "size-5",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const WarningIcon = named("warning", { className: "size-5" });
+export const WarningIcon = named("warning", {
+  className: "size-4",
+  strokeWidth: 2,
+});
 export const WrenchIcon = named("wrench", {
-  className: "size-6",
+  className: "size-4",
   strokeWidth: 2,
 });
-export const ZapIcon = named("zap", { className: "size-6", strokeWidth: 2 });
+export const ZapIcon = named("zap", { className: "size-4", strokeWidth: 2 });

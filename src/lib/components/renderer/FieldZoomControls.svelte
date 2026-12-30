@@ -52,9 +52,9 @@
           title={isDiffMode ? "Exit Diff Mode" : "Compare with Saved"}
         >
           {#if isLoadingDiff}
-            <SpinnerIcon className="animate-spin w-4 h-4" />
+            <SpinnerIcon className="size-5 animate-spin" />
           {:else}
-            <DocumentIcon className="w-4 h-4" />
+            <DocumentIcon className="size-5" />
           {/if}
         </button>
         {#if !lockFieldView}
@@ -68,7 +68,7 @@
           aria-label="Zoom in"
           title="Zoom In (Cmd/Ctrl + +)"
         >
-          <PlusIcon className="w-4 h-4" />
+          <PlusIcon className="size-5" />
         </button>
         <button
           class="{ui.iconBtnSm.neutral} w-7 h-7"
@@ -76,7 +76,7 @@
           aria-label="Zoom out"
           title="Zoom Out (Cmd/Ctrl + -)"
         >
-          <MinusIcon className="w-4 h-4" />
+          <MinusIcon className="size-5" />
         </button>
         <button
           class="{ui.iconBtnSm.neutral} w-7 h-7"
@@ -84,7 +84,7 @@
           aria-label="Reset zoom"
           title="Reset Zoom (Cmd/Ctrl + 0)"
         >
-          <ResetZoomIcon className="w-4 h-4" />
+          <ResetZoomIcon className="size-5" />
         </button>
       {/if}
     </div>
@@ -104,7 +104,7 @@
           aria-label="Zoom in"
           title="Zoom In"
         >
-          <PlusIcon className="w-5 h-5" />
+          <PlusIcon className="size-5" />
         </button>
         <button
           class="{ui.iconBtnSm.neutral} w-8 h-8"
@@ -112,7 +112,7 @@
           aria-label="Zoom out"
           title="Zoom Out"
         >
-          <MinusIcon className="w-5 h-5" />
+          <MinusIcon className="size-5" />
         </button>
         <button
           class="{ui.iconBtnSm.neutral} w-8 h-8"
@@ -120,7 +120,7 @@
           aria-label="Reset zoom"
           title="Reset Zoom"
         >
-          <ResetZoomIcon className="w-5 h-5" />
+          <ResetZoomIcon className="size-5" />
         </button>
         <div class="h-px bg-neutral-200 dark:bg-neutral-700 my-0.5"></div>
       {/if}
@@ -130,7 +130,7 @@
         aria-label="Exit Presentation Mode"
         title="Exit Presentation Mode (Alt+P)"
       >
-        <LogOutIcon className="w-5 h-5" />
+        <LogOutIcon className="size-5" />
       </button>
     </div>
   </div>

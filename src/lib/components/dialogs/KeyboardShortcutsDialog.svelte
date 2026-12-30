@@ -338,7 +338,7 @@
             <div
               class="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-md text-indigo-600 dark:text-indigo-400"
             >
-              <InfoIcon className="size-6" />
+              <InfoIcon className="size-5" />
             </div>
             <div>
               <h2
@@ -357,14 +357,14 @@
             class={ui.iconBtn.neutral}
             aria-label="Close dialog"
           >
-            <CloseIcon className="size-6" />
+            <CloseIcon className="size-5" />
           </button>
         </div>
 
         <div class="flex gap-4">
           <div class="relative flex-1">
             <SearchIcon
-              className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-neutral-500 dark:text-neutral-400"
+              className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400"
             />
             <input
               type="text"
@@ -397,7 +397,7 @@
         {:else}
           {#if duplicateKeys.length > 0}
             <div class="{ui.alert.warning} mb-4 flex items-center gap-2">
-              <TriangleWarningIcon className="size-4 shrink-0" />
+              <TriangleWarningIcon className="size-5 shrink-0" />
               <strong class="font-bold">Duplicate keybindings detected:</strong>
               {#each duplicateKeys as [k, arr], idx}
                 <span class="font-medium">{k}</span>
@@ -447,7 +447,7 @@
                           class="text-xs text-neutral-500 dark:text-neutral-400 hover:text-red-500 transition-colors"
                           title="Reset to default"
                         >
-                          <ArrowCircleIcon className="size-4" strokeWidth={2} />
+                          <ArrowCircleIcon className="size-5" />
                         </button>
                       {/if}
 
@@ -514,7 +514,7 @@
           <div
             class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"
           >
-            <InfoIcon className="size-4" />
+            <InfoIcon />
             <span
               >Click a keybinding to record a new one. Press <kbd
                 class="font-mono bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 px-1 rounded"
