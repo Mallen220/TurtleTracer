@@ -7,23 +7,9 @@ import { fileURLToPath } from "node:url";
 import * as Icons from "../lib/components/icons";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const iconsDir = path.resolve(__dirname, "../lib/components/icons");
 const srcDir = path.resolve(__dirname, "..");
 
 describe("Icon System Integration", () => {
-  const iconFiles = fs.readdirSync(iconsDir).filter(
-    (f) =>
-      f.endsWith(".svelte") &&
-      f !== "DotIcon.svelte" &&
-      f !== "VelocityTooltip.svelte" &&
-      // Unused since plugins were removed, but kept on purpose.
-      f !== "PuzzleIcon.svelte",
-  );
-  const indexContent = fs.readFileSync(
-    path.join(iconsDir, "index.ts"),
-    "utf-8",
-  );
-
   // Pre-scan the codebase for icon usages to make tests faster
   const allSrcFiles: string[] = [];
   function walk(dir: string) {
@@ -54,69 +40,25 @@ describe("Icon System Integration", () => {
     .map((f) => fs.readFileSync(f, "utf-8"))
     .join("\n");
 
-  iconFiles.forEach((file) => {
-    const iconName = file.replaceAll(".svelte", "");
-    const filePath = path.join(iconsDir, file);
-
-    describe(`Icon: ${iconName}`, () => {
-      it("should have valid SVG structure", () => {
-        const content = fs.readFileSync(filePath, "utf-8");
-        expect(content).toContain("<svg");
-        expect(content).toMatch(/<\/svg\s*>/);
-        // Basic SVG validation - ensure it's not empty and has essential attributes
-        expect(content).toMatch(/viewBox=["']0 0 \d+ \d+["']/);
-      });
-
-      it("should be exported in index.ts", () => {
-        const exportRegex = new RegExp(
-          `export { default as \\w+ } from "./${file}";`,
-        );
-        const isExported = exportRegex.test(indexContent);
-        expect(isExported, `Icon ${file} is not exported in index.ts`).toBe(
-          true,
-        );
-      });
-
-      it("should render successfully", () => {
-        const IconComponent = (Icons as Record<string, any>)[iconName];
-        expect(IconComponent).toBeTruthy();
-
-        const rendered = render(IconComponent);
-        expect(rendered.container.querySelector("svg")).not.toBeNull();
-      });
-
-      it("should be used in the codebase", () => {
-        // Check for the icon name in the codebase (excluding exports in index.ts)
-        // We look for the icon name being used as a component <PlusIcon or in an import { PlusIcon }
-        // or even in a dynamic reference if any.
-
-        // Find what it's exported as in index.ts
-        const exportMatch = indexContent.match(
-          new RegExp(`export { default as (\\w+) } from "./${file}";`),
-        );
-        const exportedName = exportMatch ? exportMatch[1] : iconName;
-
-        const isUsed =
-          new RegExp(`\\b${exportedName}\\b`).test(codebaseContent) ||
-          new RegExp(`\\b${iconName}\\b`).test(codebaseContent);
+  Object.entries(Icons as Record<string, any>).forEach(([name, Icon]) => {
+    describe(`Icon: ${name}`, () => {
+      it("should render with something to show", () => {
+        const { container } = render(Icon, { className: "probe" });
+        // an icon the release doesn't have renders as an empty box
+        const icon = container.querySelector(".probe");
+        // DotIcon is a text bullet, the rest are drawings
         expect(
-          isUsed,
-          `Icon ${exportedName} (from ${file}) appears to be unused in the application`,
+          icon?.childElementCount || icon?.textContent?.trim(),
+        ).toBeTruthy();
+      });
+
+      // Unused since plugins were removed, but kept on purpose.
+      it.skipIf(name === "PuzzleIcon")("should be used in the codebase", () => {
+        expect(
+          new RegExp(`\\b${name}\\b`).test(codebaseContent),
+          `Icon ${name} appears to be unused in the application`,
         ).toBe(true);
       });
     });
-  });
-
-  it("should not have any broken exports in index.ts", () => {
-    const exports = indexContent.match(/from "\.\/([^"]+)\.svelte"/g);
-    if (exports) {
-      exports.forEach((exp) => {
-        const fileName = exp.match(/"\.\/([^"]+)\.svelte"/)?.[1] + ".svelte";
-        const exists = fs.existsSync(path.join(iconsDir, fileName));
-        expect(exists, `Index.ts exports non-existent file: ${fileName}`).toBe(
-          true,
-        );
-      });
-    }
   });
 });

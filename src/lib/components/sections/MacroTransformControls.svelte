@@ -3,7 +3,7 @@
   import { slide } from "svelte/transition";
   import type { SequenceMacroItem, Transformation } from "../../../types";
   import {
-    ArrowsPointingOutIcon,
+    AdjustmentsIcon,
     ArrowCircleIcon,
     SwitchIcon,
     ChevronUpIcon,
@@ -255,7 +255,7 @@
             class="flex-none p-1 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
           >
             {#if t.type === "translate"}
-              <ArrowsPointingOutIcon className="size-3" strokeWidth={2} />
+              <AdjustmentsIcon className="size-3" strokeWidth={2} />
             {:else if t.type === "rotate"}
               <ArrowCircleIcon className="size-3" strokeWidth={2} />
             {:else}

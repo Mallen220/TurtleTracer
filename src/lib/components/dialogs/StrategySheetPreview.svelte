@@ -20,9 +20,9 @@
   import {
     CloseIcon,
     DocumentIcon,
-    ArrowDownTrayIcon,
+    DownloadIcon,
     SidebarLeftIcon,
-    SidebarHiddenIcon,
+    SquareIcon,
   } from "../icons";
   import ExportCycleActions from "./ExportCycleActions.svelte";
   import ExportFileLabel from "./ExportFileLabel.svelte";
@@ -646,7 +646,7 @@
               Print
             </button>
             <button onclick={handleDownloadPdf} class={ui.btn.primary}>
-              <ArrowDownTrayIcon className="size-4" />
+              <DownloadIcon className="size-4" />
               Download PDF
             </button>
           {/if}
@@ -685,7 +685,7 @@
               {#if showOptions}
                 <SidebarLeftIcon className="size-5" />
               {:else}
-                <SidebarHiddenIcon className="size-5" />
+                <SquareIcon className="size-5" />
               {/if}
             </button>
           </div>

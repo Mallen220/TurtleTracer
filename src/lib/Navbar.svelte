@@ -11,20 +11,21 @@
     showStrategySheet,
     gitStatusStore,
   } from "../stores";
-  import { GithubIcon, SaveIcon } from "./components/icons";
-  import GitHubCommitDialog from "./components/github/GitHubCommitDialog.svelte";
-  import JavaFollowStatus from "./components/JavaFollowStatus.svelte";
-  import { followedJava } from "./javaFollow";
-  import { getShortcutFromSettings, isBrowser } from "../utils";
   import {
+    GithubIcon,
+    SaveIcon,
     ChevronUpIcon,
     PenIcon,
     PlusIcon,
     ValidIcon,
     SidebarLeftIcon,
     SidebarBottomIcon,
-    SidebarHiddenIcon,
+    SquareIcon,
   } from "./components/icons";
+  import GitHubCommitDialog from "./components/github/GitHubCommitDialog.svelte";
+  import JavaFollowStatus from "./components/JavaFollowStatus.svelte";
+  import { followedJava } from "./javaFollow";
+  import { getShortcutFromSettings, isBrowser } from "../utils";
   import { formatDisplayDistance } from "../utils/coordinates";
   import {
     isGitHubPath,
@@ -472,7 +473,7 @@
         <SidebarBottomIcon className="size-5" />
       {:else}
         <!-- Hidden: Empty Box -->
-        <SidebarHiddenIcon className="size-5" />
+        <SquareIcon className="size-5" />
       {/if}
     </button>
   </div>

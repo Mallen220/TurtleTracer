@@ -11,10 +11,12 @@
   import { settingsStore } from "../../projectStore";
   import { toUser, toField } from "../../../utils/coordinates";
   import type { Line } from "../../../types/index";
-  import ChevronDownIcon from "../icons/ChevronDownIcon.svelte";
-  import ChevronUpIcon from "../icons/ChevronUpIcon.svelte";
-  import PlusIcon from "../icons/PlusIcon.svelte";
-  import ViewListIcon from "../icons/ViewListIcon.svelte";
+  import {
+    ChevronDownIcon,
+    ChevronUpIcon,
+    PlusIcon,
+    ViewListIcon,
+  } from "../icons";
   import {
     reorderSequence,
     getClosestTarget,

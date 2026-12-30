@@ -9,7 +9,7 @@
   import CodeTab from "./components/tabs/CodeTab.svelte";
   import {
     PathTabIcon,
-    FieldTabIcon,
+    GridIcon,
     TableTabIcon,
     ZapIcon,
     CodeIcon,
@@ -34,7 +34,7 @@
       id: "field",
       label: "Field",
       component: FieldTab,
-      iconComponent: FieldTabIcon,
+      iconComponent: GridIcon,
     },
     {
       id: "table",

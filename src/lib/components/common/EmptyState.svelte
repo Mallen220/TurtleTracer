@@ -1,6 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
-  import DocumentIcon from "../icons/DocumentIcon.svelte";
+  import { DocumentIcon } from "../icons";
 
   interface Props {
     title: string;

@@ -85,12 +85,12 @@
   } from "./components/filemanager/fileSelection";
   import {
     FolderIcon,
-    CloudArrowDownIcon,
+    CloudArrowUpIcon,
     CloseIcon,
     PlusIcon,
     DocumentIcon,
     FolderPlusIcon,
-    ArrowDownTrayIcon,
+    UploadIcon,
     CodeBracketSquareIcon,
     EyeIcon,
     ServerStackIcon,
@@ -1098,7 +1098,7 @@
       <div
         class="bg-white dark:bg-neutral-800 p-8 rounded-md shadow-2xl flex flex-col items-center border-4 border-dashed border-emerald-500 animate-pulse"
       >
-        <CloudArrowDownIcon
+        <CloudArrowUpIcon
           className="h-16 w-16 text-emerald-600 dark:text-emerald-400 mb-4"
         />
         <h2
@@ -1318,7 +1318,7 @@
               }}
               class={ui.menuItem}
             >
-              <ArrowDownTrayIcon className="size-4 text-emerald-500" />
+              <UploadIcon className="size-4 text-emerald-500" />
               Import File
             </button>
 

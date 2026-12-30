@@ -45,12 +45,8 @@
   import { tick } from "svelte";
   import { derived } from "svelte/store";
   import { tooltipPortal } from "../actions/portal";
-  import TrashIcon from "./icons/TrashIcon.svelte";
-  import ColorPicker from "./tools/ColorPicker.svelte";
-  import SearchableDropdown from "./common/SearchableDropdown.svelte";
-  import LinkBadge from "./common/LinkBadge.svelte";
-  import ContextMenu from "./tools/ContextMenu.svelte";
   import {
+    TrashIcon,
     ClockIcon,
     ArrowCircleIcon,
     PlusIcon,
@@ -64,6 +60,10 @@
     InfoIcon,
     LinkIcon,
   } from "./icons";
+  import ColorPicker from "./tools/ColorPicker.svelte";
+  import SearchableDropdown from "./common/SearchableDropdown.svelte";
+  import LinkBadge from "./common/LinkBadge.svelte";
+  import ContextMenu from "./tools/ContextMenu.svelte";
   import { renumberDefaultPathNames } from "../../utils/nameGenerator";
   import { pathReferenceProblems } from "../../utils/pathReferences";
   import {

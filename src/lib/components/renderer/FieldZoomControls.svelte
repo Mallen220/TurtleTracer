@@ -6,7 +6,7 @@
     PlusIcon,
     MinusIcon,
     ResetZoomIcon,
-    ExitPresentationModeIcon,
+    LogOutIcon,
   } from "../icons";
   import { ui } from "../../ui";
 
@@ -130,7 +130,7 @@
         aria-label="Exit Presentation Mode"
         title="Exit Presentation Mode (Alt+P)"
       >
-        <ExitPresentationModeIcon className="w-5 h-5" />
+        <LogOutIcon className="w-5 h-5" />
       </button>
     </div>
   </div>

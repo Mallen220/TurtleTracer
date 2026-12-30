@@ -6,16 +6,10 @@
   import { snapToGrid, gridSize } from "../../../stores";
   import { settingsStore, shapesStore } from "../../projectStore";
   import { toUser, toField } from "../../../utils/coordinates";
-  import TrashIcon from "../icons/TrashIcon.svelte";
-  import SaveIcon from "../icons/SaveIcon.svelte";
-  import SectionHeader from "../common/SectionHeader.svelte";
-  import EmptyState from "../common/EmptyState.svelte";
-  import ColorPicker from "../tools/ColorPicker.svelte";
-  import SaveNameDialog from "../dialogs/SaveNameDialog.svelte";
-  import DeleteButtonWithConfirm from "../common/DeleteButtonWithConfirm.svelte";
-  import type { Shape, ObstaclePreset } from "../../../types/index";
   import {
-    ArrowDownTrayIcon,
+    TrashIcon,
+    SaveIcon,
+    UploadIcon,
     BoxIcon,
     ChevronRightIcon,
     EyeIcon,
@@ -24,6 +18,12 @@
     UnlockIcon,
     PlusIcon,
   } from "../icons";
+  import SectionHeader from "../common/SectionHeader.svelte";
+  import EmptyState from "../common/EmptyState.svelte";
+  import ColorPicker from "../tools/ColorPicker.svelte";
+  import SaveNameDialog from "../dialogs/SaveNameDialog.svelte";
+  import DeleteButtonWithConfirm from "../common/DeleteButtonWithConfirm.svelte";
+  import type { Shape, ObstaclePreset } from "../../../types/index";
   import { ui } from "../../ui";
 
   interface Props {
@@ -201,7 +201,7 @@
           aria-label="Load Selected Preset"
           class="{ui.iconBtnSm.neutral} h-7 w-7"
         >
-          <ArrowDownTrayIcon className="size-4" />
+          <UploadIcon className="size-4" />
         </button>
 
         <button

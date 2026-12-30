@@ -10,8 +10,7 @@
   import { notification } from "../../../stores";
   import { robotProfilesStore } from "../../../lib/projectStore";
   import DeleteButtonWithConfirm from "../common/DeleteButtonWithConfirm.svelte";
-  import SaveIcon from "../icons/SaveIcon.svelte";
-  import DownloadIcon from "../icons/DownloadIcon.svelte";
+  import { SaveIcon, DownloadIcon } from "../icons";
   import { fade } from "svelte/transition";
   import { ui } from "../../ui";
 

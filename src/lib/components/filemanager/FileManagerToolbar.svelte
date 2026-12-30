@@ -5,7 +5,7 @@
     SortNameIcon,
     ClockIcon,
     ViewListIcon,
-    ViewGridIcon,
+    Bars3Icon,
     CodeBracketSquareIcon,
   } from "../icons";
   import { ui } from "../../ui";
@@ -95,7 +95,7 @@
       {#if viewMode === "list"}
         <ViewListIcon className="size-5" strokeWidth={2} />
       {:else}
-        <ViewGridIcon className="size-5" strokeWidth={2} />
+        <Bars3Icon className="size-5" strokeWidth={2} />
       {/if}
     </button>
   </div>

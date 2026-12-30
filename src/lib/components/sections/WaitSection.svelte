@@ -13,7 +13,7 @@
     otherStepNames,
     linkedStepNote,
   } from "../../../utils/pointLinking";
-  import ClockIcon from "../icons/ClockIcon.svelte";
+  import { ClockIcon } from "../icons";
   import { ui } from "../../ui";
 
   interface Props {

@@ -10,12 +10,10 @@
     TimePrediction,
     TimelineEvent,
   } from "../../types";
-  import TrashIcon from "./icons/TrashIcon.svelte";
-  import ZapIcon from "./icons/ZapIcon.svelte";
+  import { TrashIcon, ZapIcon, DotIcon } from "./icons";
   import SectionHeader from "./common/SectionHeader.svelte";
   import EmptyState from "./common/EmptyState.svelte";
   import { hoveredMarkerId, diskEventNamesStore } from "../../stores";
-  import { DotIcon } from "./icons";
   import SearchableDropdown from "./common/SearchableDropdown.svelte";
   import {
     findClosestT,

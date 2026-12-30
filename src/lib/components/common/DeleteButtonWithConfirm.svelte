@@ -1,6 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
-  import TrashIcon from "../icons/TrashIcon.svelte";
+  import { TrashIcon } from "../icons";
   import { onDestroy } from "svelte";
   import { fade } from "svelte/transition";
 

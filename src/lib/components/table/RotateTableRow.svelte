@@ -4,7 +4,7 @@
   import { focusOnRequest } from "../../actions/focusOnRequest";
   import type { SequenceRotateItem } from "../../../types";
   import type { StepRowProps } from "./stepRowProps";
-  import TriangleWarningIcon from "../icons/TriangleWarningIcon.svelte";
+  import { TriangleWarningIcon } from "../icons";
   import { otherStepNames, linkedStepNote } from "../../../utils/pointLinking";
   import { transformAngle } from "../../../utils/math";
 

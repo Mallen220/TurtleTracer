@@ -69,7 +69,7 @@
     { id: "general", label: "General", iconComponent: ICONS.CogIcon },
     { id: "robot", label: "Robot", iconComponent: ICONS.ShowRobotIcon },
     { id: "motion", label: "Motion", iconComponent: ICONS.ZapIcon },
-    { id: "field", label: "Field", iconComponent: ICONS.FieldTabIcon },
+    { id: "field", label: "Field", iconComponent: ICONS.GridIcon },
     { id: "interface", label: "Interface", iconComponent: ICONS.PenIcon },
     {
       id: "sidebar",

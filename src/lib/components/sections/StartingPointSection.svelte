@@ -14,10 +14,7 @@
   import HeadingControls from "../HeadingControls.svelte";
 
   import CollapseAllButton from "../tools/CollapseAllButton.svelte";
-  import LockIcon from "../icons/LockIcon.svelte";
-  import MapPinIcon from "../icons/MapPinIcon.svelte";
-  import PlusIcon from "../icons/PlusIcon.svelte";
-  import UnlockIcon from "../icons/UnlockIcon.svelte";
+  import { LockIcon, MapPinIcon, PlusIcon, UnlockIcon } from "../icons";
   import { ui } from "../../ui";
 
   interface Props {

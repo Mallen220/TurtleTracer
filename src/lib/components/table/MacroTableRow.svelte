@@ -3,7 +3,7 @@
   import StepTableRow from "./StepTableRow.svelte";
   import type { SequenceMacroItem } from "../../../types";
   import type { StepRowProps } from "./stepRowProps";
-  import LinkIcon from "../icons/LinkIcon.svelte";
+  import { LinkIcon } from "../icons";
 
   interface Props extends StepRowProps<SequenceMacroItem> {
     /** Turns the macro's steps into ordinary, editable steps. */

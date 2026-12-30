@@ -6,11 +6,13 @@
     forceShowValidation,
   } from "../../../stores";
   import { settingsStore } from "../../projectStore";
-  import ValidIcon from "../icons/ValidIcon.svelte";
-  import WarningIcon from "../icons/WarningIcon.svelte";
-  import ErrorIcon from "../icons/ErrorIcon.svelte";
-  import CriticalIcon from "../icons/CriticalIcon.svelte";
-  import DisabledIcon from "../icons/DisabledIcon.svelte";
+  import {
+    ValidIcon,
+    WarningIcon,
+    ErrorIcon,
+    CriticalIcon,
+    DisabledIcon,
+  } from "../icons";
   import { ui } from "../../ui";
 
   let isHovering = $state(false);

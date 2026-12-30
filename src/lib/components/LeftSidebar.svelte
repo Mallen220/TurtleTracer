@@ -11,7 +11,7 @@
     RulerIcon,
     GridIcon,
     OnionSkinIcon,
-    VelocityHeatmapIcon,
+    ActivityIcon,
     LockIcon,
     UnlockIcon,
     OnionSkinCurrentPathIcon,
@@ -280,7 +280,7 @@
         };
       case "velocityHeatmap":
         return {
-          icon: VelocityHeatmapIcon,
+          icon: ActivityIcon,
           title: "Toggle Velocity Heatmap",
           "aria-label": "Toggle Velocity Heatmap",
           active: !!settings.showVelocityHeatmap,

@@ -14,7 +14,7 @@
   const showUpdateAvailableDialog = _showUpdateAvailableDialog;
   import MarkdownIt from "markdown-it";
   import DOMPurify from "dompurify";
-  import { CloseIcon, ArrowDownTrayIcon, MicrosoftStoreIcon } from "../icons";
+  import { CloseIcon, DownloadIcon, MicrosoftStoreIcon } from "../icons";
   import LoadingSpinner from "../common/LoadingSpinner.svelte";
   import { ui } from "../../ui";
 
@@ -227,7 +227,7 @@
 
         <div class="flex flex-col gap-3 pt-2">
           <button onclick={handleDownload} class="{ui.btn.primary} w-full">
-            <ArrowDownTrayIcon className="w-5 h-5" />
+            <DownloadIcon className="w-5 h-5" />
             Download & Install
           </button>
 

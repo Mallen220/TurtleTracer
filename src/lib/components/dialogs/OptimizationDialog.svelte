@@ -11,7 +11,6 @@
   import {
     LockIcon,
     SpinnerIcon,
-    ChevronRightSolidIcon,
     PlayIcon,
     TriangleWarningIcon,
   } from "../icons/index";
@@ -305,7 +304,7 @@
         <summary
           class="cursor-pointer font-medium hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors list-none appearance-none [&::-webkit-details-marker]:hidden flex items-center gap-1"
         >
-          <ChevronRightSolidIcon
+          <PlayIcon
             className="size-3 transition-transform group-open:rotate-90 text-neutral-500 dark:text-neutral-400"
           />
           About Path Optimization
@@ -328,7 +327,7 @@
             class="flex justify-between items-center cursor-pointer list-none appearance-none [&::-webkit-details-marker]:hidden"
           >
             <div class="flex items-center gap-1">
-              <ChevronRightSolidIcon
+              <PlayIcon
                 className="size-3 transition-transform group-open:rotate-90 text-neutral-500 dark:text-neutral-400"
               />
               <span

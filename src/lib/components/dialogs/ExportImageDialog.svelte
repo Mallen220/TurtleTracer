@@ -12,7 +12,7 @@
   import type { Settings } from "../../../types";
   import { DEFAULT_FIELD_MAP } from "../../../config";
   import { fieldZoom, fieldPan } from "../../../stores";
-  import { CloseIcon, SpinnerIcon, ArrowDownTrayIcon } from "../icons";
+  import { CloseIcon, SpinnerIcon, DownloadIcon } from "../icons";
   import ExportCycleActions from "./ExportCycleActions.svelte";
   import ExportFileLabel from "./ExportFileLabel.svelte";
   import { exportCycle } from "../../../stores";
@@ -350,7 +350,7 @@
             onclick={downloadImage}
             disabled={status === "generating" || !previewUrl}
           >
-            <ArrowDownTrayIcon className="w-4 h-4" strokeWidth={1.5} />
+            <DownloadIcon className="w-4 h-4" strokeWidth={1.5} />
             Download / Save
           </button>
         {/if}

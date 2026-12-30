@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import ChevronDownIcon from "../icons/ChevronDownIcon.svelte";
+  import { ChevronDownIcon } from "../icons";
   import { ui } from "../../ui";
 
   interface Props {

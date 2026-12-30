@@ -1,7 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
   import { settingsStore } from "../../projectStore";
-  import ArrowRightIcon from "../icons/ArrowRightIcon.svelte";
+  import { ArrowRightIcon } from "../icons";
 
   interface Props {
     degrees?: number;

@@ -6,7 +6,7 @@
   import { floatingMenu } from "../../actions/floatingMenu";
   import {
     ArrowRightIcon,
-    ArrowDownTrayIcon,
+    UploadIcon,
     PenIcon,
     DocumentIcon,
     ArrowCircleIcon,
@@ -153,7 +153,7 @@
 
   {#if !isDirectory}
     <button onclick={() => onaction?.("save-to")} class={ui.menuItem}>
-      <ArrowDownTrayIcon className="size-4" />
+      <UploadIcon className="size-4" />
       Save Current to File
       {#if many}<span
           class="ml-auto truncate max-w-[80px] text-xs font-normal text-neutral-400"
@@ -207,7 +207,7 @@
         onclick={() => (exportOpen = !exportOpen)}
         onkeydown={onExportKey}
       >
-        <ArrowDownTrayIcon className="size-4" />
+        <UploadIcon className="size-4" />
         Export{all}
         <ChevronRightIcon className="size-4 ml-auto" />
       </button>

@@ -46,7 +46,7 @@
   import { pathReferenceProblems } from "../../../utils/pathReferences";
   import PathActionButtons from "./PathActionButtons.svelte";
   import DebugPanel from "../common/DebugPanel.svelte";
-  import MapPinIcon from "../icons/MapPinIcon.svelte";
+  import { MapPinIcon } from "../icons";
 
   interface Props {
     startPoint: Point;

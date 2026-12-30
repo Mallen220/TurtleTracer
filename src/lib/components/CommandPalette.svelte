@@ -4,9 +4,7 @@
   import { cubicInOut } from "svelte/easing";
   import { onMount } from "svelte";
   import type { CommandPaletteCommand } from "../../types";
-  import SearchIcon from "./icons/SearchIcon.svelte";
-  import ArrowUpIcon from "./icons/ArrowUpIcon.svelte";
-  import ArrowDownIcon from "./icons/ArrowDownIcon.svelte";
+  import { SearchIcon, ArrowUpIcon, ArrowDownIcon } from "./icons";
   import { ui } from "../ui";
   import { preferredShortcut } from "../../utils/shortcuts";
 

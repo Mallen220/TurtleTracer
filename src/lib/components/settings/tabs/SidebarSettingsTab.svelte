@@ -431,7 +431,7 @@
             class={ui.btnSm.dangerSoft}
             disabled={!isSidebarLayoutModified && !hasCustomSidebarTools}
           >
-            <ICONS.ResetIcon className="size-4" />
+            <ICONS.RotateCcwIcon className="size-4" />
             Reset Sidebar
           </button>
         </div>
