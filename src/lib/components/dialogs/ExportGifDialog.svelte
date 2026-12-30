@@ -361,7 +361,7 @@
           onclick={close}
           aria-label="Close"
         >
-          <CloseIcon className="w-6 h-6" />
+          <CloseIcon className="size-5" />
         </button>
       </div>
 
@@ -517,7 +517,7 @@
             <div
               class="text-neutral-500 dark:text-neutral-400 flex flex-col items-center gap-2"
             >
-              <PhotoIcon className="w-12 h-12" />
+              <PhotoIcon className="size-12" />
               <span>Preview will appear here</span>
             </div>
           {/if}

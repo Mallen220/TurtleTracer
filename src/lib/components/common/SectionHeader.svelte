@@ -39,7 +39,7 @@
       aria-expanded={!collapsed}
     >
       <ChevronRightIcon
-        className="size-4 transition-transform {collapsed
+        className="size-5 transition-transform {collapsed
           ? 'rotate-0'
           : 'rotate-90'}"
       />
@@ -66,7 +66,7 @@
       title="Add Item"
       aria-label="Add Item"
     >
-      <PlusIcon className="size-4" />
+      <PlusIcon />
       Add
     </button>
   {/if}

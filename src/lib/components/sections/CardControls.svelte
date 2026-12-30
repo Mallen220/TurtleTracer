@@ -75,12 +75,9 @@
     aria-label="{hidden ? 'Show' : 'Hide'} {label}"
   >
     {#if hidden}
-      <EyeSlashIcon
-        className="size-4 text-neutral-500 dark:text-neutral-400"
-        strokeWidth={2}
-      />
+      <EyeSlashIcon className="size-5 text-neutral-500 dark:text-neutral-400" />
     {:else}
-      <EyeIcon className="size-4" strokeWidth={2} />
+      <EyeIcon className="size-5" />
     {/if}
   </button>
 
@@ -94,9 +91,9 @@
     aria-label="{locked ? 'Unlock' : 'Lock'} {label}"
   >
     {#if locked}
-      <LockIcon className="size-4 {lockedIconClass}" />
+      <LockIcon className="size-5 {lockedIconClass}" />
     {:else}
-      <UnlockIcon className="size-4" strokeWidth={2} />
+      <UnlockIcon className="size-5" />
     {/if}
   </button>
 
@@ -119,7 +116,7 @@
       title="Move Up"
       aria-label="Move Up"
     >
-      <ArrowUpIcon className="size-3.5" />
+      <ArrowUpIcon className="size-5" />
     </button>
     <button
       onclick={(e) => {
@@ -131,7 +128,7 @@
       title="Move Down"
       aria-label="Move Down"
     >
-      <ArrowDownIcon className="size-3.5" />
+      <ArrowDownIcon className="size-5" />
     </button>
   </div>
 

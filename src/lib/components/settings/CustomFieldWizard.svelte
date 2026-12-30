@@ -260,7 +260,7 @@
           aria-label="Close"
           class="text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
         >
-          <CloseIcon className="h-6 w-6" />
+          <CloseIcon className="size-5" />
         </button>
       </div>
 
@@ -286,7 +286,7 @@
             class="{ui.well} flex flex-col items-center justify-center h-64 border-2 border-dashed"
           >
             <PhotoIcon
-              className="h-12 w-12 text-neutral-500 dark:text-neutral-400 mb-4"
+              className="size-12 text-neutral-500 dark:text-neutral-400 mb-4"
             />
             <div class="w-full max-w-sm mb-4">
               <label for="mapName" class="{ui.label} block mb-1">Map Name</label

@@ -93,7 +93,7 @@
       role="alert"
     >
       <div class="shrink-0 mr-3">
-        <SvelteComponent className="size-6" />
+        <SvelteComponent className="size-5" />
       </div>
       <!-- min-w-0 and overflow-wrap let long paths wrap instead of running off screen. -->
       <div class="flex-1 min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
@@ -123,7 +123,7 @@
             : 'px-3 py-1'}"
         >
           {#if currentNotification.actionLabel === "github"}
-            <GithubIcon className="size-5" />
+            <GithubIcon />
           {:else}
             {currentNotification.actionLabel}
           {/if}
@@ -135,7 +135,7 @@
         class="shrink-0 ml-3 p-1 rounded-md hover:bg-black/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
         aria-label="Close notification"
       >
-        <CloseIcon className="size-4" />
+        <CloseIcon className="size-5" />
       </button>
     </div>
   </div>

@@ -4,7 +4,7 @@
   import { focusOnRequest } from "../../actions/focusOnRequest";
   import type { SequenceRotateItem } from "../../../types";
   import type { StepRowProps } from "./stepRowProps";
-  import TriangleWarningIcon from "../icons/TriangleWarningIcon.svelte";
+  import { TriangleWarningIcon } from "../icons";
   import { otherStepNames, linkedStepNote } from "../../../utils/pointLinking";
   import { transformAngle } from "../../../utils/math";
 
@@ -77,7 +77,7 @@
             aria-label="Angle is out of bounds. Click to normalize to [-180, 180]."
             class="p-0.5 rounded hover:bg-yellow-100 dark:hover:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 transition-colors"
           >
-            <TriangleWarningIcon className="size-4" />
+            <TriangleWarningIcon className="size-5" />
           </button>
         {/if}
       </div>

@@ -6,7 +6,7 @@
   import { floatingMenu } from "../../actions/floatingMenu";
   import {
     ArrowRightIcon,
-    ArrowDownTrayIcon,
+    UploadIcon,
     PenIcon,
     DocumentIcon,
     ArrowCircleIcon,
@@ -132,7 +132,7 @@
   </div>
 
   <button onclick={() => onaction?.("open")} class={ui.menuItem}>
-    <ArrowRightIcon className="size-4" />
+    <ArrowRightIcon />
     Open
     {#if many}<span
         class="ml-auto truncate max-w-[80px] text-xs font-normal text-neutral-400"
@@ -142,7 +142,7 @@
 
   {#if canReveal}
     <button onclick={() => onaction?.("reveal")} class={ui.menuItem}>
-      <FolderIcon className="size-4" />
+      <FolderIcon />
       Show in {fileManagerName}
       {#if many}<span
           class="ml-auto truncate max-w-[80px] text-xs font-normal text-neutral-400"
@@ -153,7 +153,7 @@
 
   {#if !isDirectory}
     <button onclick={() => onaction?.("save-to")} class={ui.menuItem}>
-      <ArrowDownTrayIcon className="size-4" />
+      <UploadIcon />
       Save Current to File
       {#if many}<span
           class="ml-auto truncate max-w-[80px] text-xs font-normal text-neutral-400"
@@ -165,7 +165,7 @@
     <div class="h-px bg-neutral-200 dark:bg-neutral-700 my-1"></div>
 
     <button onclick={() => onaction?.("rename")} class={ui.menuItem}>
-      <PenIcon className="size-4" strokeWidth={1.5} />
+      <PenIcon />
       Rename
       {#if many}<span
           class="ml-auto truncate max-w-[80px] text-xs font-normal text-neutral-400"
@@ -176,17 +176,17 @@
 
   {#if !isDirectory}
     <button onclick={() => onaction?.("duplicate")} class={ui.menuItem}>
-      <DocumentIcon className="size-4" strokeWidth={1.5} />
+      <DocumentIcon />
       Duplicate{all}
     </button>
 
     <button onclick={() => onaction?.("mirror")} class={ui.menuItem}>
-      <SwitchIcon className="size-4" strokeWidth={1.5} />
+      <SwitchIcon />
       Mirror Copy{all}
     </button>
 
     <button onclick={() => onaction?.("reverse")} class={ui.menuItem}>
-      <ArrowCircleIcon className="size-4" strokeWidth={1.5} />
+      <ArrowCircleIcon />
       Reverse Copy{all}
     </button>
   {/if}
@@ -207,9 +207,9 @@
         onclick={() => (exportOpen = !exportOpen)}
         onkeydown={onExportKey}
       >
-        <ArrowDownTrayIcon className="size-4" />
+        <UploadIcon />
         Export{all}
-        <ChevronRightIcon className="size-4 ml-auto" />
+        <ChevronRightIcon className="size-5 ml-auto" />
       </button>
       {#if exportOpen}
         <div
@@ -239,7 +239,7 @@
     <div class="h-px bg-neutral-200 dark:bg-neutral-700 my-1"></div>
 
     <button onclick={() => onaction?.("delete")} class={ui.menuItemDanger}>
-      <TrashIcon className="size-4" strokeWidth={1.5} />
+      <TrashIcon />
       Delete{all}
     </button>
   {/if}

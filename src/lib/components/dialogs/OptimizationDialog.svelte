@@ -11,7 +11,6 @@
   import {
     LockIcon,
     SpinnerIcon,
-    ChevronRightSolidIcon,
     PlayIcon,
     TriangleWarningIcon,
   } from "../icons/index";
@@ -305,8 +304,8 @@
         <summary
           class="cursor-pointer font-medium hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors list-none appearance-none [&::-webkit-details-marker]:hidden flex items-center gap-1"
         >
-          <ChevronRightSolidIcon
-            className="size-3 transition-transform group-open:rotate-90 text-neutral-500 dark:text-neutral-400"
+          <PlayIcon
+            className="size-4 transition-transform group-open:rotate-90 text-neutral-500 dark:text-neutral-400"
           />
           About Path Optimization
         </summary>
@@ -328,8 +327,8 @@
             class="flex justify-between items-center cursor-pointer list-none appearance-none [&::-webkit-details-marker]:hidden"
           >
             <div class="flex items-center gap-1">
-              <ChevronRightSolidIcon
-                className="size-3 transition-transform group-open:rotate-90 text-neutral-500 dark:text-neutral-400"
+              <PlayIcon
+                className="size-4 transition-transform group-open:rotate-90 text-neutral-500 dark:text-neutral-400"
               />
               <span
                 class="text-xs font-semibold uppercase text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors"
@@ -371,7 +370,9 @@
                   >{line.name || `Path ${i + 1}`}</span
                 >
                 {#if line.locked}
-                  <LockIcon className="size-3 text-yellow-500" />
+                  <LockIcon
+                    className="size-4 text-amber-600 dark:text-amber-400"
+                  />
                 {/if}
               </label>
             {/each}
@@ -498,7 +499,7 @@
         <div class="flex gap-2">
           <button disabled class="{ui.btn.secondary} flex-1">
             <SpinnerIcon
-              className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              className="size-4 animate-spin -ml-1 mr-2 text-white"
             />
             Optimizing...
           </button>
@@ -556,7 +557,7 @@
         {/if}
       {:else}
         <button onclick={startOptimization} class="{ui.btn.primary} w-full">
-          <PlayIcon className="size-4" />
+          <PlayIcon />
           Start Optimization
         </button>
       {/if}

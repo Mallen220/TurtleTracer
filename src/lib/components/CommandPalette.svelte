@@ -4,9 +4,7 @@
   import { cubicInOut } from "svelte/easing";
   import { onMount } from "svelte";
   import type { CommandPaletteCommand } from "../../types";
-  import SearchIcon from "./icons/SearchIcon.svelte";
-  import ArrowUpIcon from "./icons/ArrowUpIcon.svelte";
-  import ArrowDownIcon from "./icons/ArrowDownIcon.svelte";
+  import { SearchIcon, ArrowUpIcon, ArrowDownIcon } from "./icons";
   import { ui } from "../ui";
   import { preferredShortcut } from "../../utils/shortcuts";
 
@@ -151,8 +149,7 @@
     >
       <div class="{ui.dialog} flex items-center px-5 py-4">
         <SearchIcon
-          className="size-6 text-neutral-500 dark:text-neutral-400 mr-4 flex-shrink-0"
-          strokeWidth={2}
+          className="size-5 text-neutral-500 dark:text-neutral-400 mr-4 flex-shrink-0"
         />
         <input
           bind:this={inputElement}

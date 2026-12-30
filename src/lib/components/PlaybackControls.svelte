@@ -435,7 +435,7 @@
           >
             <!-- Small rotate icon (explicit rotates are pink) -->
             <ArrowCircleIcon
-              className="w-4 h-4 rounded-full bg-white dark:bg-neutral-900 text-pink-500"
+              className="size-4 rounded-full bg-white dark:bg-neutral-900 text-pink-500"
             />
           </div>
         {/if}
@@ -564,7 +564,7 @@
             class="absolute inset-0 flex items-center justify-center pointer-events-none"
           >
             <MapPinIcon
-              className="w-4 h-4 drop-shadow-md transition-transform group-hover:scale-125"
+              className="size-4 drop-shadow-md transition-transform group-hover:scale-125"
               style={item.color ? `color: ${item.color}` : ""}
             />
           </div>
@@ -614,7 +614,7 @@
       >
         <span class="font-medium">{(playbackSpeed ?? 1).toFixed(2)}x</span>
         <ChevronDownIcon
-          className="size-4 text-neutral-500 dark:text-neutral-400 {showSpeedMenu
+          className="size-5 text-neutral-500 dark:text-neutral-400 {showSpeedMenu
             ? 'rotate-180'
             : ''}"
         />
@@ -647,10 +647,7 @@
               >
                 <span>{s.toFixed(2)}x</span>
                 {#if Math.abs(s - (playbackSpeed || 1)) < 1e-6}
-                  <CheckIcon
-                    className="size-4 text-green-600"
-                    strokeWidth={1.5}
-                  />
+                  <CheckIcon className="size-4 text-green-600" />
                 {/if}
               </button>
             </li>
@@ -676,7 +673,7 @@
         onclick={() => handleSeek(0)}
         class={ui.iconBtnSm.neutral}
       >
-        <SkipToStartIcon className="size-4" />
+        <SkipToStartIcon className="size-5" />
       </button>
 
       <button
@@ -704,12 +701,9 @@
         class={ui.iconBtnSm.neutral}
       >
         {#if !playing}
-          <PlayIcon
-            className="size-8 stroke-green-600 pl-0.5"
-            strokeWidth={2}
-          />
+          <PlayIcon className="size-8 stroke-green-600 pl-0.5" />
         {:else}
-          <PauseIcon className="size-8 stroke-green-600" strokeWidth={2} />
+          <PauseIcon className="size-8 stroke-green-600" />
         {/if}
       </button>
 
@@ -728,7 +722,7 @@
         onclick={() => handleSeek(100)}
         class={ui.iconBtnSm.neutral}
       >
-        <SkipToEndIcon className="size-4" />
+        <SkipToEndIcon className="size-5" />
       </button>
     </div>
 
@@ -781,7 +775,7 @@
         class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900"
         aria-live="polite"
       >
-        <ArrowCircleIcon className="size-6 stroke-blue-500" strokeWidth={2} />
+        <ArrowCircleIcon className="size-5 stroke-blue-500" />
       </button>
     </div>
   </div>

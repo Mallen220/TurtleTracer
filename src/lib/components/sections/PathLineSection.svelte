@@ -583,7 +583,7 @@
         aria-expanded={!collapsed}
       >
         <ChevronRightIcon
-          className="size-3.5 transition-transform duration-200 {collapsed
+          className="size-5 transition-transform duration-200 {collapsed
             ? 'rotate-0'
             : 'rotate-90'}"
         />
@@ -921,7 +921,7 @@
           {#if motionProblem}
             <div class="{ui.alert.warning} mb-3 flex flex-col gap-2">
               <div class="flex items-start gap-2">
-                <TriangleWarningIcon className="size-4 shrink-0 mt-0.5" />
+                <TriangleWarningIcon className="size-5 shrink-0 mt-0.5" />
                 <span>{motionProblem.text}</span>
               </div>
               <SpeedFixButtons

@@ -1,7 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
   import { settingsStore } from "../../projectStore";
-  import ArrowRightIcon from "../icons/ArrowRightIcon.svelte";
+  import { ArrowRightIcon } from "../icons";
 
   interface Props {
     degrees?: number;
@@ -27,6 +27,5 @@
   <!-- Head: (14, 6) -> (20, 12) -> (14, 18) -->
   <ArrowRightIcon
     className="w-full h-full text-emerald-600 dark:text-emerald-400"
-    strokeWidth={2.5}
   />
 </div>

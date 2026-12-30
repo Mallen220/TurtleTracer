@@ -359,7 +359,7 @@
       class={ui.btn.ghost}
       title="Open Settings"
     >
-      <CogIcon className="size-4" />
+      <CogIcon />
       Auto Export Settings
     </button>
 
@@ -371,7 +371,7 @@
       disabled={!code}
       aria-disabled={!code}
     >
-      <DownloadIcon className="size-4" strokeWidth={2} />
+      <DownloadIcon />
       Download .{downloadExt}
     </button>
 
@@ -386,13 +386,13 @@
       aria-label="Copy generated code"
     >
       {#if isGenerating}
-        <LoadingSpinner size="sm" color="text-white" showText={false} />
+        <LoadingSpinner color="text-white" showText={false} />
         Generating...
       {:else if copyButtonText === "Copied!"}
-        <CheckIcon className="size-4" strokeWidth={2} />
+        <CheckIcon />
         Copied!
       {:else}
-        <ClipboardIcon className="size-4" strokeWidth={2} />
+        <ClipboardIcon />
         Copy Code
       {/if}
     </button>

@@ -78,7 +78,7 @@
         aria-label="Unlink Macro"
         class={ui.iconBtnSm.neutral}
       >
-        <LinkIcon className="size-4" />
+        <LinkIcon className="size-5" />
       </button>
     {/if}
   {/snippet}
@@ -102,7 +102,7 @@
       class="{showTransforms ? ui.btnSm.outline : ui.btnSm.secondary} w-full"
     >
       <ChevronDownIcon
-        className="size-3.5 transition-transform duration-200 {showTransforms
+        className="size-5 transition-transform duration-200 {showTransforms
           ? 'rotate-180'
           : ''}"
       />

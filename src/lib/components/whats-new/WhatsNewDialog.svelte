@@ -137,7 +137,7 @@
                 class="{ui.iconBtnSm.neutral} -ml-1"
                 aria-label="Back"
               >
-                <ChevronLeftIcon className="h-5 w-5" />
+                <ChevronLeftIcon className="size-5" />
               </button>
             {/if}
             <h2
@@ -154,7 +154,7 @@
             aria-label="Close"
             class="{ui.iconBtn.neutral} md:hidden -mr-2"
           >
-            <CloseIcon className="h-5 w-5" />
+            <CloseIcon className="size-5" />
           </button>
         </div>
 
@@ -198,14 +198,14 @@
               }}
             >
               <span>View Previous Releases</span>
-              <ChevronRightIcon className="h-4 w-4" />
+              <ChevronRightIcon className="size-5" />
             </button>
           {:else}
             <button
               class="w-full py-2 px-3 flex items-center justify-between text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
               onclick={() => (viewMode = "features")}
             >
-              <ChevronLeftIcon className="h-4 w-4" />
+              <ChevronLeftIcon className="size-5" />
               <span>Back to What's New</span>
             </button>
           {/if}
@@ -227,7 +227,7 @@
             onclick={() => (viewMode = "features")}
             class="md:hidden flex items-center gap-1 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
           >
-            <ChevronLeftIcon className="h-4 w-4" />
+            <ChevronLeftIcon className="size-5" />
             Back
           </button>
 
@@ -240,7 +240,7 @@
             aria-label="Close"
             class="{ui.iconBtn.neutral} hidden md:block"
           >
-            <CloseIcon className="h-5 w-5" />
+            <CloseIcon className="size-5" />
           </button>
         </div>
 
@@ -286,7 +286,7 @@
                           (activeFeatureId = parsedFeatures[i + 1].id)}
                       >
                         Next
-                        <ChevronRightIcon className="h-4 w-4" />
+                        <ChevronRightIcon className="size-5" />
                       </button>
                     {:else}
                       <button class={ui.btn.secondary} onclick={close}>

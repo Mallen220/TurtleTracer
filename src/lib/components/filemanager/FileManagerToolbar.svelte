@@ -5,7 +5,7 @@
     SortNameIcon,
     ClockIcon,
     ViewListIcon,
-    ViewGridIcon,
+    Bars3Icon,
     CodeBracketSquareIcon,
   } from "../icons";
   import { ui } from "../../ui";
@@ -46,7 +46,7 @@
       <div
         class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-neutral-500 dark:text-neutral-400"
       >
-        <SearchIcon className="size-4" strokeWidth={2} />
+        <SearchIcon />
       </div>
       <input
         type="text"
@@ -80,7 +80,7 @@
       aria-label={`Sort by ${sortMode === "name" ? "Date" : "Name"}`}
     >
       {#if sortMode === "name"}
-        <SortNameIcon className="size-5" strokeWidth={2} />
+        <SortNameIcon className="size-5" />
       {:else}
         <ClockIcon className="size-5" />
       {/if}
@@ -93,9 +93,9 @@
       aria-label={`Switch to ${viewMode === "list" ? "Grid" : "List"} View`}
     >
       {#if viewMode === "list"}
-        <ViewListIcon className="size-5" strokeWidth={2} />
+        <ViewListIcon className="size-5" />
       {:else}
-        <ViewGridIcon className="size-5" strokeWidth={2} />
+        <Bars3Icon className="size-5" />
       {/if}
     </button>
   </div>

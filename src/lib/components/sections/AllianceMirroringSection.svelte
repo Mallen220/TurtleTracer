@@ -175,10 +175,10 @@
               onclick={() => mirrorPreviewStore.set(!previewing)}
             >
               {#if previewing}
-                <EyeSlashIcon className="size-4" />
+                <EyeSlashIcon />
                 Stop Previewing {NAMES[other]}
               {:else}
-                <EyeIcon className="size-4" />
+                <EyeIcon />
                 Preview on {NAMES[other]}
               {/if}
             </button>

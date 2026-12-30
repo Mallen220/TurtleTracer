@@ -73,7 +73,7 @@
         title="Go up one directory"
         aria-label="Go Up"
       >
-        <UndoIcon className="size-4" />
+        <UndoIcon className="size-5" />
       </button>
     {/if}
     <div
@@ -94,7 +94,7 @@
         title="Change Directory"
         aria-label="Change Directory"
       >
-        <FolderIcon className="size-4" />
+        <FolderIcon className="size-5" />
       </button>
     {/if}
   </div>

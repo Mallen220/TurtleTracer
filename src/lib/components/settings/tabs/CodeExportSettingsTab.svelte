@@ -161,7 +161,7 @@
             class="{ui.alert.warning} mt-2 flex items-center gap-2"
             role="alert"
           >
-            <ICONS.TriangleWarningIcon className="size-4 shrink-0" />
+            <ICONS.TriangleWarningIcon className="size-5 shrink-0" />
             <span
               >Metric code generation requires embedding poses. Please enable
               'Embed Pose Data' below.</span

@@ -296,7 +296,7 @@
           <div
             class="flex-none text-neutral-300 dark:text-neutral-600 cursor-grab active:cursor-grabbing hover:text-neutral-500 dark:hover:text-neutral-400 transition-colors"
           >
-            <ICONS.ListIcon className="size-4" />
+            <ICONS.ListIcon className="size-5" />
           </div>
           <div
             class="flex-none w-5 h-5 flex items-center justify-center text-neutral-500 dark:text-neutral-400"
@@ -312,13 +312,13 @@
                 {@html item.icon}
               {/if}
             {:else if item.id === "separator"}
-              <ICONS.MinusCircleIcon className="size-4" />
+              <ICONS.MinusCircleIcon className="size-5" />
             {:else if item.id === "spacer"}
               <div
                 class="h-4 w-4 border-2 border-dashed border-neutral-300 rounded-full"
               ></div>
             {:else}
-              <ICONS.PlusIcon className="size-4" />
+              <ICONS.PlusIcon className="size-5" />
             {/if}
           </div>
           <div
@@ -334,7 +334,7 @@
               class={ui.iconBtnSm.neutral}
               title="Move up"
             >
-              <ICONS.ChevronUpIcon className="size-4" />
+              <ICONS.ChevronUpIcon className="size-5" />
             </button>
             <button
               onclick={() => moveSidebarItem(idx, idx + 1)}
@@ -342,7 +342,7 @@
               class={ui.iconBtnSm.neutral}
               title="Move down"
             >
-              <ICONS.ChevronDownIcon className="size-4" />
+              <ICONS.ChevronDownIcon className="size-5" />
             </button>
             <button
               onclick={() =>
@@ -353,7 +353,7 @@
               class={ui.iconBtnSm.danger}
               title="Remove from sidebar"
             >
-              <ICONS.CloseIcon className="size-4" />
+              <ICONS.CloseIcon className="size-5" />
             </button>
           </div>
         </div>
@@ -377,7 +377,7 @@
                 class="w-5 h-5 flex-none flex items-center justify-center text-neutral-500 dark:text-neutral-400"
               >
                 {#if available.iconComponent}
-                  <available.iconComponent className="size-4" />
+                  <available.iconComponent />
                 {:else if available.iconSvg}
                   {#if CUSTOM_ICON_MAP[available.iconSvg]}
                     {@const SvelteComponent_1 =
@@ -388,7 +388,7 @@
                     {@html available.iconSvg}
                   {/if}
                 {:else}
-                  <ICONS.PlusIcon className="size-4" />
+                  <ICONS.PlusIcon />
                 {/if}
               </span>
               <span class="truncate" title={available.label}
@@ -431,7 +431,7 @@
             class={ui.btnSm.dangerSoft}
             disabled={!isSidebarLayoutModified && !hasCustomSidebarTools}
           >
-            <ICONS.ResetIcon className="size-4" />
+            <ICONS.RotateCcwIcon />
             Reset Sidebar
           </button>
         </div>
@@ -445,7 +445,7 @@
             onclick={() => (showCustomSidebarForm = true)}
             class="{ui.btn.accentSoft} w-full"
           >
-            <ICONS.PlusIcon className="size-4" />
+            <ICONS.PlusIcon />
             Create Custom Sidebar Tool
           </button>
         {:else}
@@ -464,7 +464,7 @@
                 onclick={() => (showCustomSidebarForm = false)}
                 class="text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors"
               >
-                <ICONS.CloseIcon className="size-4" />
+                <ICONS.CloseIcon className="size-5" />
               </button>
             </div>
 
@@ -502,7 +502,7 @@
                     <div
                       class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-neutral-500 dark:text-neutral-400"
                     >
-                      <ICONS.SearchIcon className="size-4" strokeWidth={2} />
+                      <ICONS.SearchIcon />
                     </div>
                     <input
                       type="text"
@@ -584,10 +584,9 @@
                           >{customActionIconKey}</span
                         >
                         <ICONS.ChevronDownIcon
-                          className="size-3 ml-auto text-neutral-400 transition-transform {isIconMenuOpen
+                          className="size-5 ml-auto text-neutral-400 transition-transform {isIconMenuOpen
                             ? 'rotate-180'
                             : 'rotate-0'}"
-                          strokeWidth={2}
                         />
                       </button>
                       {#if isIconMenuOpen}

@@ -151,7 +151,7 @@
               <div
                 class="w-12 h-12 flex items-center justify-center text-blue-500 dark:text-blue-400"
               >
-                <DocumentIcon className="size-6" />
+                <DocumentIcon className="size-5" />
               </div>
             {/if}
           </div>
@@ -189,10 +189,10 @@
                       title={gitStatusTitle(file.gitStatus)}
                     >
                       {#if file.gitStatus === "modified"}
-                        <PenIcon className="size-3" strokeWidth={2} />
+                        <PenIcon className="size-3" />
                         <span>Modified</span>
                       {:else if file.gitStatus === "staged"}
-                        <CheckIcon className="size-3" strokeWidth={2.5} />
+                        <CheckIcon className="size-3" />
                         <span>Staged</span>
                       {:else}
                         <QuestionMarkIcon className="size-3" />
@@ -201,7 +201,7 @@
                     </div>
                   {/if}
                   {#if file.error}
-                    <TriangleWarningIcon className="size-3 text-red-500" />
+                    <TriangleWarningIcon className="size-4 text-red-500" />
                   {/if}
                 </div>
               </div>

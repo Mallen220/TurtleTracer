@@ -305,13 +305,13 @@
         class={ui.btnSm.secondary}
         onclick={() => addFeature("rectangle")}
       >
-        <PlusIcon className="w-3 h-3" /> Rect
+        <PlusIcon /> Rect
       </button>
       <button class={ui.btnSm.secondary} onclick={() => addFeature("circle")}>
-        <PlusIcon className="w-3 h-3" /> Circle
+        <PlusIcon /> Circle
       </button>
       <button class={ui.btnSm.secondary} onclick={() => addFeature("line")}>
-        <PlusIcon className="w-3 h-3" /> Line
+        <PlusIcon /> Line
       </button>
     </div>
 
@@ -320,7 +320,7 @@
         class="{ui.well} flex flex-col items-center justify-center h-[250px] border-dashed text-sm text-neutral-500 dark:text-neutral-400 p-4 text-center"
       >
         <div class="mb-2 opacity-50">
-          <PlusIcon className="w-8 h-8 mx-auto" />
+          <PlusIcon className="size-12 mx-auto" />
         </div>
         <p class="font-medium text-neutral-500 dark:text-neutral-400">
           No custom features set
@@ -366,9 +366,9 @@
                     : "Hide Feature"}
                 >
                   {#if feature.visible === false}
-                    <EyeSlashIcon className="w-4 h-4" />
+                    <EyeSlashIcon className="size-5" />
                   {:else}
-                    <EyeIcon className="w-4 h-4" />
+                    <EyeIcon className="size-5" />
                   {/if}
                 </button>
                 <button
@@ -379,7 +379,7 @@
                   }}
                   title="Remove Feature"
                 >
-                  <CloseIcon className="w-4 h-4" />
+                  <CloseIcon className="size-5" />
                 </button>
               </div>
             </div>

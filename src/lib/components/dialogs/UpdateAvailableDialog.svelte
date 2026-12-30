@@ -14,7 +14,7 @@
   const showUpdateAvailableDialog = _showUpdateAvailableDialog;
   import MarkdownIt from "markdown-it";
   import DOMPurify from "dompurify";
-  import { CloseIcon, ArrowDownTrayIcon, MicrosoftStoreIcon } from "../icons";
+  import { CloseIcon, DownloadIcon, MicrosoftStoreIcon } from "../icons";
   import LoadingSpinner from "../common/LoadingSpinner.svelte";
   import { ui } from "../../ui";
 
@@ -166,7 +166,7 @@
         class="{ui.iconBtn.neutral} absolute top-4 right-4 z-10"
         aria-label="Close"
       >
-        <CloseIcon className="w-5 h-5" />
+        <CloseIcon className="size-5" />
       </button>
 
       <div class="relative p-8 flex flex-col gap-6">
@@ -187,7 +187,7 @@
 
         {#if isWindows && !isStore}
           <div class="{ui.alert.info} flex items-start gap-3">
-            <MicrosoftStoreIcon className="w-6 h-6 shrink-0" />
+            <MicrosoftStoreIcon className="size-5 shrink-0" />
             <div>
               <h3 class="font-semibold">Want automatic updates?</h3>
               <p class="text-xs mt-1 leading-relaxed">
@@ -214,7 +214,7 @@
           >
             {#if isLoadingNotes}
               <div class="flex items-center justify-center h-20">
-                <LoadingSpinner size="sm" text="Loading highlights..." />
+                <LoadingSpinner text="Loading highlights..." />
               </div>
             {:else}
               <div class="prose prose-sm dark:prose-invert max-w-none">
@@ -227,7 +227,7 @@
 
         <div class="flex flex-col gap-3 pt-2">
           <button onclick={handleDownload} class="{ui.btn.primary} w-full">
-            <ArrowDownTrayIcon className="w-5 h-5" />
+            <DownloadIcon />
             Download & Install
           </button>
 

@@ -13,7 +13,7 @@
     otherStepNames,
     linkedStepNote,
   } from "../../../utils/pointLinking";
-  import ClockIcon from "../icons/ClockIcon.svelte";
+  import { ClockIcon } from "../icons";
   import { ui } from "../../ui";
 
   interface Props {
@@ -79,7 +79,7 @@
     </label>
     <div class="relative">
       <ClockIcon
-        className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-neutral-500 dark:text-neutral-400"
+        className="size-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400"
       />
       <input
         id="wait-duration-{wait.id}"

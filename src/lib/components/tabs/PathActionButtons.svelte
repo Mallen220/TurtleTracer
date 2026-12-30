@@ -28,13 +28,13 @@
       aria-label={`Add ${def.label}`}
     >
       {#if def.kind === "path"}
-        <PlusIcon className="size-4" strokeWidth={2} />
+        <PlusIcon />
       {:else if def.kind === "wait"}
-        <ClockIcon className="size-4" />
+        <ClockIcon />
       {:else if def.kind === "rotate"}
-        <ArrowCircleIcon className="size-4" />
+        <ArrowCircleIcon />
       {:else}
-        <PlusIcon className="size-4" strokeWidth={2} />
+        <PlusIcon />
       {/if}
       Add {def.label}
     </button>

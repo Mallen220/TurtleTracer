@@ -6,16 +6,10 @@
   import { snapToGrid, gridSize } from "../../../stores";
   import { settingsStore, shapesStore } from "../../projectStore";
   import { toUser, toField } from "../../../utils/coordinates";
-  import TrashIcon from "../icons/TrashIcon.svelte";
-  import SaveIcon from "../icons/SaveIcon.svelte";
-  import SectionHeader from "../common/SectionHeader.svelte";
-  import EmptyState from "../common/EmptyState.svelte";
-  import ColorPicker from "../tools/ColorPicker.svelte";
-  import SaveNameDialog from "../dialogs/SaveNameDialog.svelte";
-  import DeleteButtonWithConfirm from "../common/DeleteButtonWithConfirm.svelte";
-  import type { Shape, ObstaclePreset } from "../../../types/index";
   import {
-    ArrowDownTrayIcon,
+    TrashIcon,
+    SaveIcon,
+    UploadIcon,
     BoxIcon,
     ChevronRightIcon,
     EyeIcon,
@@ -24,6 +18,12 @@
     UnlockIcon,
     PlusIcon,
   } from "../icons";
+  import SectionHeader from "../common/SectionHeader.svelte";
+  import EmptyState from "../common/EmptyState.svelte";
+  import ColorPicker from "../tools/ColorPicker.svelte";
+  import SaveNameDialog from "../dialogs/SaveNameDialog.svelte";
+  import DeleteButtonWithConfirm from "../common/DeleteButtonWithConfirm.svelte";
+  import type { Shape, ObstaclePreset } from "../../../types/index";
   import { ui } from "../../ui";
 
   interface Props {
@@ -201,7 +201,7 @@
           aria-label="Load Selected Preset"
           class="{ui.iconBtnSm.neutral} h-7 w-7"
         >
-          <ArrowDownTrayIcon className="size-4" />
+          <UploadIcon className="size-5" />
         </button>
 
         <button
@@ -211,7 +211,7 @@
           aria-label="Save Current as Preset"
           class="{ui.iconBtnSm.neutral} h-7 w-7"
         >
-          <SaveIcon className="size-4" />
+          <SaveIcon className="size-5" />
         </button>
 
         <button
@@ -221,7 +221,7 @@
           aria-label="Delete Selected Preset"
           class="{ui.iconBtnSm.danger} h-7 w-7"
         >
-          <TrashIcon className="size-4" />
+          <TrashIcon className="size-5" />
         </button>
       </div>
     </div>
@@ -267,12 +267,11 @@
                     : 'Obstacle'}"
                 >
                   <ChevronRightIcon
-                    className="size-4 transition-transform {collapsedObstacles[
+                    className="size-5 transition-transform {collapsedObstacles[
                       shapeIdx
                     ]
                       ? 'rotate-0'
                       : 'rotate-90'}"
-                    strokeWidth={2}
                   />
                   {shape.type === "keep-in" ? "Keep-In" : "Obstacle"}
                   {shapeIdx + 1}
@@ -345,11 +344,10 @@
                   class={ui.iconBtnSm.neutral}
                 >
                   {#if shape.visible !== false}
-                    <EyeIcon className="size-4" strokeWidth={1.5} />
+                    <EyeIcon className="size-5" />
                   {:else}
                     <EyeSlashIcon
-                      className="size-4 text-neutral-500 dark:text-neutral-400"
-                      strokeWidth={1.5}
+                      className="size-5 text-neutral-500 dark:text-neutral-400"
                     />
                   {/if}
                 </button>
@@ -376,10 +374,10 @@
                 >
                   {#if shape.locked}
                     <LockIcon
-                      className="size-4 text-amber-600 dark:text-amber-400"
+                      className="size-5 text-amber-600 dark:text-amber-400"
                     />
                   {:else}
-                    <UnlockIcon className="size-4" strokeWidth={2} />
+                    <UnlockIcon className="size-5" />
                   {/if}
                 </button>
                 <DeleteButtonWithConfirm
@@ -441,7 +439,7 @@
                           }}
                           disabled={shape.locked ?? false}
                         >
-                          <PlusIcon className="size-4" strokeWidth={2} />
+                          <PlusIcon className="size-5" />
                         </button>
                         {#if shape.vertices.length > 3}
                           <DeleteButtonWithConfirm

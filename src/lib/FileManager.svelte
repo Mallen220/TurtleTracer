@@ -85,12 +85,12 @@
   } from "./components/filemanager/fileSelection";
   import {
     FolderIcon,
-    CloudArrowDownIcon,
+    CloudArrowUpIcon,
     CloseIcon,
     PlusIcon,
     DocumentIcon,
     FolderPlusIcon,
-    ArrowDownTrayIcon,
+    UploadIcon,
     CodeBracketSquareIcon,
     EyeIcon,
     ServerStackIcon,
@@ -1098,8 +1098,8 @@
       <div
         class="bg-white dark:bg-neutral-800 p-8 rounded-md shadow-2xl flex flex-col items-center border-4 border-dashed border-emerald-500 animate-pulse"
       >
-        <CloudArrowDownIcon
-          className="h-16 w-16 text-emerald-600 dark:text-emerald-400 mb-4"
+        <CloudArrowUpIcon
+          className="size-12 text-emerald-600 dark:text-emerald-400 mb-4"
         />
         <h2
           class="text-2xl font-bold mb-2 text-neutral-900 dark:text-neutral-100"
@@ -1318,7 +1318,7 @@
               }}
               class={ui.menuItem}
             >
-              <ArrowDownTrayIcon className="size-4 text-emerald-500" />
+              <UploadIcon className="size-4 text-emerald-500" />
               Import File
             </button>
 
@@ -1354,7 +1354,7 @@
               }}
               class={ui.menuItem}
             >
-              <GithubIcon className="size-4" />
+              <GithubIcon />
               Open from GitHub
             </button>
 
@@ -1430,7 +1430,7 @@
           title="Refresh"
           aria-label="Refresh"
         >
-          <ArrowCircleIcon className="size-4" />
+          <ArrowCircleIcon className="size-5" />
         </button>
         <span
           >{visibleFiles.length} file{visibleFiles.length === 1

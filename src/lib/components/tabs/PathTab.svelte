@@ -46,7 +46,7 @@
   import { pathReferenceProblems } from "../../../utils/pathReferences";
   import PathActionButtons from "./PathActionButtons.svelte";
   import DebugPanel from "../common/DebugPanel.svelte";
-  import MapPinIcon from "../icons/MapPinIcon.svelte";
+  import { MapPinIcon } from "../icons";
 
   interface Props {
     startPoint: Point;
@@ -524,7 +524,6 @@
         <div>
           <MapPinIcon
             className="size-6 text-neutral-500 dark:text-neutral-400"
-            strokeWidth={1.5}
           />
         </div>
       {/snippet}

@@ -1,6 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
-  import { InfoIcon, ResetIcon } from "../icons/index";
+  import { InfoIcon, RotateCcwIcon } from "../icons/index";
   import { ui } from "../../ui";
   import { tooltipPortal } from "../../actions/portal";
 
@@ -85,7 +85,7 @@
       onfocus={() => (noteShown = true)}
       onblur={() => (noteShown = false)}
     >
-      <InfoIcon className="size-4" />
+      <InfoIcon />
     </button>
     <span id="{uid}-details" class="sr-only">{details}</span>
     {#if noteShown}
@@ -125,7 +125,7 @@
             onclick={onReset}
             aria-label="Reset to default"
           >
-            <ResetIcon className="w-4 h-4" />
+            <RotateCcwIcon className="size-5" />
           </button>
         {/if}
       </div>
@@ -157,7 +157,7 @@
               onclick={onReset}
               aria-label="Reset to default"
             >
-              <ResetIcon className="w-4 h-4" />
+              <RotateCcwIcon className="size-5" />
             </button>
           {/if}
         </div>

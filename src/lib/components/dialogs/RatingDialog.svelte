@@ -128,7 +128,7 @@
     >
       <div class={ui.dialogHeader}>
         <h2 class="{ui.title} flex items-center gap-2">
-          <StarIcon className="w-5 h-5 text-yellow-500" />
+          <StarIcon className="size-5 text-yellow-500" />
           Enjoying Turtle Tracer?
         </h2>
         <button
@@ -138,7 +138,7 @@
           class="text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition-colors disabled:opacity-50"
           title="Close dialog"
         >
-          <CloseIcon className="h-5 w-5" />
+          <CloseIcon className="size-5" />
         </button>
       </div>
 
@@ -159,7 +159,7 @@
                 aria-label="{star} star rating"
               >
                 <StarIcon
-                  className="w-8 h-8 {rating >= star
+                  className="size-8 {rating >= star
                     ? 'text-yellow-400'
                     : 'text-neutral-300 dark:text-neutral-600'}"
                   fill={rating >= star ? "currentColor" : "none"}

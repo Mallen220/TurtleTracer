@@ -19,7 +19,7 @@
   {#if waitLabel}
     {waitLabel}
   {:else if busy}
-    <SpinnerIcon className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" />
+    <SpinnerIcon className="size-4 animate-spin -ml-1 mr-2 text-white" />
     Submitting...
   {:else}
     Submit Feedback

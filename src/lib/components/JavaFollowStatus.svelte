@@ -46,7 +46,7 @@
       aria-expanded={open}
       onclick={() => (open = !open)}
     >
-      <EyeIcon className="size-3 shrink-0" />
+      <EyeIcon className="size-4 shrink-0" />
       <span class="truncate">{followed.name}</span>
       {#if followed.error}
         <span class="shrink-0">· line {followed.error.line}</span>

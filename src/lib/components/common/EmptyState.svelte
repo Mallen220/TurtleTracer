@@ -1,6 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
-  import DocumentIcon from "../icons/DocumentIcon.svelte";
+  import { DocumentIcon } from "../icons";
 
   interface Props {
     title: string;
@@ -25,10 +25,7 @@
   >
     {#if icon}{@render icon()}{:else}
       <!-- Default Icon -->
-      <DocumentIcon
-        className="size-6 text-neutral-500 dark:text-neutral-400"
-        strokeWidth={1.5}
-      />
+      <DocumentIcon className="size-6 text-neutral-500 dark:text-neutral-400" />
     {/if}
   </div>
   <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">

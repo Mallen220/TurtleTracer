@@ -9,7 +9,7 @@
   import CodeTab from "./components/tabs/CodeTab.svelte";
   import {
     PathTabIcon,
-    FieldTabIcon,
+    GridIcon,
     TableTabIcon,
     ZapIcon,
     CodeIcon,
@@ -34,7 +34,7 @@
       id: "field",
       label: "Field",
       component: FieldTab,
-      iconComponent: FieldTabIcon,
+      iconComponent: GridIcon,
     },
     {
       id: "table",
@@ -491,7 +491,7 @@
               class="{ui.tab(activeTab === tab.id)} flex-1 min-w-[80px]"
               onclick={() => (activeTab = tab.id)}
             >
-              <tab.iconComponent className="size-4" />
+              <tab.iconComponent />
               {tab.label}
             </button>
           {/if}
@@ -503,7 +503,7 @@
         class="{ui.btn.secondary} flex-none"
         title={`Path Statistics${getShortcutFromSettings(settings, "toggle-stats")}`}
       >
-        <StatsIcon className="size-4" />
+        <StatsIcon />
         Stats
       </button>
     </div>

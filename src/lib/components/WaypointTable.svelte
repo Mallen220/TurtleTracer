@@ -45,12 +45,8 @@
   import { tick } from "svelte";
   import { derived } from "svelte/store";
   import { tooltipPortal } from "../actions/portal";
-  import TrashIcon from "./icons/TrashIcon.svelte";
-  import ColorPicker from "./tools/ColorPicker.svelte";
-  import SearchableDropdown from "./common/SearchableDropdown.svelte";
-  import LinkBadge from "./common/LinkBadge.svelte";
-  import ContextMenu from "./tools/ContextMenu.svelte";
   import {
+    TrashIcon,
     ClockIcon,
     ArrowCircleIcon,
     PlusIcon,
@@ -64,6 +60,10 @@
     InfoIcon,
     LinkIcon,
   } from "./icons";
+  import ColorPicker from "./tools/ColorPicker.svelte";
+  import SearchableDropdown from "./common/SearchableDropdown.svelte";
+  import LinkBadge from "./common/LinkBadge.svelte";
+  import ContextMenu from "./tools/ContextMenu.svelte";
   import { renumberDefaultPathNames } from "../../utils/nameGenerator";
   import { pathReferenceProblems } from "../../utils/pathReferences";
   import {
@@ -720,12 +720,9 @@
       >
         <span>{copyButtonText}</span>
         {#if copyButtonText === "Copied!"}
-          <CheckIcon
-            className="size-6 text-green-600 dark:text-green-400"
-            strokeWidth={1.5}
-          />
+          <CheckIcon className="size-4 text-green-600 dark:text-green-400" />
         {:else}
-          <ClipboardIcon className="size-6" strokeWidth={1.5} />
+          <ClipboardIcon />
         {/if}
       </button>
     </div>
@@ -841,12 +838,12 @@
               title="Locked"
               class="inline-flex items-center justify-center h-6 w-6 text-neutral-500 dark:text-neutral-400"
             >
-              <LockIcon className="h-4 w-4" />
+              <LockIcon className="size-5 text-amber-600 dark:text-amber-400" />
             </span>
           {:else}
-            <span class="h-6 w-6" aria-hidden="true"></span>
+            <span class="h-7 w-7" aria-hidden="true"></span>
           {/if}
-          <span class="h-6 w-6" aria-hidden="true"></span>
+          <span class="h-7 w-7" aria-hidden="true"></span>
         </td>
       </tr>
 
@@ -870,8 +867,7 @@
                   aria-label="Toggle Path Chain"
                 >
                   <LinkIcon
-                    className={`w-3.5 h-3.5 ${item.isChain ? "text-purple-500 dark:text-purple-400" : "text-neutral-400 opacity-50"}`}
-                    strokeWidth={item.isChain ? 2.5 : 1.5}
+                    className={`size-5 ${item.isChain ? "text-purple-500 dark:text-purple-400" : "text-neutral-400 opacity-50"}`}
                   />
                 </button>
                 <span
@@ -913,7 +909,7 @@
               <td
                 class="w-8 px-2 py-2 text-center cursor-grab active:cursor-grabbing text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
               >
-                <Bars3Icon className="w-4 h-4 mx-auto" />
+                <Bars3Icon className="size-5 mx-auto" />
               </td>
               <td class="px-3 py-2">
                 <div class="flex flex-row items-center gap-2">
@@ -958,7 +954,7 @@
                           handleStatsHoverEnter(e, line.id || null)}
                         onmouseleave={handleStatsHoverLeave}
                       >
-                        <InfoIcon className="w-3.5 h-3.5" />
+                        <InfoIcon />
                         {#if hoveredStatsLineId === line.id}
                           <div
                             use:tooltipPortal={hoveredStatsAnchor}
@@ -1039,14 +1035,12 @@
                     e.stopPropagation();
                     toggleLineFlag(line.id, "hidden");
                   }}
-                  class="{ui.iconBtnSm.neutral} h-6 w-6"
+                  class="{ui.iconBtnSm.neutral} h-7 w-7"
                 >
                   {#if line.hidden}
-                    <EyeSlashIcon
-                      className="size-5 text-neutral-500 dark:text-neutral-400"
-                    />
+                    <EyeSlashIcon className="size-5" />
                   {:else}
-                    <EyeIcon className="size-5 text-gray-400" />
+                    <EyeIcon className="size-5" />
                   {/if}
                 </button>
 
@@ -1058,13 +1052,15 @@
                     e.stopPropagation();
                     toggleLineFlag(line.id, "locked");
                   }}
-                  class="{ui.iconBtnSm.neutral} h-6 w-6"
+                  class="{ui.iconBtnSm.neutral} h-7 w-7"
                   aria-pressed={line.locked}
                 >
                   {#if line.locked}
-                    <LockIcon className="size-5 stroke-yellow-500" />
+                    <LockIcon
+                      className="size-5 text-amber-600 dark:text-amber-400"
+                    />
                   {:else}
-                    <UnlockIcon className="size-5 stroke-gray-400" />
+                    <UnlockIcon className="size-5" />
                   {/if}
                 </button>
 
@@ -1077,12 +1073,12 @@
                     }}
                     title="Delete path"
                     aria-label="Delete path"
-                    class="{ui.iconBtnSm.danger} h-6 w-6"
+                    class="{ui.iconBtnSm.danger} h-7 w-7"
                   >
-                    <TrashIcon className="size-4" strokeWidth={2} />
+                    <TrashIcon className="size-5" />
                   </button>
                 {:else}
-                  <span class="h-6 w-6" aria-hidden="true"></span>
+                  <span class="h-7 w-7" aria-hidden="true"></span>
                 {/if}
               </td>
             </tr>
@@ -1151,11 +1147,13 @@
                       title="Locked"
                       class="inline-flex items-center justify-center h-6 w-6 text-neutral-500 dark:text-neutral-400"
                     >
-                      <LockIcon className="h-4 w-4" />
+                      <LockIcon
+                        className="size-5 text-amber-600 dark:text-amber-400"
+                      />
                     </span>
-                    <span class="h-6 w-6" aria-hidden="true"></span>
+                    <span class="h-7 w-7" aria-hidden="true"></span>
                   {:else}
-                    <span class="h-6 w-6" aria-hidden="true"></span>
+                    <span class="h-7 w-7" aria-hidden="true"></span>
                     <button
                       onclick={(e) => {
                         e.stopPropagation();
@@ -1163,9 +1161,9 @@
                       }}
                       title="Delete control point"
                       aria-label="Delete control point"
-                      class="{ui.iconBtnSm.danger} h-6 w-6"
+                      class="{ui.iconBtnSm.danger} h-7 w-7"
                     >
-                      <TrashIcon className="size-4" strokeWidth={2} />
+                      <TrashIcon className="size-5" />
                     </button>
                   {/if}
                 </td>
@@ -1208,7 +1206,7 @@
             <div class="flex flex-col items-center gap-4">
               <div class="p-3 bg-neutral-100 dark:bg-neutral-800 rounded-full">
                 <PlusIcon
-                  className="size-6 text-neutral-500 dark:text-neutral-400 strokeWidth={1.5}"
+                  className="size-6 text-neutral-500 dark:text-neutral-400"
                 />
               </div>
               <div class="text-sm">
@@ -1244,7 +1242,7 @@
       class={ui.kindBtn("purple", true)}
       title={`Add new path segment${getShortcutFromSettings(settings, "add-path")}`}
     >
-      <PlusIcon className="size-3" strokeWidth={2} />
+      <PlusIcon />
       Add Path
     </button>
 
@@ -1257,11 +1255,11 @@
           title={`Add ${def.label} command${getShortcutFromSettings(settings, def.kind === "wait" ? "add-wait" : def.kind === "rotate" ? "add-rotate" : "")}`}
         >
           {#if def.kind === "wait"}
-            <ClockIcon className="size-3" />
+            <ClockIcon />
           {:else if def.kind === "rotate"}
-            <ArrowCircleIcon className="size-3" />
+            <ArrowCircleIcon />
           {:else}
-            <PlusIcon className="size-3" strokeWidth={2} />
+            <PlusIcon />
           {/if}
           Add {def.label}
         </button>

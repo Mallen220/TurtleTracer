@@ -12,7 +12,7 @@
   import type { Settings } from "../../../types";
   import { DEFAULT_FIELD_MAP } from "../../../config";
   import { fieldZoom, fieldPan } from "../../../stores";
-  import { CloseIcon, SpinnerIcon, ArrowDownTrayIcon } from "../icons";
+  import { CloseIcon, SpinnerIcon, DownloadIcon } from "../icons";
   import ExportCycleActions from "./ExportCycleActions.svelte";
   import ExportFileLabel from "./ExportFileLabel.svelte";
   import { exportCycle } from "../../../stores";
@@ -232,7 +232,7 @@
           onclick={close}
           aria-label="Close"
         >
-          <CloseIcon className="w-6 h-6" />
+          <CloseIcon className="size-5" />
         </button>
       </div>
 
@@ -305,7 +305,7 @@
           <div
             class="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400"
           >
-            <SpinnerIcon className="animate-spin h-4 w-4 text-emerald-600" />
+            <SpinnerIcon className="size-4 animate-spin text-emerald-600" />
             <span>{statusMessage}</span>
           </div>
         {:else if status === "error"}
@@ -350,7 +350,7 @@
             onclick={downloadImage}
             disabled={status === "generating" || !previewUrl}
           >
-            <ArrowDownTrayIcon className="w-4 h-4" strokeWidth={1.5} />
+            <DownloadIcon />
             Download / Save
           </button>
         {/if}
