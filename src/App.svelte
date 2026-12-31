@@ -79,7 +79,13 @@
   import { registerCoreUI } from "./lib/coreRegistrations";
   import { applyTheme, applyFontSize } from "./lib/appearance";
   import { loadSettings, saveSettings } from "./utils/settingsPersistence";
-  import { createHistory, type AppState } from "./utils/history";
+  import {
+    createHistory,
+    settingsChange,
+    type AppState,
+    type RestoredState,
+    type SettingsChange,
+  } from "./utils/history";
   import { advanceExportCycle, endExportSwap } from "./utils/exportFromFile";
   import BatchProgressDialog from "./lib/components/dialogs/BatchProgressDialog.svelte";
   import {
@@ -144,7 +150,6 @@
       lines: get(linesStore),
       shapes: get(shapesStore),
       sequence: get(sequenceStore),
-      settings: get(settingsStore),
     };
   }
 
@@ -153,11 +158,14 @@
   }
 
   /** Call after every edit: records it for undo and handles autosave and auto-export. */
-  async function recordChange(description: string = "Change") {
+  async function recordChange(
+    description: string = "Change",
+    changedSettings?: SettingsChange,
+  ) {
     ensureSequenceConsistency();
     refreshMacros();
     previewOptimizedLines = null;
-    history.record(getAppState(), description);
+    history.record(getAppState(), description, changedSettings);
     if (!isLoaded) return;
 
     isUnsaved.set(true);
@@ -177,7 +185,7 @@
     }
   }
 
-  function restoreHistoryState(state: AppState) {
+  function restoreHistoryState(state: RestoredState) {
     startPointStore.set(state.startPoint);
     linesStore.set(state.lines);
     shapesStore.set(state.shapes);
@@ -191,15 +199,9 @@
       }
     }
 
-    // Onion layer visibility is a view preference, so undo/redo leave it alone.
-    const showOnion = get(settingsStore).showOnionLayers;
-    settingsStore.set({
-      ...state.settings,
-      showOnionLayers:
-        typeof showOnion === "boolean"
-          ? showOnion
-          : state.settings?.showOnionLayers,
-    });
+    if (state.settings) {
+      settingsStore.update((current) => ({ ...current, ...state.settings }));
+    }
 
     isUnsaved.set(getCurrentState() !== lastSavedState);
   }
@@ -422,11 +424,10 @@
       timeout: 15000,
       actionLabel: "Use the project's",
       action: () => {
-        settingsStore.update((current) => ({
-          ...current,
-          ...Object.assign({}, ...fresh.map((s) => s.patch)),
-        }));
-        recordChange("Use settings from the robot project");
+        const patch = Object.assign({}, ...fresh.map((s) => s.patch));
+        const change = settingsChange(get(settingsStore), patch);
+        settingsStore.update((current) => ({ ...current, ...patch }));
+        recordChange("Use settings from the robot project", change);
       },
     });
   });
@@ -788,6 +789,7 @@
     startPoint={$startPointStore}
     lines={$linesStore}
     sequence={$sequenceStore}
+    shapes={$shapesStore}
     bind:settings={$settingsStore}
     timePrediction={playback.timePrediction}
   />

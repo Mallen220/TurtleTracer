@@ -24,7 +24,9 @@
     type Suggestion,
   } from "../../../utils/calibration/estimates";
   import { calculatePathTime } from "../../../utils/timeCalculator";
+  import { get } from "svelte/store";
   import { settingsStore } from "../../projectStore";
+  import { settingsChange, type SettingsChange } from "../../../utils/history";
   import { notification } from "../../../stores";
   import { ui } from "../../ui";
   import type { Line, Point, SequenceItem, Settings } from "../../../types";
@@ -34,7 +36,7 @@
     startPoint?: Point;
     lines?: Line[];
     sequence?: SequenceItem[];
-    recordChange?: (action?: string) => void;
+    recordChange?: (action?: string, settings?: SettingsChange) => void;
     connected?: boolean;
   }
 
@@ -58,14 +60,15 @@
 
   function apply(list: Suggestion[]) {
     if (list.length === 0) return;
-    settingsStore.update((s) =>
-      Object.assign({ ...s }, ...list.map((x) => x.patch)),
-    );
+    const patch = Object.assign({}, ...list.map((x) => x.patch));
+    const change = settingsChange(get(settingsStore), patch);
+    settingsStore.update((s) => ({ ...s, ...patch }));
     const labels = list.map((x) => labelOf(x));
     recordChange?.(
       list.length === 1
         ? `Set ${labels[0]} from telemetry`
         : "Set motion settings from telemetry",
+      change,
     );
   }
 

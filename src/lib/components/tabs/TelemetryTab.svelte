@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import type { SettingsChange } from "../../../utils/history";
   import { getElectronAPI } from "../../../utils/platform";
   import { onMount } from "svelte";
   import {
@@ -36,7 +37,7 @@
     startPoint?: Point;
     lines?: Line[];
     sequence?: SequenceItem[];
-    recordChange?: (action?: string) => void;
+    recordChange?: (action?: string, settings?: SettingsChange) => void;
   }
 
   // `lines` here is the robot's telemetry, so the path's lines are renamed.

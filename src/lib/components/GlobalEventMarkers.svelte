@@ -638,6 +638,13 @@
                   </button>
                 </div>
 
+                {#if !marker.ref.name?.trim()}
+                  <p class="text-xs text-amber-700 dark:text-amber-400">
+                    Name this marker. Unnamed markers are left out of exported
+                    code.
+                  </p>
+                {/if}
+
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-neutral-500 dark:text-neutral-400"
                     >Type:</span

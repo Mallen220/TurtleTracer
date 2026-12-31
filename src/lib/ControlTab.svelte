@@ -53,6 +53,7 @@
 </script>
 
 <script lang="ts">
+  import type { SettingsChange } from "../utils/history";
   import type {
     Point,
     Line,
@@ -274,7 +275,7 @@
     setPlaybackSpeed: (factor: number, autoPlay?: boolean) => void;
     totalSeconds?: number;
     shapes: Shape[];
-    recordChange: (action?: string) => void;
+    recordChange: (action?: string, settings?: SettingsChange) => void;
     onPreviewChange?: ((lines: Line[] | null) => void) | null;
     statsOpen?: boolean;
     activeTab?: string;

@@ -6,6 +6,7 @@
     Point,
     Line,
     SequenceItem,
+    Shape,
     Settings,
     StrategySheetOptions,
   } from "../../../types";
@@ -27,6 +28,7 @@
   } from "../icons";
   import ExportCycleActions from "./ExportCycleActions.svelte";
   import ExportFileLabel from "./ExportFileLabel.svelte";
+  import ExportPathWarning from "./ExportPathWarning.svelte";
   import OptionsPanel from "./StrategySheetOptions.svelte";
   import { ui } from "../../ui";
   import type { BatchOutput } from "../../../utils/batchExport";
@@ -38,6 +40,7 @@
     startPoint: Point;
     lines: Line[];
     sequence: SequenceItem[];
+    shapes?: Shape[];
     settings: Settings;
     timePrediction: any; // Type is loose because TimePrediction might be complex
     twoInstance?: any; // Two.js instance
@@ -48,6 +51,7 @@
     startPoint,
     lines,
     sequence,
+    shapes = [],
     settings = $bindable(),
     timePrediction,
     twoInstance = null,
@@ -666,6 +670,17 @@
             <CloseIcon className="size-5" />
           </button>
         </div>
+      </div>
+
+      <div class="px-6 py-3 shrink-0 empty:hidden print:hidden">
+        <ExportPathWarning
+          {startPoint}
+          {lines}
+          {sequence}
+          {shapes}
+          {settings}
+          onShow={$exportCycle ? undefined : handleClose}
+        />
       </div>
 
       <div class="flex flex-1 min-h-0">

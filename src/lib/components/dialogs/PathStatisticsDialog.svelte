@@ -89,6 +89,7 @@
           ).filter((marker) => marker.type !== "chain-corner"),
           lines,
           $shapesStore,
+          sequence,
         )
       : [],
   );

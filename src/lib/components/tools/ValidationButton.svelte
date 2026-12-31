@@ -7,7 +7,12 @@
     selectedLineId,
     selectedPointId,
   } from "../../../stores";
-  import { linesStore, settingsStore, shapesStore } from "../../projectStore";
+  import {
+    linesStore,
+    sequenceStore,
+    settingsStore,
+    shapesStore,
+  } from "../../projectStore";
   import { listIssues } from "../../../utils/validation";
   import {
     ValidIcon,
@@ -28,10 +33,12 @@
   });
 
   let issues = $derived(
-    listIssues($collisionMarkers, $linesStore, $shapesStore),
+    listIssues($collisionMarkers, $linesStore, $shapesStore, $sequenceStore),
   );
   let errorCount = $derived(
-    new Set($collisionMarkers.map((m) => m.type || "unknown")).size,
+    new Set($collisionMarkers.map((m) => m.type || "unknown")).size ||
+      // Problems with no place on the field, such as an unnamed marker.
+      Math.min(issues.length, 1),
   );
 
   function select(index: number | undefined) {

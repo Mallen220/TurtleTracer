@@ -266,9 +266,7 @@ describe("when no valid path is found", () => {
     expect(
       await screen.findByText("Sequence refers to a missing path"),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/structure is currently invalid/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Fix that, then run it again/)).toBeInTheDocument();
     expect(screen.queryByText(/Collision Avoidance Failed/)).toBeNull();
     expect(screen.queryByText("Apply New Path")).toBeNull();
   });

@@ -10,9 +10,6 @@ const defaultState: AppState = {
   lines: [],
   shapes: [],
   sequence: [],
-  settings: {
-    unit: "inches",
-  } as any,
 };
 
 describe("createHistory", () => {

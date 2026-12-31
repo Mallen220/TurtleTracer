@@ -12,7 +12,8 @@
     joinPath,
     setUnsavedPrompt,
   } from "../../utils/fileHandlers";
-  import { DEFAULT_PROJECT_EXTENSION } from "../../utils/fileExtensions";
+  import { ensureDefaultProjectExtension } from "../../utils/fileExtensions";
+  import { askConfirm } from "../../utils/confirm";
   import { getElectronAPI } from "../../utils/platform";
   import SaveNameDialog from "./dialogs/SaveNameDialog.svelte";
   import UnsavedChangesDialog from "./dialogs/UnsavedChangesDialog.svelte";
@@ -55,9 +56,18 @@
 
     const name = await askForName();
     if (!name) return false;
-    return saveProject({
-      path: joinPath(savedDir, `${name}${DEFAULT_PROJECT_EXTENSION}`),
-    });
+    const fileName = ensureDefaultProjectExtension(name);
+    const path = joinPath(savedDir, fileName);
+    if (
+      (await electronAPI?.fileExists?.(path)) &&
+      !(await askConfirm(`File "${fileName}" already exists. Overwrite it?`, {
+        confirmLabel: "Overwrite",
+        danger: true,
+      }))
+    ) {
+      return false;
+    }
+    return saveProject({ path });
   }
 
   /** Resolves true once it's fine to leave the open project. */

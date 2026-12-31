@@ -91,12 +91,36 @@ function obstacleName({ x, y }: CollisionMarker, shapes: Shape[]) {
   return hit?.name || "an obstacle";
 }
 
+type Issue = { text: string; index?: number };
+
+/** Event markers with no name, which exported code leaves out. */
+function unnamedMarkerIssues(lines: Line[], sequence: SequenceItem[]): Issue[] {
+  const blank = (markers?: { name: string }[]) =>
+    markers?.some((m) => !m.name?.trim());
+  const issue = (name: string, index?: number) => ({
+    text: `${name} has an event marker with no name`,
+    index,
+  });
+  return [
+    ...lines.flatMap((line, i) =>
+      blank(line.eventMarkers) ? [issue(line.name || `Path ${i + 1}`, i)] : [],
+    ),
+    ...sequence.flatMap((item) =>
+      (item.kind === "wait" || item.kind === "rotate") &&
+      blank(item.eventMarkers)
+        ? [issue(item.name || `A ${item.kind}`)]
+        : [],
+    ),
+  ];
+}
+
 /** One line per problem, with the path to select for it. */
 export function listIssues(
   markers: CollisionMarker[],
   lines: Line[],
   shapes: Shape[],
-): { text: string; index?: number }[] {
+  sequence: SequenceItem[] = [],
+): Issue[] {
   const describe = (marker: CollisionMarker) => {
     const index = marker.segmentIndex;
     const path =
@@ -117,8 +141,11 @@ export function listIssues(
     }
   };
   return [
-    ...new Map(markers.map((m) => [describe(m), m.segmentIndex])).entries(),
-  ].map(([text, index]) => ({ text, index }));
+    ...[
+      ...new Map(markers.map((m) => [describe(m), m.segmentIndex])).entries(),
+    ].map(([text, index]) => ({ text, index })),
+    ...unnamedMarkerIssues(lines, sequence),
+  ];
 }
 
 export function findIssues(
@@ -172,9 +199,10 @@ export function validatePath(
   collisionMarkers.set(markers);
   if (silent) return;
 
-  if (markers.length > 0) {
+  const unnamed = unnamedMarkerIssues(lines, sequence);
+  if (markers.length > 0 || unnamed.length > 0) {
     notification.set({
-      message: issueSummary(markers),
+      message: markers.length > 0 ? issueSummary(markers) : unnamed[0].text,
       type: "error", // Maybe separate later if needed, but error is fine for invalid state
       timeout: 5000,
     });

@@ -60,6 +60,7 @@
   import { extraDataStore, settingsStore } from "../../projectStore";
   import ExportCycleActions from "./ExportCycleActions.svelte";
   import ExportFileLabel from "./ExportFileLabel.svelte";
+  import ExportPathWarning from "./ExportPathWarning.svelte";
   import { ui } from "../../ui";
   import { highlightPoints } from "../../../utils/htmlHighlighter";
 
@@ -796,6 +797,17 @@
             <CloseIcon className="size-5" />
           </button>
         </div>
+      </div>
+
+      <div class="px-6 pt-3 shrink-0 empty:hidden">
+        <ExportPathWarning
+          {startPoint}
+          {lines}
+          {sequence}
+          {shapes}
+          settings={$settingsStore}
+          onShow={$exportCycle ? undefined : () => (isOpen = false)}
+        />
       </div>
 
       <!-- Settings Toolbar: what changes per export stays on one row, the

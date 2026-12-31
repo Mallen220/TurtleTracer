@@ -317,7 +317,7 @@ export async function generateSequentialCommandCode(
   const markerNames = [
     ...new Set([
       ...getUniqueEventMarkerNames(lines),
-      ...sequenceMarkers.map((m) => m.name).filter(Boolean),
+      ...sequenceMarkers.map((m) => m.name).filter((name) => name?.trim()),
     ]),
   ];
 

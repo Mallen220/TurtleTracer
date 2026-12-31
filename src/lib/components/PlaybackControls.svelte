@@ -550,13 +550,13 @@
           index
             ? 'grabbing'
             : 'grab'}; pointer-events: auto;"
-          aria-label={item.name}
+          aria-label={item.name || "Unnamed event marker"}
         >
           <!-- Tooltip (CSS Hover) -->
           <div
             class="{ui.tooltip} absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[100] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
           >
-            {item.name}
+            {item.name || "Unnamed event marker"}
           </div>
 
           <!-- Map Pin Icon -->

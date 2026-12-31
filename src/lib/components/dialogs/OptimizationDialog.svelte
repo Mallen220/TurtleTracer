@@ -21,7 +21,12 @@
   import { formatTime } from "../../../utils";
   import { calculatePathTime } from "../../../utils/timeCalculator";
   import { findSharpJunctions } from "../../../utils/timeCalculator/chainMeta";
-  import { dimmedLinesStore, notification } from "../../../stores";
+  import {
+    dimmedLinesStore,
+    notification,
+    selectedLineId,
+    selectedPointId,
+  } from "../../../stores";
   import { onDestroy } from "svelte";
   import { ui } from "../../ui";
 
@@ -30,6 +35,8 @@
   // Sharp chained corners left in the optimized path. They are warnings, not
   // reasons to reject the result.
   let sharpCornerCount = $state(0);
+  // The start (0) or end point that stops the optimizer from running at all.
+  let errorPoint = $state<number | undefined>();
   // Only for this run, not a saved setting: whether chained paths are timed
   // with the robot cutting and swinging wide at the corners.
   let chainCorrection = $state(true);
@@ -187,6 +194,7 @@
     progress = 0;
     optimizationFailed = false;
     optimizationError = "";
+    errorPoint = undefined;
     sharpCornerCount = 0;
     noImprovement = false;
     unusedGain = 0;
@@ -242,6 +250,7 @@
 
     if (optimizationResult.error) {
       optimizationError = optimizationResult.error;
+      errorPoint = optimizationResult.errorPoint;
     }
 
     const finalBestTime = optimizationResult.bestTime;
@@ -261,6 +270,12 @@
     if (onPreviewChange) {
       onPreviewChange(optimizedLines);
     }
+  }
+
+  function showErrorPoint() {
+    if (errorPoint === undefined) return;
+    selectedLineId.set(lines[Math.max(0, errorPoint - 1)]?.id ?? null);
+    selectedPointId.set(`point-${errorPoint}-0`);
   }
 
   export function handleApply() {
@@ -290,6 +305,8 @@
     progress = 0;
     optimizedLines = null;
     showPreview = true;
+    optimizationFailed = false;
+    optimizationError = "";
     if (onPreviewChange) onPreviewChange(null);
   }
 
@@ -480,7 +497,7 @@
       {#if optimizationError}
         <div class="{ui.alert.warning} mt-2">
           <TriangleWarningIcon className="size-5 inline-block mr-2" />
-          <strong>{optimizationError}</strong> The path's structure is currently invalid.
+          <strong>{optimizationError}</strong> Fix that, then run it again.
         </div>
       {:else if optimizationFailed}
         <div class="{ui.alert.danger} mb-4 flex items-start gap-2">
@@ -547,7 +564,18 @@
           </button>
         </div>
       {:else if optimizedLines !== null}
-        {#if optimizationFailed}
+        {#if optimizationError}
+          <div class="flex gap-2">
+            <button onclick={handleClose} class="{ui.btn.secondary} flex-1">
+              Close
+            </button>
+            {#if errorPoint !== undefined}
+              <button onclick={showErrorPoint} class="{ui.btn.primary} flex-1">
+                Show on field
+              </button>
+            {/if}
+          </div>
+        {:else if optimizationFailed}
           <div class="flex gap-2">
             <button onclick={handleClose} class="{ui.btn.secondary} flex-1">
               Discard

@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import type { SettingsChange } from "../../../utils/history";
   import type {
     Point,
     Line,
@@ -24,7 +25,7 @@
     sequence: SequenceItem[];
     shapes: Shape[];
     settings: Settings;
-    recordChange: (description?: string) => void;
+    recordChange: (description?: string, settings?: SettingsChange) => void;
     onPreviewChange?: ((lines: Line[] | null) => void) | null;
     isActive?: boolean;
     timePrediction?: any;
