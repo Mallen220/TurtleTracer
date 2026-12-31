@@ -67,7 +67,7 @@
   import PlaybackControls from "./components/PlaybackControls.svelte";
   import { getShortcutFromSettings } from "../utils";
   import { timePredictionStore } from "./projectStore";
-  import { diffMode } from "./diffStore";
+  import { diffMode, toggleDiff } from "./diffStore";
 
   let tabInstances: Record<string, any> = $state({});
 
@@ -468,6 +468,9 @@
           <DocumentIcon className="size-5" />
           Diff View
         </span>
+        <button class={ui.btnSm.secondary} onclick={toggleDiff}>
+          Exit diff
+        </button>
       </div>
     </div>
     <div class="flex-1 w-full overflow-y-auto overflow-x-hidden relative">
@@ -477,7 +480,7 @@
     <div class="w-full px-4 pt-4 flex-none z-10 flex gap-3">
       <div
         id="tab-switcher"
-        class="{ui.tabList} flex-1 overflow-x-auto"
+        class="{ui.tabList} flex-1 min-w-0 flex-wrap"
         role="tablist"
         aria-label="Editor View Selection"
       >
@@ -488,7 +491,7 @@
               aria-selected={activeTab === tab.id}
               aria-controls="{tab.id}-panel"
               id="{tab.id}-tab"
-              class="{ui.tab(activeTab === tab.id)} flex-1 min-w-[80px]"
+              class="{ui.tab(activeTab === tab.id)} flex-1"
               onclick={() => (activeTab = tab.id)}
             >
               <tab.iconComponent />

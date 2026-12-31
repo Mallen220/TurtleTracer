@@ -23,6 +23,28 @@
     result ? result.eventDiff.filter((e) => e.changeType === "changed") : [],
   );
 
+  let pathChanges = $derived(
+    result
+      ? [
+          ...result.addedLines.map((l) => ["Added", l.name]),
+          ...result.removedLines.map((l) => ["Removed", l.name]),
+          ...result.changedLines.map((c) => ["Changed", c.new.name]),
+        ].map(([verb, name]) => `${verb} ${name || "an unnamed path"}`)
+      : [],
+  );
+  let changeCount = $derived(
+    pathChanges.length +
+      addedEvents.length +
+      removedEvents.length +
+      changedEvents.length,
+  );
+
+  const LEGEND = [
+    ["bg-red-500", "Last commit"],
+    ["bg-green-500", "Changed since"],
+    ["bg-blue-500", "Unchanged"],
+  ];
+
   function formatNum(n: number) {
     return n.toFixed(2);
   }
@@ -37,6 +59,17 @@
 >
   {#if result}
     <div class="p-4 space-y-6">
+      <ul
+        class="flex flex-wrap gap-4 text-xs text-neutral-700 dark:text-neutral-300"
+        aria-label="Colours on the field"
+      >
+        {#each LEGEND as [colour, label]}
+          <li class="flex items-center gap-1.5">
+            <span class="h-1 w-5 rounded-full {colour}"></span>{label}
+          </li>
+        {/each}
+      </ul>
+
       <!-- Stats Overview -->
       <div class="grid grid-cols-2 gap-4">
         <div class="{ui.card} p-4">
@@ -49,8 +82,8 @@
             {#if result.statsDiff.time.diff !== 0}
               <span
                 class="text-sm font-semibold {result.statsDiff.time.diff > 0
-                  ? 'text-red-500'
-                  : 'text-green-500'}"
+                  ? 'text-red-700 dark:text-red-400'
+                  : 'text-green-700 dark:text-green-400'}"
               >
                 {formatDiff(result.statsDiff.time.diff)}s
               </span>
@@ -87,22 +120,38 @@
 
       <!-- Events Log -->
       <div class="space-y-3">
-        <h3
+        <h2
           class="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2"
         >
           Changes Log
           <span class={ui.badge.neutral}>
-            {addedEvents.length + removedEvents.length + changedEvents.length}
+            {changeCount}
           </span>
-        </h3>
+        </h2>
 
-        {#if addedEvents.length === 0 && removedEvents.length === 0 && changedEvents.length === 0}
+        {#if pathChanges.length}
+          <ul
+            class="{ui.card} divide-y divide-neutral-200 dark:divide-neutral-700"
+          >
+            {#each pathChanges as change}
+              <li
+                class="px-4 py-2 text-sm text-neutral-800 dark:text-neutral-200"
+              >
+                {change}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+
+        {#if changeCount === 0}
           <div class="{ui.card} p-8 text-center border-dashed">
             <p class="text-neutral-500 dark:text-neutral-400 text-sm">
-              No changes detected compared to the last commit.
+              {result.statsDiff.time.diff === 0
+                ? "No changes since the last commit."
+                : "Paths and events are unchanged. The difference comes from waits, turns or settings."}
             </p>
           </div>
-        {:else}
+        {:else if addedEvents.length + removedEvents.length + changedEvents.length}
           <div
             class="{ui.card} divide-y divide-neutral-200 dark:divide-neutral-700 overflow-hidden"
           >

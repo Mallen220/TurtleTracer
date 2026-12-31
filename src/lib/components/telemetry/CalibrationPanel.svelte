@@ -280,7 +280,7 @@
               –
             {/if}
             {#if e.current !== null}
-              <span class="text-neutral-400 dark:text-neutral-500">
+              <span class="text-neutral-600 dark:text-neutral-400">
                 / {formatNumber(e.current, stepFor(e))}</span
               >
             {/if}
