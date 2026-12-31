@@ -813,7 +813,7 @@
 
 <UnsavedChangesGuard bind:this={unsavedGuard} onReset={performReset} />
 
-<StoreDialogs />
+<StoreDialogs {recordChange} />
 
 <ExportCodeDialog
   bind:this={exportDialog}

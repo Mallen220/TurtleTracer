@@ -19,8 +19,9 @@
     type OptimizationResult,
   } from "../../../utils/pathOptimizer";
   import { formatTime } from "../../../utils";
+  import { calculatePathTime } from "../../../utils/timeCalculator";
   import { findSharpJunctions } from "../../../utils/timeCalculator/chainMeta";
-  import { dimmedLinesStore } from "../../../stores";
+  import { dimmedLinesStore, notification } from "../../../stores";
   import { onDestroy } from "svelte";
   import { ui } from "../../ui";
 
@@ -159,7 +160,29 @@
     });
   }
 
+  // What the result was worked out from. It's no use once that changes.
+  let optimizedFrom = "";
+  let startTime = $state(0);
+  const inputs = () => JSON.stringify([startPoint, lines, sequence, shapes]);
+
+  $effect(() => {
+    if (isRunning || optimizedLines === null) return;
+    if (inputs() === optimizedFrom) return;
+    optimizedLines = null;
+    progress = 0;
+    onPreviewChange?.(null);
+    notification.set({
+      message: "The paths changed, so the optimized result was discarded.",
+      type: "info",
+      timeout: 4000,
+    });
+  });
+
   export async function startOptimization() {
+    optimizedFrom = inputs();
+    startTime = settings
+      ? calculatePathTime(startPoint, lines, settings, sequence).totalTime
+      : 0;
     isRunning = true;
     progress = 0;
     optimizationFailed = false;
@@ -401,8 +424,14 @@
               {currentBestTime > 1000
                 ? "Validating..."
                 : currentBestTime > 0
-                  ? formatTime(currentBestTime)
+                  ? ""
                   : "--"}
+              {#if currentBestTime > 0 && currentBestTime <= 1000}
+                <span class="text-neutral-500 dark:text-neutral-400"
+                  >{formatTime(startTime)} →</span
+                >
+                <span>{formatTime(currentBestTime)}</span>
+              {/if}
             {/if}
           </span>
         </div>
@@ -414,6 +443,12 @@
             {showPreview ? "Hide Preview" : "Show Preview"}
           </button>
         </div>
+        {#if showPreview}
+          <p class="text-xs text-neutral-600 dark:text-neutral-400">
+            On the field, dashed blue is the proposed route. Solid lines are
+            yours.
+          </p>
+        {/if}
       {/if}
 
       {#if !isRunning && optimizedLines === null && hasChains}
