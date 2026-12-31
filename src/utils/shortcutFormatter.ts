@@ -38,6 +38,25 @@ export function formatShortcut(
   }
 }
 
+/**
+ * The alternatives in a binding ("cmd+s, ctrl+s") that apply to this computer.
+ * The comma is also a key ("cmd+,"), so it can't simply be split on.
+ */
+export function bindingsForPlatform(
+  binding: string,
+  isMacFlag: boolean = isMac,
+): string[] {
+  const all = binding
+    .replaceAll("+,", "+comma")
+    .split(/[,\s]+/)
+    .filter(Boolean)
+    .map((key) => key.replace("+comma", "+,"));
+  const mine = all.filter((key) =>
+    isMacFlag ? !key.startsWith("ctrl+") : !key.includes("cmd+"),
+  );
+  return mine.length ? mine : all;
+}
+
 export function getShortcutFromSettings(
   settings: Settings | undefined,
   actionId: string,
@@ -47,8 +66,7 @@ export function getShortcutFromSettings(
   const binding = settings.keyBindings.find((b) => b.id === actionId);
   if (!binding) return "";
 
-  // Get the first key in the list (comma separated)
-  let key = binding.key.split(",")[0].trim();
+  const key = bindingsForPlatform(binding.key)[0];
 
   if (!key) return "";
 

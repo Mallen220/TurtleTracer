@@ -94,7 +94,7 @@ describe("FileUI Components", () => {
       render(Component, { props: { files, showGitStatus: true } });
       expect(
         screen.getByText(
-          isGrid ? "Git: Modified (Unstaged Changes)" : "Modified",
+          isGrid ? "Git: Modified (Unstaged Changes)" : "Uncommitted",
         ),
       ).toBeInTheDocument();
       if (isGrid) {
@@ -165,11 +165,11 @@ describe("FileUI Components", () => {
       dragOverEvent.dataTransfer = { dropEffect: "" };
       await fireEvent(dirDiv, dragOverEvent);
       await tick();
-      expect(dirDiv.className).toContain("bg-blue-100");
+      expect(dirDiv.className).toContain("bg-emerald-100");
 
       await fireEvent.dragLeave(dirDiv);
       await tick();
-      expect(dirDiv.className).not.toContain("bg-blue-100");
+      expect(dirDiv.className).not.toContain("bg-emerald-100");
 
       await fireEvent.drop(dirDiv, {
         dataTransfer: { getData: () => JSON.stringify(files[0]) },

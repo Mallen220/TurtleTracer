@@ -552,7 +552,21 @@
         exportDialogState.set({ isOpen: true, format: "json" });
         break;
       case "export-java":
+      case "export-kotlin":
+        settingsStore.update((s) => ({
+          ...s,
+          codeLanguage: action === "export-kotlin" ? "kotlin" : "java",
+        }));
         exportDialogState.set({ isOpen: true, format: "java" });
+        break;
+      case "export-strategy-sheet":
+        showStrategySheet.set(true);
+        break;
+      case "start-tutorial":
+        startTutorial.set(true);
+        break;
+      case "whats-new":
+        showWhatsNew.set(true);
         break;
       case "export-points":
         exportDialogState.set({ isOpen: true, format: "points" });

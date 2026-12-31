@@ -33,7 +33,7 @@
     ArrowRightIcon,
     ChevronDownIcon,
     ChevronUpIcon,
-    EllipsisVerticalIcon,
+    Bars3Icon,
     TrashIcon,
     TriangleWarningIcon,
   } from "./icons";
@@ -295,7 +295,7 @@
   </select>
 
   <label
-    class="{ui.inputSm} self-stretch flex items-center justify-center shrink-0 hover:bg-neutral-100 dark:hover:bg-neutral-800 focus-within:ring-2 focus-within:ring-emerald-500/40 focus-within:border-emerald-500 {locked
+    class="{ui.inputSm} relative self-stretch flex items-center justify-center shrink-0 hover:bg-neutral-100 dark:hover:bg-neutral-800 focus-within:ring-2 focus-within:ring-emerald-500/40 focus-within:border-emerald-500 {locked
       ? 'opacity-50 cursor-not-allowed'
       : 'cursor-pointer'} {endPoint.heading === 'piecewise' ? 'hidden' : ''}"
     title={endPoint.heading === "linear"
@@ -324,7 +324,7 @@
       <InsetNumberInput
         bind:value={endPoint.startDeg}
         label="Start"
-        inset="pl-12"
+        inset="pl-11"
         ariaLabel="Start Heading"
         title={prevTitle(
           "The heading the robot starts this line at (in degrees)",
@@ -342,7 +342,7 @@
       <InsetNumberInput
         bind:value={endPoint.endDeg}
         label="End"
-        inset="pl-8"
+        inset="pl-9"
         ariaLabel="End Heading"
         title="The heading the robot ends this line at (in degrees)"
         indicator={endPoint.endDeg ?? 0}
@@ -467,7 +467,7 @@
           {:else}
             <div class="{ui.well} flex items-center gap-2 px-1.5 py-0.5">
               <span
-                class="text-[10px] text-neutral-500 dark:text-neutral-400 font-bold select-none"
+                class="text-xs text-neutral-500 dark:text-neutral-400 font-bold select-none"
                 >t =</span
               >
               <input
@@ -515,7 +515,7 @@
               <div
                 class="cursor-grab active:cursor-grabbing text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 shrink-0"
               >
-                <EllipsisVerticalIcon className="size-5" />
+                <Bars3Icon className="size-5" />
               </div>
             {/if}
 

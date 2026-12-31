@@ -210,6 +210,9 @@ const createWindow = async () => {
   let newWindow = new BrowserWindow({
     width: 1360,
     height: 800,
+    // Narrower than this the panels stack; smaller still, controls are lost.
+    minWidth: 720,
+    minHeight: 560,
     title: "Turtle Tracer",
     icon: getWindowIcon(),
     webPreferences: {
@@ -359,6 +362,12 @@ const sendToFocusedWindow = (channel, ...args) => {
 const createMenu = () => {
   const isMac = process.platform === "darwin";
 
+  const settingsItem = {
+    label: "Settings...",
+    accelerator: "CmdOrCtrl+,",
+    click: () => sendToFocusedWindow("menu-action", "open-settings"),
+  };
+
   const template = [
     // App Menu (macOS only)
     ...(isMac
@@ -367,6 +376,8 @@ const createMenu = () => {
             label: app.name,
             submenu: [
               { role: "about" },
+              { type: "separator" },
+              settingsItem,
               { type: "separator" },
               { role: "services" },
               { type: "separator" },
@@ -383,7 +394,7 @@ const createMenu = () => {
       label: "File",
       submenu: [
         {
-          label: "New Path",
+          label: "New Project",
           accelerator: "CmdOrCtrl+N",
           click: () => sendToFocusedWindow("menu-action", "new-path"),
         },
@@ -413,30 +424,44 @@ const createMenu = () => {
           label: "Export",
           submenu: [
             {
-              label: "Export as Java Code...",
+              label: "Java Code...",
               click: () => sendToFocusedWindow("menu-action", "export-java"),
             },
             {
-              label: "Export as Points Array...",
+              label: "Kotlin Code...",
+              click: () => sendToFocusedWindow("menu-action", "export-kotlin"),
+            },
+            {
+              label: "Points Array...",
               click: () => sendToFocusedWindow("menu-action", "export-points"),
             },
             {
-              label: "Export as Sequential Command...",
+              label: "Sequential Command...",
               click: () =>
                 sendToFocusedWindow("menu-action", "export-sequential"),
             },
             {
-              label: "Export as .turt File...",
+              label: ".turt File...",
               click: () => sendToFocusedWindow("menu-action", "export-pp"),
             },
             { type: "separator" },
             {
-              label: "Export GIF...",
+              label: "Image...",
+              click: () => sendToFocusedWindow("menu-action", "export-image"),
+            },
+            {
+              label: "Animation...",
               click: () => sendToFocusedWindow("menu-action", "export-gif"),
+            },
+            {
+              label: "Strategy Sheet...",
+              click: () =>
+                sendToFocusedWindow("menu-action", "export-strategy-sheet"),
             },
           ],
         },
         { type: "separator" },
+        ...(isMac ? [] : [settingsItem, { type: "separator" }]),
         { role: isMac ? "close" : "quit" },
       ],
     },
@@ -450,7 +475,7 @@ const createMenu = () => {
         },
         {
           label: "Redo",
-          accelerator: "CmdOrCtrl+Y", // or Cmd+Shift+Z depending on OS preference, but Y is common
+          accelerator: isMac ? "Cmd+Shift+Z" : "Ctrl+Y",
           click: () => sendToFocusedWindow("menu-action", "redo"),
         },
         { type: "separator" },
@@ -463,25 +488,23 @@ const createMenu = () => {
     {
       label: "View",
       submenu: [
-        // Removed default reload/forceReload accelerators to prevent accidental webpage reloads
-        // Provide a menu-only Toggle DevTools (no accelerator) to avoid opening devtools via keyboard shortcut
-        {
-          label: "Toggle DevTools",
-          click: () => {
-            const win = BrowserWindow.getFocusedWindow();
-            if (win) win.webContents.toggleDevTools();
-          },
-        },
-        { type: "separator" },
+        // No reload items, so the page can't be reloaded by accident.
+        // DevTools is for development builds and has no accelerator.
+        ...(app.isPackaged
+          ? []
+          : [
+              {
+                label: "Toggle DevTools",
+                click: () => {
+                  const win = BrowserWindow.getFocusedWindow();
+                  if (win) win.webContents.toggleDevTools();
+                },
+              },
+              { type: "separator" },
+            ]),
         { role: "resetZoom" },
         { type: "separator" },
         { role: "togglefullscreen" },
-        { type: "separator" },
-        {
-          label: "Settings",
-          accelerator: "CmdOrCtrl+,",
-          click: () => sendToFocusedWindow("menu-action", "open-settings"),
-        },
       ],
     },
     {
@@ -506,6 +529,14 @@ const createMenu = () => {
           label: "Keyboard Shortcuts",
           accelerator: "CmdOrCtrl+/",
           click: () => sendToFocusedWindow("menu-action", "open-shortcuts"),
+        },
+        {
+          label: "Show Tutorial",
+          click: () => sendToFocusedWindow("menu-action", "start-tutorial"),
+        },
+        {
+          label: "What's New",
+          click: () => sendToFocusedWindow("menu-action", "whats-new"),
         },
         { type: "separator" },
         {

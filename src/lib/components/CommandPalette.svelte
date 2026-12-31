@@ -156,7 +156,7 @@
           type="text"
           bind:value={searchQuery}
           placeholder="Type a command or search..."
-          class="w-full bg-transparent border-none focus:ring-0 text-xl text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 font-medium outline-none"
+          class="w-full bg-transparent border-none focus:ring-0 text-xl text-neutral-900 dark:text-neutral-100 placeholder-neutral-500 font-medium outline-none"
           role="combobox"
           aria-expanded="true"
           aria-controls="command-results"

@@ -79,14 +79,14 @@ describe("FileContextMenu", () => {
         "Points Array",
         "Sequential Command",
         ".turt File",
-        "Export as Image",
-        "Export Animated",
+        "Image",
+        "Animation",
         "Strategy Sheet",
       ]) {
         expect(screen.getByText(label)).toBeTruthy();
       }
 
-      await fireEvent.click(screen.getByText("Export as Image"));
+      await fireEvent.click(screen.getByText("Image"));
       expect(onaction).toHaveBeenCalledWith("export:image");
     });
   });

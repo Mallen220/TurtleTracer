@@ -114,10 +114,6 @@ export const EllipsisHorizontalIcon = named("more-horizontal", {
   className: "size-4",
   strokeWidth: 2,
 });
-export const EllipsisVerticalIcon = named("more-vertical", {
-  className: "size-4",
-  strokeWidth: 2,
-});
 export const ErrorIcon = named("circle-double-alert", {
   className: "size-4",
   strokeWidth: 2,

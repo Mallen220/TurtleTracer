@@ -708,7 +708,9 @@
 
 <div class="w-full flex flex-col gap-4 text-sm p-1">
   <div class="flex justify-between items-center">
-    <h2 class="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+    <h2
+      class="text-sm font-semibold text-neutral-700 dark:text-neutral-300 px-3"
+    >
       Sequence
     </h2>
     <div class="flex items-center gap-2">
@@ -758,11 +760,11 @@
         >
         <th
           class="px-3 py-2 border-b dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800"
-          >X (in) / Dur (ms)</th
+          >X in <span class="block font-normal">or ms</span></th
         >
         <th
           class="px-3 py-2 border-b dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800"
-          >Y (in) / Deg (°)</th
+          >Y in <span class="block font-normal">or deg</span></th
         >
         <th
           class="px-3 py-2 border-b dark:border-neutral-700 w-10 bg-neutral-100 dark:bg-neutral-800"
@@ -1224,8 +1226,10 @@
     </tbody>
   </table>
 </div>
-<div class="flex items-center justify-between mt-2 px-1">
-  <div class="text-xs text-neutral-500 dark:text-neutral-400 w-2/3 break-words">
+<div class="flex flex-wrap items-center justify-between gap-2 mt-2 px-1">
+  <div
+    class="text-xs text-neutral-500 dark:text-neutral-400 flex-1 min-w-[20rem]"
+  >
     <div>
       * Coordinates in inches. 0,0 is bottom-left. Drag handle to reorder.
     </div>

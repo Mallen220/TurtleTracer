@@ -1,5 +1,11 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import {
+    bindingsForPlatform,
+    formatShortcut,
+  } from "../../../utils/shortcutFormatter";
+  import { askConfirm } from "../../../utils/confirm";
+  import { modalFocus } from "../../actions/modalFocus";
   import { fade, fly } from "svelte/transition";
   import { cubicInOut } from "svelte/easing";
   import {
@@ -269,13 +275,12 @@
   /**
    * Reset all key bindings to their defaults (with confirmation)
    */
-  function resetAllBindings() {
-    if (
-      !confirm(
-        "Reset all key bindings to defaults? This will overwrite any custom key bindings.",
-      )
-    )
-      return;
+  async function resetAllBindings() {
+    const ok = await askConfirm(
+      "Reset all key bindings to defaults? This will overwrite any custom key bindings.",
+      { confirmLabel: "Reset", danger: true },
+    );
+    if (!ok) return;
     const previousBindings = (settings.keyBindings || []).map((b) => ({
       ...b,
     }));
@@ -318,6 +323,7 @@
 
 {#if isOpen}
   <div
+    use:modalFocus
     transition:fade={{ duration: 200, easing: cubicInOut }}
     class="{ui.overlay} z-[1006]"
     role="presentation"
@@ -486,7 +492,9 @@
                         {#if recordingKeyFor === binding.id}
                           <span class="animate-pulse">Listening...</span>
                         {:else if binding.key}
-                          {binding.key}
+                          {bindingsForPlatform(binding.key)
+                            .map((key) => formatShortcut(key))
+                            .join(", ")}
                         {:else}
                           Unbound
                         {/if}
