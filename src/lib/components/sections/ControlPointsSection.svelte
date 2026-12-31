@@ -15,7 +15,7 @@
     ChevronDownIcon,
     ChevronUpIcon,
     PlusIcon,
-    ViewListIcon,
+    Bars3Icon,
   } from "../icons";
   import {
     reorderSequence,
@@ -293,14 +293,14 @@
               class="cursor-grab active:cursor-grabbing text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
               title="Drag to reorder"
             >
-              <ViewListIcon className="size-5" />
+              <Bars3Icon className="size-5" />
             </div>
           {/if}
 
           <!-- The number the point wears on the field, in the path's color. The
                digit is black or white, whichever reads on that color. -->
           <span
-            class="size-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ring-1 ring-black/20 dark:ring-white/30"
+            class="size-5 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ring-1 ring-black/20 dark:ring-white/30"
             style="background-color: {line.color}; color: {readableTextOn(
               line.color,
             )}"

@@ -34,6 +34,10 @@
     <strong>Keep both</strong> is safest: GitHub's version stays, and yours is saved
     next to it as "(my version)" so you can compare them.
   </p>
+  <p>
+    Taking GitHub's version throws away your edits to these files. Keeping your
+    own replaces what your teammate committed.
+  </p>
   <div class="flex flex-wrap gap-2">
     <button class={ui.btnSm.warning} onclick={() => onresolve("both")}
       >Keep both</button

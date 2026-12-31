@@ -550,9 +550,11 @@
 {/snippet}
 
 {#if scoped && shownMarkers.length === 0}
-  <!-- With none yet, a sliver peeks out from behind the step's card; hovering or focusing it asks for a first marker. -->
+  <!-- With none yet, a sliver peeks out from behind the step's card; hovering or focusing it asks for a first marker.
+       The 8px tucked under the card is clipped: hovering there made the card and tab trade the
+       pointer back and forth without end. -->
   <button
-    class="group {ui.card} -mt-2 ml-3 flex h-6 w-[calc(100%-1.5rem)] items-end justify-center overflow-hidden rounded-b-md rounded-t-none border-t-0 text-xs font-medium text-neutral-600 transition-all duration-150 hover:h-10 focus-visible:h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:text-neutral-300"
+    class="group {ui.card} -mt-2 ml-3 flex h-6 [clip-path:inset(8px_-4px_-4px)] w-[calc(100%-1.5rem)] items-end justify-center overflow-hidden rounded-b-md rounded-t-none border-t-0 text-xs font-medium text-neutral-600 transition-all duration-150 hover:h-10 focus-visible:h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:text-neutral-300"
     onclick={addMarker}
     title="Add an event marker to this step"
     aria-label="Add event marker"
@@ -635,6 +637,13 @@
                     <TrashIcon className="size-5" />
                   </button>
                 </div>
+
+                {#if !marker.ref.name?.trim()}
+                  <p class="text-xs text-amber-700 dark:text-amber-400">
+                    Name this marker. Unnamed markers are left out of exported
+                    code.
+                  </p>
+                {/if}
 
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-neutral-500 dark:text-neutral-400"

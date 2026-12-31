@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { getElectronAPI } from "../../../utils/platform";
   import { saveAutoPathsDirectory } from "../../../utils/directorySettings";
   import { projectFolderPrompt } from "../../../stores";
@@ -26,6 +27,7 @@
 
 {#if $projectFolderPrompt}
   <div
+    use:modalFocus
     class="{ui.overlay} z-[1100] transition-all duration-300"
     role="dialog"
     aria-modal="true"

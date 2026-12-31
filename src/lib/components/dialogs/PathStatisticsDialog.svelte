@@ -22,6 +22,8 @@
     DotIcon,
   } from "../icons";
   import { notification } from "../../../stores";
+  import { shapesStore } from "../../projectStore";
+  import { findIssues, listIssues } from "../../../utils/validation";
   import { formatDisplayDistance } from "../../../utils/coordinates";
   import SimpleChart from "../tools/SimpleChart.svelte";
   import SpeedFixButtons from "../sections/SpeedFixButtons.svelte";
@@ -72,7 +74,25 @@
     return insight.value ? `Max Value: ${insight.value.toFixed(1)}` : "-";
   }
 
-  let activeTab: "summary" | "graphs" | "insights" = $state("summary");
+  let activeTab = $state<"summary" | "graphs" | "insights">("summary");
+  // The same checks as the validation button, so the two never disagree.
+  let issues = $derived(
+    activeTab === "insights"
+      ? listIssues(
+          // Chained corners are already in the insights.
+          findIssues(
+            startPoint,
+            lines,
+            settings,
+            sequence,
+            $shapesStore,
+          ).filter((marker) => marker.type !== "chain-corner"),
+          lines,
+          $shapesStore,
+          sequence,
+        )
+      : [],
+  );
   let currentTime = $state(0);
   let duration = $derived(
     totalSeconds ?? (pathStats as PathStats | null)?.totalTime ?? 0,
@@ -112,6 +132,17 @@
     }
   }
 
+  function copy(text: string, message: string) {
+    navigator.clipboard.writeText(text).then(
+      () => notification.set({ message, type: "success" }),
+      () =>
+        notification.set({
+          message: "Couldn't copy to the clipboard.",
+          type: "error",
+        }),
+    );
+  }
+
   function copyToMarkdown() {
     if (!pathStats) return;
 
@@ -123,24 +154,14 @@
           : `${ins.startTime.toFixed(2)}s`;
         md += `| ${timeStr} | ${ins.type.toUpperCase()} | ${ins.message} | ${insightValue(ins)} |\n`;
       });
-      navigator.clipboard.writeText(md).then(() => {
-        notification.set({
-          message: "Copied insights to clipboard!",
-          type: "success",
-        });
-      });
+      copy(md, "Copied insights to clipboard!");
     } else {
       let md = `| Segment | Length | Time | Max V | Max ω | Degrees |\n|---|---:|---:|---:|---:|---:|\n`;
       pathStats.segments.forEach((seg) => {
         md += `| ${seg.name} | ${seg.length.toFixed(1)}" | ${seg.time.toFixed(2)}s | ${seg.maxVel.toFixed(1)} in/s | ${seg.maxAngVel.toFixed(1)} rad/s | ${seg.degrees.toFixed(1)}° |\n`;
       });
 
-      navigator.clipboard.writeText(md).then(() => {
-        notification.set({
-          message: "Copied stats to clipboard!",
-          type: "success",
-        });
-      });
+      copy(md, "Copied stats to clipboard!");
     }
   }
 
@@ -153,22 +174,24 @@
       svgContent += svg.outerHTML + "\n";
     });
 
-    navigator.clipboard.writeText(svgContent).then(() => {
-      notification.set({
-        message: "Copied graph SVGs to clipboard!",
-        type: "success",
-      });
-    });
+    copy(svgContent, "Copied graph SVGs to clipboard!");
   }
   // Compute style for panel: inset slightly from controlRect so it behaves like a dialog; use a small gap and min sizes
   let panelStyle = $derived(
     controlRect && controlRect.width > 0
       ? (() => {
           const gap = 36; // pixels inset from control rect
-          const top = controlRect.top + gap;
+          // Below the tab bar, which is two rows when the panel is narrow.
+          const tabsBottom =
+            document.getElementById("tab-switcher")?.getBoundingClientRect()
+              .bottom ?? 0;
+          const top = Math.max(controlRect.top + gap, tabsBottom + 8);
           const left = controlRect.left + gap;
           const width = Math.max(220, controlRect.width - gap * 2);
-          const height = Math.max(120, controlRect.height - gap * 2);
+          const height = Math.max(
+            120,
+            controlRect.top + controlRect.height - gap - top,
+          );
           return `position:fixed; top:${top}px; left:${left}px; width:${width}px; height:${height}px; z-index:50;`;
         })()
       : `position:fixed; left:36px; right:36px; bottom:36px; height:calc(50vh - 72px); z-index:50;`,
@@ -197,7 +220,7 @@
     aria-labelledby="stats-title"
   >
     <div class="{ui.dialogHeader} flex-shrink-0">
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-4">
         <h2 id="stats-title" class={ui.title}>Path Statistics</h2>
 
         <div class={ui.tabList}>
@@ -252,7 +275,9 @@
     <div class="flex-1 overflow-hidden flex flex-col min-h-0">
       <!-- Summary Tab -->
       {#if activeTab === "summary"}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 flex-shrink-0">
+        <div
+          class="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-4 p-4 flex-shrink-0"
+        >
           <div
             class="{ui.well} p-3 flex flex-col items-center justify-center text-center"
           >
@@ -295,85 +320,89 @@
           </div>
         </div>
 
-        <!-- Table Header (desktop only) -->
-        <div
-          class="hidden sm:grid grid-cols-12 gap-2 px-6 py-2 bg-neutral-100 dark:bg-neutral-900/30 border-y border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-600 dark:text-neutral-400 uppercase tracking-wider flex-shrink-0"
-        >
-          <div class="col-span-3">Segment</div>
-          <div class="col-span-2 text-right">Length</div>
-          <div class="col-span-2 text-right">Time</div>
-          <div class="col-span-2 text-right">Max V</div>
-          <div class="col-span-2 text-right">Max ω</div>
-          <div class="col-span-1 text-right">Deg</div>
-        </div>
+        <div class="flex-1 min-h-0 flex flex-col overflow-x-auto">
+          <div class="sm:min-w-[36rem] flex-1 min-h-0 flex flex-col">
+            <!-- Table Header (desktop only) -->
+            <div
+              class="hidden sm:grid grid-cols-12 gap-2 px-6 py-2 bg-neutral-100 dark:bg-neutral-900/30 border-y border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-600 dark:text-neutral-400 uppercase tracking-wider flex-shrink-0"
+            >
+              <div class="col-span-3">Segment</div>
+              <div class="col-span-2 text-right">Length</div>
+              <div class="col-span-2 text-right">Time</div>
+              <div class="col-span-2 text-right normal-case">Max V in/s</div>
+              <div class="col-span-2 text-right normal-case">Max ω rad/s</div>
+              <div class="col-span-1 text-right">Turn</div>
+            </div>
 
-        <div class="overflow-y-auto flex-1 p-2 min-h-0">
-          <div class="flex flex-col gap-1">
-            {#each pathStats.segments as seg}
-              <div
-                role="button"
-                tabindex="0"
-                title="Go to {seg.name} at {formatTime(seg.startTime)}"
-                onclick={() => seekToTime(seg.startTime)}
-                onkeydown={activateOnKey(() => seekToTime(seg.startTime))}
-                class="grid grid-cols-1 sm:grid-cols-12 gap-2 px-4 py-3 rounded-md border transition-colors items-start text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 {onSeek
-                  ? 'cursor-pointer'
-                  : ''} {isPlayingSegment(seg)
-                  ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800'
-                  : 'border-transparent hover:bg-neutral-50 dark:hover:bg-neutral-700/30'}"
-              >
-                <div
-                  class="col-span-1 sm:col-span-3 flex items-center gap-2 truncate"
-                >
+            <div class="overflow-y-auto flex-1 p-2 min-h-0">
+              <div class="flex flex-col gap-1">
+                {#each pathStats.segments as seg}
                   <div
-                    class="w-3 h-3 rounded-full flex-none"
-                    style="background-color: {seg.color}"
-                  ></div>
-                  <span
-                    class="font-medium text-neutral-900 dark:text-neutral-100 truncate"
-                    >{seg.name}</span
+                    role="button"
+                    tabindex="0"
+                    title="Go to {seg.name} at {formatTime(seg.startTime)}"
+                    onclick={() => seekToTime(seg.startTime)}
+                    onkeydown={activateOnKey(() => seekToTime(seg.startTime))}
+                    class="grid grid-cols-1 sm:grid-cols-12 gap-2 px-4 py-3 rounded-md border transition-colors items-start text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 {onSeek
+                      ? 'cursor-pointer'
+                      : ''} {isPlayingSegment(seg)
+                      ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800'
+                      : 'border-transparent hover:bg-neutral-50 dark:hover:bg-neutral-700/30'}"
                   >
-                </div>
+                    <div
+                      class="col-span-1 sm:col-span-3 flex items-center gap-2 truncate"
+                    >
+                      <div
+                        class="w-3 h-3 rounded-full flex-none"
+                        style="background-color: {seg.color}"
+                      ></div>
+                      <span
+                        class="font-medium text-neutral-900 dark:text-neutral-100 truncate"
+                        >{seg.name}</span
+                      >
+                    </div>
 
-                <!-- Compact metrics for small screens -->
-                <div
-                  class="sm:hidden mt-2 w-full text-sm text-neutral-500 dark:text-neutral-400 flex flex-wrap gap-2"
-                >
-                  <div class="flex-1">Len: {seg.length.toFixed(1)}"</div>
-                  <div class="flex-1">Time: {seg.time.toFixed(2)}s</div>
-                  <div class="flex-1">Max V: {seg.maxVel.toFixed(1)}</div>
-                  <div class="flex-1">ω: {seg.maxAngVel.toFixed(1)}</div>
-                  <div class="flex-1">Deg: {seg.degrees.toFixed(1)}°</div>
-                </div>
+                    <!-- Compact metrics for small screens -->
+                    <div
+                      class="sm:hidden mt-2 w-full text-sm text-neutral-500 dark:text-neutral-400 flex flex-wrap gap-2"
+                    >
+                      <div class="flex-1">Len: {seg.length.toFixed(1)}"</div>
+                      <div class="flex-1">Time: {seg.time.toFixed(2)}s</div>
+                      <div class="flex-1">Max V: {seg.maxVel.toFixed(1)}</div>
+                      <div class="flex-1">ω: {seg.maxAngVel.toFixed(1)}</div>
+                      <div class="flex-1">Deg: {seg.degrees.toFixed(1)}°</div>
+                    </div>
 
-                <!-- Desktop metrics -->
-                <div
-                  class="hidden sm:block sm:col-span-2 text-right text-neutral-500 dark:text-neutral-400"
-                >
-                  {seg.length.toFixed(1)}"
-                </div>
-                <div
-                  class="hidden sm:block sm:col-span-2 text-right text-neutral-500 dark:text-neutral-400"
-                >
-                  {seg.time.toFixed(2)}s
-                </div>
-                <div
-                  class="hidden sm:block sm:col-span-2 text-right text-neutral-500 dark:text-neutral-400"
-                >
-                  {seg.maxVel.toFixed(1)}
-                </div>
-                <div
-                  class="hidden sm:block sm:col-span-2 text-right text-neutral-500 dark:text-neutral-400"
-                >
-                  {seg.maxAngVel.toFixed(1)}
-                </div>
-                <div
-                  class="hidden sm:block sm:col-span-1 text-right text-neutral-500 dark:text-neutral-400"
-                >
-                  {seg.degrees.toFixed(1)}°
-                </div>
+                    <!-- Desktop metrics -->
+                    <div
+                      class="hidden sm:block sm:col-span-2 text-right text-neutral-500 dark:text-neutral-400"
+                    >
+                      {seg.length.toFixed(1)}"
+                    </div>
+                    <div
+                      class="hidden sm:block sm:col-span-2 text-right text-neutral-500 dark:text-neutral-400"
+                    >
+                      {seg.time.toFixed(2)}s
+                    </div>
+                    <div
+                      class="hidden sm:block sm:col-span-2 text-right text-neutral-500 dark:text-neutral-400"
+                    >
+                      {seg.maxVel.toFixed(1)}
+                    </div>
+                    <div
+                      class="hidden sm:block sm:col-span-2 text-right text-neutral-500 dark:text-neutral-400"
+                    >
+                      {seg.maxAngVel.toFixed(1)}
+                    </div>
+                    <div
+                      class="hidden sm:block sm:col-span-1 text-right text-neutral-500 dark:text-neutral-400"
+                    >
+                      {seg.degrees.toFixed(1)}°
+                    </div>
+                  </div>
+                {/each}
               </div>
-            {/each}
+            </div>
           </div>
         </div>
 
@@ -467,7 +496,17 @@
         <!-- Insights Tab -->
       {:else if activeTab === "insights"}
         <div class="overflow-y-auto flex-1 p-4 min-h-0">
-          {#if pathStats.insights.length === 0}
+          {#if issues.length}
+            <ul class="space-y-2 mb-2">
+              {#each issues as issue}
+                <li class="{ui.alert.danger} flex items-center gap-3">
+                  <ErrorIcon className="size-5 shrink-0" />
+                  <span class="font-semibold">{issue.text}</span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          {#if pathStats.insights.length === 0 && issues.length === 0}
             <div
               class="flex flex-col items-center justify-center h-full text-neutral-500 dark:text-neutral-400"
             >
@@ -511,7 +550,7 @@
                     <div class="font-semibold">
                       {insight.message}
                     </div>
-                    <div class="mt-1 opacity-80">
+                    <div class="mt-1">
                       {#if insight.endTime && insight.endTime - insight.startTime > 0.05}
                         At {formatTime(insight.startTime)} - {formatTime(
                           insight.endTime,

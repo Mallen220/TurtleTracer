@@ -127,10 +127,10 @@ describe("FieldPathLayer", () => {
         [travel(a, startPoint, 0, 0), travel(b, a.endPoint, 1, 100)],
       );
       expect(strokes.get("timeline-path-0-line-1-heatmap-0")).toBe(
-        "hsl(120, 100%, 40%)", // green
+        "hsl(240, 100%, 45%)", // slow
       );
       expect(strokes.get("timeline-path-1-line-1-heatmap-0")).toBe(
-        "hsl(0, 100%, 40%)", // red
+        "hsl(60, 100%, 45%)", // fast
       );
     });
 
@@ -273,9 +273,9 @@ describe("FieldPathLayer", () => {
           buildWith([line1], [travel, swingOnto(line1, [100, 100, 0, 0, 50])]),
         );
         expect(swing.map((s) => s.stroke)).toEqual([
-          "hsl(0, 100%, 40%)", // full speed
-          "hsl(120, 100%, 40%)", // stopped
-          "hsl(60, 100%, 40%)", // half speed
+          "hsl(60, 100%, 45%)", // full speed
+          "hsl(240, 100%, 45%)", // stopped
+          "hsl(150, 100%, 45%)", // half speed
         ]);
         expect(swing.every((s) => s.dashes.length === 0)).toBe(true);
         expect(swing[0]!.id).toBe("recovery-path-1-heatmap-0");

@@ -55,7 +55,7 @@ describe("SettingsDialog", () => {
       settings: DEFAULT_SETTINGS,
     });
 
-    const saveBtn = getByText("Save");
+    const saveBtn = getByText("Done");
     await fireEvent.click(saveBtn);
   });
 

@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { settingsStore } from "../../projectStore";
   import type { FileInfo } from "../../../types";
   import PathPreview from "./PathPreview.svelte";
   import FileBrowserMenu from "./FileBrowserMenu.svelte";
@@ -49,6 +50,10 @@
     lockFolders = false,
     onmenuAction,
   }: Props = $props();
+
+  let generatedFolder = $derived(
+    ($settingsStore.autoExportPath || "GeneratedCode").split(/[\\/]/).pop(),
+  );
 
   // How many of the first files get their previews loaded straight away.
   const PRELOAD_COUNT = 12;
@@ -107,13 +112,13 @@
           use:loadPreviewWhenVisible={file}
           class="group flex items-center p-2 rounded-md cursor-pointer transition-colors border border-transparent
           {selectedPaths.includes(file.path) || selectedFilePath === file.path
-            ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800'
+            ? 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800'
             : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'}
           {selectedPaths.length > 1 && selectedFilePath === file.path
-            ? 'ring-2 ring-blue-500'
+            ? 'ring-2 ring-emerald-500'
             : ''}
           {browser.dragOverTarget === file.path
-            ? 'bg-blue-100 dark:bg-blue-900 ring-2 ring-blue-500'
+            ? 'bg-emerald-100 dark:bg-emerald-900 ring-2 ring-emerald-500'
             : ''}"
           onclick={(e) => onselect?.(file, e)}
           ondblclick={() => onopen?.(file)}
@@ -190,7 +195,7 @@
                     >
                       {#if file.gitStatus === "modified"}
                         <PenIcon className="size-3" />
-                        <span>Modified</span>
+                        <span>Uncommitted</span>
                       {:else if file.gitStatus === "staged"}
                         <CheckIcon className="size-3" />
                         <span>Staged</span>
@@ -208,6 +213,10 @@
               <div
                 class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"
               >
+                {#if file.isDirectory && file.name === generatedFolder}
+                  <span>Exported code</span>
+                  <DotIcon className="-mx-1 opacity-40 shrink-0" />
+                {/if}
                 {#if !file.isDirectory}
                   <span>{formatFileSize(file.size)}</span>
                 {/if}

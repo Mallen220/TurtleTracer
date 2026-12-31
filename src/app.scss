@@ -62,13 +62,13 @@ img[alt="Robot"] {
 
 /* Global styles for rendered markdown */
 .prose h1 {
-  @apply text-2xl font-bold mb-4 mt-8 first:mt-0;
+  @apply text-3xl font-bold mb-4 mt-8 first:mt-0;
 }
 .prose h2 {
-  @apply text-xl font-bold mb-3 mt-6;
+  @apply text-2xl font-bold mb-3 mt-6;
 }
 .prose h3 {
-  @apply text-lg font-bold mb-2 mt-4;
+  @apply text-xl font-bold mb-2 mt-4;
 }
 .prose p {
   @apply mb-4 leading-relaxed;
@@ -114,4 +114,42 @@ img[alt="Robot"] {
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   @apply bg-neutral-300 dark:bg-neutral-600;
+}
+
+/* Placeholders that carry meaning ("Prev") have to be readable. */
+input::placeholder,
+textarea::placeholder {
+  color: #737373;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #a3a3a3;
+}
+
+/* The code theme's greens, greys and oranges are under 4.5:1 on its background. */
+.hljs-string {
+  color: #95b77d !important;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #a0a0a0 !important;
+}
+.hljs-keyword,
+.hljs-selector-tag {
+  color: #e0955a !important;
+}
+.hljs-variable,
+.hljs-template-variable {
+  color: #a8bfdc !important;
+}
+
+/* No single word left alone on a last line. */
+p,
+li,
+label,
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: pretty;
 }

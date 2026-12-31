@@ -1,5 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { askConfirm } from "../../../utils/confirm";
+  import { modalFocus } from "../../actions/modalFocus";
   import { cubicInOut } from "svelte/easing";
   import {
     CloseIcon,
@@ -140,8 +142,9 @@
 
   async function handleReset() {
     if (
-      confirm(
-        "Are you sure you want to reset all settings to defaults? This cannot be undone.",
+      await askConfirm(
+        "Reset all settings to defaults? This cannot be undone.",
+        { confirmLabel: "Reset all", danger: true },
       )
     ) {
       // Don't send the user back through the onboarding tutorial.
@@ -185,6 +188,7 @@
 
 {#if isOpen}
   <div
+    use:modalFocus
     onclick={(e) => {
       if (e.target === e.currentTarget) {
         handleSave();
@@ -285,7 +289,7 @@
         <div
           class="flex-1 flex flex-col h-full min-w-0 bg-white dark:bg-neutral-900"
         >
-          <div class="{ui.dialogHeader} sticky top-0 z-10">
+          <div class="{ui.dialogHeader} sticky top-0 z-10 flex-wrap gap-2">
             <h3
               class="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
             >
@@ -297,7 +301,7 @@
             </h3>
             <div class="flex gap-2 items-center">
               <button onclick={handleSave} class={ui.btn.primary}>
-                Save
+                Done
               </button>
               <button
                 onclick={() => (isOpen = false)}
@@ -314,18 +318,22 @@
             class="flex-1 overflow-y-auto p-6 scroll-smooth"
             class:is-searching={!!searchQuery}
           >
-            <div class="{ui.alert.warning} mb-6 flex gap-3">
-              <TriangleWarningIcon
-                className="size-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5"
-              />
-              <div class="text-sm text-amber-900 dark:text-amber-100">
-                <span class="font-semibold block mb-0.5">UI Settings Only</span>
-                <span class="opacity-90"
-                  >These settings only affect the visualizer interface. Make
-                  sure your robot code matches these values.</span
-                >
+            {#if !searchQuery && (activeTab === "robot" || activeTab === "motion")}
+              <div class="{ui.alert.warning} mb-6 flex gap-3">
+                <TriangleWarningIcon
+                  className="size-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5"
+                />
+                <div class="text-sm text-amber-900 dark:text-amber-100">
+                  <span class="font-semibold block mb-0.5"
+                    >UI Settings Only</span
+                  >
+                  <span class="opacity-90"
+                    >These settings only affect the visualizer interface. Make
+                    sure your robot code matches these values.</span
+                  >
+                </div>
               </div>
-            </div>
+            {/if}
 
             {#if activeTab === "general" || searchQuery}
               <GeneralSettingsTab bind:settings {searchQuery} bind:isOpen />
@@ -362,6 +370,10 @@
             {#if activeTab === "about" || searchQuery}
               <AboutSettingsTab {searchQuery} />
             {/if}
+
+            <p class="no-match text-sm text-neutral-600 dark:text-neutral-400">
+              No settings match "{searchQuery}".
+            </p>
           </div>
         </div>
       </div>
@@ -372,5 +384,16 @@
 <style>
   .is-searching :global(.section-container:not(:has(.visible-setting))) {
     display: none;
+  }
+  /* Sub-headings would be left standing over nothing. */
+  .is-searching :global(.section-container h4:not(:first-child)),
+  .is-searching :global(details:not(:has(.visible-setting))) {
+    display: none;
+  }
+  .no-match {
+    display: none;
+  }
+  .is-searching:not(:has(:global(.visible-setting))) .no-match {
+    display: block;
   }
 </style>

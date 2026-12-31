@@ -8,27 +8,13 @@ vi.mock("../../../stores", () => ({
   notification: { show: vi.fn() },
 }));
 
-vi.mock("../../../lib/projectStore", () => ({
-  startPointStore: { get: vi.fn(), set: vi.fn(), subscribe: vi.fn() },
-  linesStore: { get: vi.fn(), set: vi.fn(), subscribe: vi.fn() },
-  shapesStore: { get: vi.fn(), set: vi.fn(), subscribe: vi.fn() },
-  sequenceStore: { get: vi.fn(), set: vi.fn(), subscribe: vi.fn() },
-}));
-
-vi.mock("../../../utils/pathTransform", () => ({
-  translatePathData: vi.fn(),
-  rotatePathData: vi.fn(),
-  flipPathData: vi.fn(),
-  reversePathData: vi.fn(),
-}));
-
 describe("TransformDialog", () => {
   it("renders when isOpen is true", () => {
     const { getByText } = render(TransformDialog, {
       isOpen: true,
     });
 
-    expect(getByText("Transform Path")).toBeInTheDocument();
+    expect(getByText("Transform All Paths")).toBeInTheDocument();
   });
 
   it("can switch tabs", async () => {

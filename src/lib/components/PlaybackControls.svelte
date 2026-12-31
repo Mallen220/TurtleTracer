@@ -500,7 +500,7 @@
         style="left: {hoverX}px;"
       >
         <div
-          class="px-2 py-1 bg-neutral-800 dark:bg-neutral-200 text-neutral-100 dark:text-neutral-800 text-[10px] font-mono rounded shadow-lg"
+          class="px-2 py-1 bg-neutral-800 dark:bg-neutral-200 text-neutral-100 dark:text-neutral-800 text-xs font-mono rounded shadow-lg"
         >
           {formatTime((hoverPercentRaw / 100) * totalSeconds)}
         </div>
@@ -550,13 +550,13 @@
           index
             ? 'grabbing'
             : 'grab'}; pointer-events: auto;"
-          aria-label={item.name}
+          aria-label={item.name || "Unnamed event marker"}
         >
           <!-- Tooltip (CSS Hover) -->
           <div
             class="{ui.tooltip} absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[100] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
           >
-            {item.name}
+            {item.name || "Unnamed event marker"}
           </div>
 
           <!-- Map Pin Icon -->
@@ -597,7 +597,9 @@
   </div>
 
   <!-- Controls (Bottom Row) -->
-  <div class="flex flex-row w-full justify-between items-center">
+  <div
+    class="flex flex-row flex-wrap w-full justify-between items-center gap-y-1"
+  >
     <!-- Playback Speed Indicator (dropdown) -->
     <div class="relative">
       <button
@@ -753,7 +755,7 @@
             loopRangeStore.set([Math.floor(percent), 100]);
           }
         }}
-        class="px-2 py-1 text-[10px] font-bold rounded-md uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        class="px-2 py-1 text-xs font-bold rounded-md uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         class:bg-emerald-100={loopRangeActive}
         class:text-emerald-700={loopRangeActive}
         class:dark:bg-emerald-900={loopRangeActive}

@@ -14,7 +14,7 @@
   import {
     GithubIcon,
     SaveIcon,
-    ChevronUpIcon,
+    ChevronDownIcon,
     PenIcon,
     PlusIcon,
     ValidIcon,
@@ -87,15 +87,16 @@
     if (!Number.isFinite(totalSeconds)) return "Infinite";
     if (totalSeconds <= 0) return "0.0s";
 
-    const roundedSeconds = Math.round(totalSeconds * 100) / 100;
+    // Milliseconds, as the stats panel shows.
+    const roundedSeconds = Math.round(totalSeconds * 1000) / 1000;
     const minutes = Math.floor(roundedSeconds / 60);
     const seconds = roundedSeconds % 60;
 
     if (minutes > 0) {
-      return `${minutes}:${seconds.toFixed(2).padStart(4, "0")}s`;
+      return `${minutes}:${seconds.toFixed(3).padStart(6, "0")}s`;
     }
 
-    return `${seconds.toFixed(2)}s`;
+    return `${seconds.toFixed(3)}s`;
   }
 
   function handleExport(format: "java" | "points" | "sequential" | "json") {
@@ -217,7 +218,7 @@
         title="Save options"
         onclick={toggleSaveDropdown}
       >
-        <ChevronUpIcon
+        <ChevronDownIcon
           className="size-5 transition-transform {saveDropdownOpen
             ? 'rotate-180'
             : ''}"
@@ -297,7 +298,7 @@
             >
               {#if $gitStatusStore[$currentFilePath] === "modified"}
                 <PenIcon className="size-3 flex-shrink-0" />
-                <span>Modified</span>
+                <span>Uncommitted</span>
               {:else if $gitStatusStore[$currentFilePath] === "staged"}
                 <ValidIcon className="size-3 flex-shrink-0" />
                 <span>Staged</span>
@@ -309,8 +310,8 @@
           {/if}
           {#if $isUnsaved}
             <span
-              class="text-amber-700 dark:text-amber-400 font-bold ml-1"
-              title="Unsaved changes">*</span
+              class="text-amber-700 dark:text-amber-400 text-xs font-semibold ml-1"
+              title="Unsaved changes">Unsaved</span
             >
           {/if}
           {#if openRepoSummary && openRepoSummary.changeCount > 0}
@@ -384,7 +385,7 @@
         class={ui.btn.primary}
       >
         <span>Export</span>
-        <ChevronUpIcon
+        <ChevronDownIcon
           className="size-5 transition-transform {exportMenuOpen
             ? 'rotate-180'
             : ''}"
@@ -434,7 +435,7 @@
               showExportImage.set(true);
             }}
             class={ui.menuItem}
-            title="Export as Image">Export as Image</button
+            title="Export as Image">Image</button
           >
           <button
             onclick={() => {
@@ -443,7 +444,7 @@
             }}
             class={ui.menuItem}
             title={`Export GIF${getShortcutFromSettings(settings, "export-gif")}`}
-            >Export Animated</button
+            >Animation</button
           >
           <button
             onclick={() => {

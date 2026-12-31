@@ -25,6 +25,7 @@
     addRotateAtStart: () => void;
     toggleCollapseAll: () => void;
     allCollapsed: boolean;
+    recordChange?: (action?: string) => void;
   }
 
   let {
@@ -35,6 +36,7 @@
     addRotateAtStart,
     toggleCollapseAll,
     allCollapsed,
+    recordChange,
   }: Props = $props();
 
   let xInput: HTMLInputElement | undefined = $state();
@@ -57,6 +59,14 @@
   });
 
   function commitStartPointInput(axis: "x" | "y") {
+    const shown = toUser(startPoint, settings);
+    // Leaving the box untouched isn't an edit.
+    if (
+      (axis === "x" ? xDraft : yDraft) ===
+      formatDisplayCoordinate(shown[axis], settings)
+    )
+      return;
+
     let parsed = Number.parseFloat(axis === "x" ? xDraft : yDraft);
     if (Number.isNaN(parsed)) {
       const user = toUser(startPoint, settings);
@@ -78,6 +88,7 @@
     startPoint.x = newPt.x;
     startPoint.y = newPt.y;
     startPoint = { ...startPoint };
+    recordChange?.("Move Start Point");
   }
 
   let lines = $derived($linesStore);

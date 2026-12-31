@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { askConfirm } from "../utils/confirm";
   import { onMount, tick, untrack } from "svelte";
   import { fade } from "svelte/transition";
   import { get } from "svelte/store";
@@ -19,6 +20,7 @@
     linesStore,
     loadMacro,
     loadProjectData,
+    projectOpened,
     sequenceStore,
     shapesStore,
     startPointStore,
@@ -27,6 +29,8 @@
   import { updateAllMacroReferences } from "./macroReferenceUpdater";
   import {
     autosaveBeforeLeaving,
+    confirmLeaving,
+    openFailedMessage,
     chooseSaveFolder,
     directoryOf,
     fileNameOf,
@@ -61,6 +65,7 @@
     type OpenedRepo,
     type UpdateResult,
   } from "../utils/github/repos";
+  import { menuNavigation } from "./actions/menuNavigation";
   import FileManagerToolbar from "./components/filemanager/FileManagerToolbar.svelte";
   import FileManagerBreadcrumbs from "./components/filemanager/FileManagerBreadcrumbs.svelte";
   import FileList from "./components/filemanager/FileList.svelte";
@@ -137,6 +142,7 @@
   let newFolderName = $state("");
 
   let showAddMenu = $state(false);
+  let unimportableCount = $state(0);
   let isDraggingPath = $state(false);
   let sidebarWidth = $state(600);
 
@@ -152,16 +158,21 @@
 
   let visibleFiles = $derived.by(() => {
     const query = searchQuery.toLowerCase();
-    return files
-      .filter((f) => f.name.toLowerCase().includes(query))
-      .sort((a, b) => {
-        if (a.name === "..") return -1;
-        if (b.name === "..") return 1;
-        if (!!a.isDirectory !== !!b.isDirectory) return a.isDirectory ? -1 : 1;
-        return sortMode === "name"
-          ? a.name.localeCompare(b.name)
-          : new Date(b.modified).getTime() - new Date(a.modified).getTime();
-      });
+    return (
+      files
+        // .git and friends aren't projects, and deleting one does real damage.
+        .filter((f) => f.name === ".." || !f.name.startsWith("."))
+        .filter((f) => f.name.toLowerCase().includes(query))
+        .sort((a, b) => {
+          if (a.name === "..") return -1;
+          if (b.name === "..") return 1;
+          if (!!a.isDirectory !== !!b.isDirectory)
+            return a.isDirectory ? -1 : 1;
+          return sortMode === "name"
+            ? a.name.localeCompare(b.name)
+            : new Date(b.modified).getTime() - new Date(a.modified).getTime();
+        })
+    );
   });
 
   // While open, Select All and Escape work on the files. Escape steps down
@@ -380,6 +391,7 @@
       }
 
       const validFiles: FileInfo[] = [];
+      let unimportable = 0;
       for (const f of listed) {
         if (f.isDirectory || isSupportedProjectFileName(f.name)) {
           validFiles.push(f);
@@ -408,11 +420,14 @@
           }
           if (hasPaths) {
             validFiles.push(f);
+          } else {
+            unimportable++;
           }
         }
       }
 
       files = validFiles;
+      unimportableCount = unimportable;
       if (currentDirectory !== baseDirectory) {
         files.unshift({
           name: "..",
@@ -533,7 +548,8 @@
 
   // --- Opening and importing ---
 
-  async function loadFile(file: FileInfo) {
+  // `asked`: the caller already dealt with the open project's unsaved changes.
+  async function loadFile(file: FileInfo, { asked = false } = {}) {
     if (isCodeFileName(file.name)) {
       const ok = await followJavaFile(file.path);
       if (ok) {
@@ -542,7 +558,7 @@
       }
       return;
     }
-    await autosaveBeforeLeaving();
+    if (!asked && !(await confirmLeaving())) return;
     try {
       if (!electronAPI?.readFile) {
         notify("File reading is not supported in this environment", "error");
@@ -562,15 +578,9 @@
       notify(`Loaded: ${file.name}`, "success");
       filePreviews.reload(file.path);
     } catch (error) {
-      notify(`Error loading file: ${errorText(error)}`, "error");
+      notify(openFailedMessage(file.name, error), "error");
     }
   }
-
-  const confirmDiscardChanges = (what: string) =>
-    !get(isUnsaved) ||
-    confirm(
-      `You have unsaved changes that will be lost. Are you sure you want to import ${what}?`,
-    );
 
   /** Copies a project file into the current folder and opens it. */
   async function importProjectFile(file: File) {
@@ -578,7 +588,7 @@
       notify("Please select a .turt or .pp file", "error");
       return;
     }
-    if (!confirmDiscardChanges("a new file")) return;
+    if (!(await confirmLeaving())) return;
 
     try {
       const content = await file.text();
@@ -589,7 +599,7 @@
 
       // Without a folder (in the browser), just load it as unsaved work.
       if (!electronAPI || !currentDirectory) {
-        await loadProjectData(data);
+        await loadProjectData(data, undefined, { saved: false });
         currentFilePath.set(null);
         isUnsaved.set(true);
         selectedFile = null;
@@ -600,16 +610,17 @@
       const destination = joinPath(currentDirectory, file.name);
       if (
         (await electronAPI.fileExists?.(destination)) &&
-        !confirm(
-          `File "${file.name}" already exists in "${fileNameOf(currentDirectory)}". Overwrite?`,
-        )
+        !(await askConfirm(
+          `File "${file.name}" already exists in "${fileNameOf(currentDirectory)}". Overwrite it?`,
+          { confirmLabel: "Overwrite", danger: true },
+        ))
       ) {
         return;
       }
       await electronAPI.writeFile(destination, content);
       await refreshDirectory();
       const imported = files.find((f) => f.name === file.name);
-      if (imported) await loadFile(imported);
+      if (imported) await loadFile(imported, { asked: true });
       else notify("File imported but not found in list", "warning");
     } catch (error) {
       notify(`Import failed: ${errorText(error)}`, "error");
@@ -622,13 +633,14 @@
       notify("Please select a .java or .kt file", "error");
       return;
     }
-    if (!confirmDiscardChanges(`a new ${file.name.split(".").pop()} file`))
-      return;
+    if (!(await confirmLeaving())) return;
 
     try {
       const imported = importJavaProject(await file.text(), {
         language: codeLanguageOfFile(file.name),
       });
+      // Nothing may save this over the file that was open.
+      currentFilePath.set(null);
       startPointStore.set(imported.startPoint);
       linesStore.set(imported.lines);
       shapesStore.set(imported.shapes || []);
@@ -637,10 +649,11 @@
         settings = imported.extraData.settings;
       }
 
+      let saved = true;
       const projectName =
         stripCodeExtension(file.name) + DEFAULT_PROJECT_EXTENSION;
       if (electronAPI && currentDirectory) {
-        await saveProject({
+        saved = await saveProject({
           path: joinPath(currentDirectory, projectName),
           quiet: true,
         });
@@ -650,7 +663,9 @@
         isUnsaved.set(false);
       }
 
-      notify(`Successfully imported ${file.name}`, "success");
+      projectOpened.set({ saved });
+      // A failed save has already said so.
+      if (saved) notify(`Successfully imported ${file.name}`, "success");
       isOpen = false;
     } catch (error) {
       console.error("Error importing code file:", error);
@@ -706,7 +721,10 @@
     try {
       if (
         (await electronAPI.fileExists?.(filePath)) &&
-        !confirm(`File "${fileName}" already exists. Overwrite?`)
+        !(await askConfirm(`File "${fileName}" already exists. Overwrite it?`, {
+          confirmLabel: "Overwrite",
+          danger: true,
+        }))
       ) {
         return;
       }
@@ -729,6 +747,14 @@
       notify("Saving files is not supported in this environment", "error");
       return;
     }
+    const open = get(currentFilePath);
+    const ok =
+      target.path === open ||
+      (await askConfirm(
+        `Replace "${target.name}" with ${open ? `"${fileNameOf(open)}"` : "the open project"}? What's in "${target.name}" now is lost.`,
+        { confirmLabel: "Replace", danger: true },
+      ));
+    if (!ok) return;
     try {
       await writeProjectCopy(target.path);
       await refreshDirectory();
@@ -960,7 +986,20 @@
       list.length === 1
         ? names[0]
         : `${list.length} files (${names.slice(0, 5).join(", ")}${list.length > 5 ? ", ..." : ""})`;
-    if (!confirm(`Are you sure you want to delete ${what}?`)) return;
+    // Neither a repository copy nor the browser build has a Trash.
+    const where = repo
+      ? "It's removed from your copy of the repository. Files you never committed can't be recovered."
+      : electronAPI?.isVirtual
+        ? "This can't be undone."
+        : "It goes to the Trash.";
+    const folderNote = list.some((f) => f.isDirectory)
+      ? " Everything inside a folder goes with it."
+      : "";
+    const ok = await askConfirm(`Delete ${what}? ${where}${folderNote}`, {
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
 
     const deleted: FileInfo[] = [];
     const failed: string[] = [];
@@ -1005,16 +1044,15 @@
     file: FileInfo;
   }) {
     // With several files selected, Open, Rename and Save Current apply to the
-    // primary and everything else to the whole selection.
+    // one that was clicked and everything else to the whole selection.
     const many =
       selectedList.length > 1 && selectedList.some((f) => f.path === file.path);
-    const primary = many ? selectedList[0] : file;
     const targets = many ? selectedList : [file];
     switch (action) {
       case "open":
-        return handleOpen(primary);
+        return handleOpen(file);
       case "rename-start":
-        renamingFile = primary;
+        renamingFile = file;
         return;
       case "delete":
         return deleteFiles(targets);
@@ -1024,9 +1062,9 @@
       case "reverse":
         return duplicateFiles(targets, action);
       case "save-to":
-        return saveCurrentToFile(primary);
+        return saveCurrentToFile(file);
       case "reveal":
-        return void electronAPI?.revealFile?.(primary.path);
+        return void electronAPI?.revealFile?.(file.path);
     }
     if (action.startsWith("export:")) {
       return many
@@ -1058,6 +1096,15 @@
     }
   }
 
+  let countLabel = $derived.by(() => {
+    const listed = visibleFiles.filter((f) => f.name !== "..");
+    const folders = listed.filter((f) => f.isDirectory).length;
+    const count = (n: number, noun: string) =>
+      `${n} ${noun}${n === 1 ? "" : "s"}`;
+    const fileCount = count(listed.length - folders, "file");
+    return folders ? `${count(folders, "folder")}, ${fileCount}` : fileCount;
+  });
+
   function handleWindowClick(e: MouseEvent) {
     if (
       showAddMenu &&
@@ -1073,7 +1120,11 @@
   }
 </script>
 
-<svelte:window onkeydown={handleKeydown} onclick={handleWindowClick} />
+<svelte:window
+  onkeydown={handleKeydown}
+  onclickcapture={handleWindowClick}
+  oncontextmenucapture={handleWindowClick}
+/>
 
 <div class="fixed inset-0 z-[1010] flex" class:pointer-events-none={!isOpen}>
   {#if isOpen}
@@ -1238,7 +1289,7 @@
         <div
           class="text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1"
         >
-          New File Name
+          Save the open project as
         </div>
         <input
           bind:value={newFileName}
@@ -1254,7 +1305,7 @@
         <div class="flex gap-2">
           <button
             class="{ui.btnSm.success} flex-1"
-            onclick={() => createNewFile(newFileName)}>Create</button
+            onclick={() => createNewFile(newFileName)}>Save</button
           >
           <button
             class="{ui.btnSm.secondary} flex-1"
@@ -1280,6 +1331,10 @@
         {#if showAddMenu}
           <div
             class="{ui.menu} absolute right-0 top-full mt-2 w-48 flex flex-col overflow-hidden"
+            role="menu"
+            tabindex="-1"
+            use:menuNavigation
+            onclose={() => (showAddMenu = false)}
           >
             <button
               onclick={() => {
@@ -1291,7 +1346,7 @@
               <DocumentIcon
                 className="size-4 text-emerald-600 dark:text-emerald-400"
               />
-              New File
+              Save As…
             </button>
 
             <button
@@ -1390,6 +1445,12 @@
         tabindex="-1"
       />
 
+      {#if showJavaFiles && unimportableCount}
+        <p class="px-3 py-1 text-xs text-neutral-600 dark:text-neutral-400">
+          Not shown: {unimportableCount} Java/Kotlin
+          {unimportableCount === 1 ? "file" : "files"} with no Pedro paths to import.
+        </p>
+      {/if}
       {#if loading}
         <div
           class="flex-1 flex items-center justify-center text-neutral-500 dark:text-neutral-400 text-sm h-full"
@@ -1432,11 +1493,7 @@
         >
           <ArrowCircleIcon className="size-5" />
         </button>
-        <span
-          >{visibleFiles.length} file{visibleFiles.length === 1
-            ? ""
-            : "s"}</span
-        >
+        <span>{countLabel}</span>
       </div>
       {#if selectedList.length > 1}
         <span class="truncate max-w-[220px]"

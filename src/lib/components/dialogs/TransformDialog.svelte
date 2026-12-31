@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { fade, fly } from "svelte/transition";
   import { CloseIcon } from "../icons";
   import { cubicInOut } from "svelte/easing";
@@ -15,15 +16,21 @@
     rotatePathData,
     flipPathData,
     reversePathData,
+    type PathData,
   } from "../../../utils/pathTransform";
+  import PathPreview from "../filemanager/PathPreview.svelte";
   import { sequenceStore } from "../../../lib/projectStore";
   import { ui } from "../../ui";
 
   interface Props {
     isOpen?: boolean;
+    recordChange?: (action?: string) => void;
   }
 
-  let { isOpen = $bindable(false) }: Props = $props();
+  let { isOpen = $bindable(false), recordChange }: Props = $props();
+
+  // Field obstacles usually stay put when an auto is moved or mirrored.
+  let moveObstacles = $state(false);
 
   let activeTab: "translate" | "rotate" | "flip" | "reverse" =
     $state("translate");
@@ -57,74 +64,66 @@
     }
   }
 
+  /** The project as it would be after Apply, or null if nothing would change. */
+  function transformed() {
+    const data: PathData = {
+      startPoint: get(startPointStore),
+      lines: get(linesStore),
+      shapes: get(shapesStore),
+      sequence: get(sequenceStore),
+    };
+    let out: PathData;
+    if (activeTab === "translate") {
+      if (!translateX && !translateY) return null;
+      out = translatePathData(data, translateX || 0, translateY || 0);
+    } else if (activeTab === "rotate") {
+      if (!rotateDegrees) return null;
+      out = rotatePathData(
+        data,
+        rotateDegrees,
+        effectivePivotX,
+        effectivePivotY,
+      );
+    } else if (activeTab === "flip") {
+      if (!flipHorizontal && !flipVertical) return null;
+      out = flipPathData(
+        data,
+        flipHorizontal,
+        flipVertical,
+        effectivePivotX,
+        effectivePivotY,
+      );
+    } else {
+      out = reversePathData(data);
+    }
+    if (!moveObstacles) out.shapes = data.shapes;
+    return out;
+  }
+
+  let preview = $derived(isOpen ? transformed() : null);
+
+  const DONE = {
+    translate: "Paths translated",
+    rotate: "Paths rotated",
+    flip: "Paths flipped",
+    reverse: "Paths reversed",
+  };
+
   function applyTransform() {
     try {
-      const data = {
-        startPoint: get(startPointStore),
-        lines: get(linesStore),
-        shapes: get(shapesStore),
-        sequence: get(sequenceStore),
-      };
-
-      // Use the PathData interface so the optional sequence field is recognised
-      let transformedData:
-        | import("../../../utils/pathTransform").PathData
-        | undefined;
-
-      if (activeTab === "translate") {
-        if (translateX === 0 && translateY === 0) return;
-        transformedData = translatePathData(data, translateX, translateY);
-        notification.set({
-          message: `Path translated by (${translateX}", ${translateY}")`,
-          type: "success",
-          timeout: 2000,
-        });
-      } else if (activeTab === "rotate") {
-        if (rotateDegrees === 0) return;
-        transformedData = rotatePathData(
-          data,
-          rotateDegrees,
-          effectivePivotX,
-          effectivePivotY,
-        );
-        notification.set({
-          message: `Path rotated by ${rotateDegrees}°`,
-          type: "success",
-          timeout: 2000,
-        });
-      } else if (activeTab === "flip") {
-        if (!flipHorizontal && !flipVertical) return;
-        transformedData = flipPathData(
-          data,
-          flipHorizontal,
-          flipVertical,
-          effectivePivotX,
-          effectivePivotY,
-        );
-        notification.set({
-          message: `Path flipped`,
-          type: "success",
-          timeout: 2000,
-        });
-      } else if (activeTab === "reverse") {
-        transformedData = reversePathData(data);
-        notification.set({
-          message: `Path reversed`,
-          type: "success",
-          timeout: 2000,
-        });
-      }
-
-      if (transformedData) {
-        startPointStore.set(transformedData.startPoint);
-        linesStore.set(transformedData.lines);
-        if (transformedData.shapes) {
-          shapesStore.set(transformedData.shapes);
-        }
-        if (transformedData?.sequence) {
-          sequenceStore.set(transformedData.sequence);
-        }
+      const result = transformed();
+      if (result) {
+        startPointStore.set(result.startPoint);
+        linesStore.set(result.lines);
+        if (result.shapes) shapesStore.set(result.shapes);
+        if (result.sequence) sequenceStore.set(result.sequence);
         isUnsaved.set(true);
+        recordChange?.("Transform Paths");
+        notification.set({
+          message: DONE[activeTab],
+          type: "success",
+          timeout: 2000,
+        });
       }
 
       isOpen = false;
@@ -148,6 +147,7 @@
 
 {#if isOpen}
   <div
+    use:modalFocus
     transition:fade={{ duration: 200, easing: cubicInOut }}
     class="{ui.overlay} z-[2000]"
     role="dialog"
@@ -156,14 +156,14 @@
   >
     <div
       transition:fly={{ duration: 200, y: 20, easing: cubicInOut }}
-      class="{ui.dialog} w-full max-w-md overflow-hidden"
+      class="{ui.dialog} w-full max-w-md max-h-full overflow-y-auto"
     >
       <div class={ui.dialogHeader}>
         <h2
           id="transform-dialog-title"
           class="text-lg font-bold text-neutral-900 dark:text-neutral-100"
         >
-          Transform Path
+          Transform All Paths
         </h2>
         <button
           onclick={() => (isOpen = false)}
@@ -209,14 +209,13 @@
         {#if activeTab === "reverse"}
           <div>
             <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
-              Reverse the direction of the entire path and sequence.
+              Reverse the direction of every path and the order of the sequence.
             </p>
           </div>
         {:else if activeTab === "translate"}
           <div>
             <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
-              Shift the entire path and all its points by a given offset in
-              inches.
+              Shift every path and point by an offset in inches.
             </p>
             <div class="grid grid-cols-2 gap-4">
               <div>
@@ -247,8 +246,8 @@
           <div>
             <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
               {activeTab === "rotate"
-                ? "Rotate the entire path around a pivot point."
-                : "Flip the entire path across an axis."}
+                ? "Rotate every path around a pivot point."
+                : "Flip every path across an axis."}
             </p>
 
             <div class="space-y-4">
@@ -357,6 +356,30 @@
               </div>
             </div>
           </div>
+        {/if}
+
+        {#if activeTab !== "reverse"}
+          <label class={ui.checkLabel}>
+            <input
+              type="checkbox"
+              bind:checked={moveObstacles}
+              class={ui.checkbox}
+            /> Move obstacles too
+          </label>
+        {/if}
+
+        {#if preview}
+          <figure class="{ui.well} flex flex-col items-center gap-1 p-2">
+            <PathPreview
+              startPoint={preview.startPoint}
+              lines={preview.lines}
+              width={144}
+              height={144}
+            />
+            <figcaption class="text-xs text-neutral-600 dark:text-neutral-400">
+              Preview of the paths after Apply
+            </figcaption>
+          </figure>
         {/if}
       </div>
 

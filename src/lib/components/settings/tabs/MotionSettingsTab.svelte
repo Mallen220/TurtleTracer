@@ -19,7 +19,7 @@
     (next) => (settings = next),
   );
 
-  let angularVelocityUnit: "rad" | "deg" = $state("rad");
+  let angularVelocityUnit = $state<"rad" | "deg">("deg");
 
   let angularVelocityDisplay = $derived(
     settings
@@ -155,7 +155,7 @@
     <input
       id="angular-velocity"
       type="number"
-      value={angularVelocityDisplay}
+      value={Number(angularVelocityDisplay.toFixed(3))}
       min="0"
       step={angularVelocityUnit === "rad" ? 0.1 : 10}
       oninput={handleAngularVelocityInput}

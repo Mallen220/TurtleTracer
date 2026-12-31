@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { fade, fly } from "svelte/transition";
   import { cubicInOut } from "svelte/easing";
   import type { CustomFieldConfig } from "../../../types";
@@ -242,6 +243,10 @@
 
 {#if isOpen}
   <div
+    use:modalFocus={handleClose}
+    role="dialog"
+    aria-modal="true"
+    aria-label="Custom field map wizard"
     transition:fade={{ duration: 300 }}
     class={ui.overlay}
     style="z-index: 2000;"
@@ -269,10 +274,16 @@
         <div class="flex items-center justify-center gap-2 mb-4">
           {#each [1, 2, 3] as s}
             <div
-              class={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${step === s ? "bg-blue-600 text-white" : step > s ? "bg-emerald-500 text-white" : "bg-neutral-200 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400"}`}
+              class={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${step === s ? "bg-emerald-700 text-white" : step > s ? "bg-emerald-700 text-white" : "bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"}`}
             >
               {step > s ? "✓" : s}
             </div>
+            <span
+              class="text-sm text-neutral-700 dark:text-neutral-300"
+              aria-current={step === s ? "step" : undefined}
+            >
+              {["Image", "Bounds", "Review"][s - 1]}
+            </span>
             {#if s < 3}
               <div
                 class={`w-8 h-0.5 ${step > s ? "bg-emerald-500" : "bg-neutral-200 dark:bg-neutral-800"}`}

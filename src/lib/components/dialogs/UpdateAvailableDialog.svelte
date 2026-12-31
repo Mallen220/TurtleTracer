@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
-  import { getElectronAPI } from "../../../utils/platform";
+  import { modalFocus } from "../../actions/modalFocus";
+  import { getElectronAPI, isMac, platform } from "../../../utils/platform";
   import { onMount } from "svelte";
   import { fade, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
@@ -148,7 +149,11 @@
 </script>
 
 {#if show && updateData}
-  <div class="{ui.overlay} z-[1100]" transition:fade={{ duration: 200 }}>
+  <div
+    use:modalFocus
+    class="{ui.overlay} z-[1100]"
+    transition:fade={{ duration: 200 }}
+  >
     <div
       class="{ui.dialog} relative w-full max-w-[520px] overflow-hidden"
       transition:scale={{
@@ -179,7 +184,7 @@
           </h2>
           <p class="text-neutral-500 dark:text-neutral-400">
             Version <span
-              class="font-semibold text-emerald-600 dark:text-emerald-400"
+              class="font-semibold text-emerald-700 dark:text-emerald-400"
               >{updateData.version}</span
             > is ready for you.
           </p>
@@ -230,6 +235,12 @@
             <DownloadIcon />
             Download & Install
           </button>
+          {#if platform() === "darwin" || platform() === "linux" || isMac}
+            <p class="text-xs text-neutral-600 dark:text-neutral-400">
+              This opens a Terminal window that downloads and runs the install
+              script from GitHub.
+            </p>
+          {/if}
 
           <div class="flex justify-between items-center gap-3 px-1">
             <div class="flex items-center gap-2">

@@ -34,6 +34,20 @@ function setCustomThemeClass(className: string | null) {
   customThemeClass = className;
 }
 
+// The settings to reapply when the system switches light or dark, while the
+// theme is "auto".
+let followed: Settings | null = null;
+let systemTheme: MediaQueryList | undefined;
+
+function followSystemTheme(settings: Settings | null) {
+  followed = settings;
+  if (systemTheme || !settings) return;
+  systemTheme = globalThis.matchMedia("(prefers-color-scheme: dark)");
+  systemTheme.addEventListener?.("change", () => {
+    if (followed) applyTheme(followed);
+  });
+}
+
 /**
  * Applies `settings.theme`: "light", "dark", "auto" (follow the OS) or the
  * name of a built-in CSS theme.
@@ -52,6 +66,7 @@ export function applyTheme(settings: Settings) {
   root.classList.remove("potato-mode");
 
   const theme = settings.theme || "auto";
+  followSystemTheme(theme === "auto" ? settings : null);
   const custom = findTheme(theme);
   if (custom) {
     setCustomStyle(custom.css);

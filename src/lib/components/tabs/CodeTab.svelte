@@ -1,5 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { tick } from "svelte";
+  import { classLine } from "../../../utils/classLine";
   import { getElectronAPI } from "../../../utils/platform";
   import { triggerDownload } from "../../../utils/file";
   import { projectFileJson } from "../../../utils/fileHandlers";
@@ -109,6 +111,20 @@
   }
 
   let displayLines: DiffLine[] = $state([]);
+
+  // Open on the class, not the banner comment above it. Only when the code
+  // first appears, so a live update doesn't move the reader.
+  function scrollToClass(node: HTMLElement) {
+    const index = classLine(
+      displayLines.map((line) => line.content.replace(/<[^>]*>/g, "")),
+    );
+    tick().then(() => {
+      const rows = node.children as HTMLCollectionOf<HTMLElement>;
+      if (index > 0 && rows[index]) {
+        node.scrollTop = rows[index - 1].offsetTop - rows[0].offsetTop;
+      }
+    });
+  }
 
   // Debounced generator to avoid UI freezing
   const updateCode = debounce(async () => {
@@ -252,16 +268,23 @@
   let copyButtonText = $state("Copy Code");
 
   function handleCopy() {
-    navigator.clipboard.writeText(code).then(() => {
-      copyButtonText = "Copied!";
-      notification.set({
-        message: "Code copied to clipboard!",
-        type: "success",
-      });
-      setTimeout(() => {
-        copyButtonText = "Copy Code";
-      }, 2000);
-    });
+    navigator.clipboard.writeText(code).then(
+      () => {
+        copyButtonText = "Copied!";
+        notification.set({
+          message: "Code copied to clipboard!",
+          type: "success",
+        });
+        setTimeout(() => {
+          copyButtonText = "Copy Code";
+        }, 2000);
+      },
+      () =>
+        notification.set({
+          message: "Couldn't copy to the clipboard.",
+          type: "error",
+        }),
+    );
   }
 
   async function handleDownloadJava() {
@@ -406,6 +429,7 @@
     <div class="inset-0 custom-scrollbar p-4 pt-4 pb-0 flex flex-col h-full">
       {#if displayLines.length > 0}
         <div
+          use:scrollToClass
           class="font-mono text-sm leading-relaxed text-neutral-300 flex-1 overflow-auto"
         >
           {#each displayLines as line (line.id)}

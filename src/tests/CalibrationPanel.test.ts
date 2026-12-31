@@ -92,6 +92,7 @@ describe("CalibrationPanel", () => {
     expect(get(settingsStore).maxVelocity).toBe(61);
     expect(recordChange).toHaveBeenCalledWith(
       "Set Max Velocity from telemetry",
+      expect.objectContaining({ after: { maxVelocity: 61 } }),
     );
   });
 

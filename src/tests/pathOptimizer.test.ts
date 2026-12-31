@@ -192,7 +192,7 @@ describe("PathOptimizer", () => {
     const result = await optimizer.optimize(onUpdate);
 
     expect(result.bestTime).toBeGreaterThan(10000);
-    expect(result.error).toBe("No valid path found");
+    expect(result.error).toMatch(/^The .*(start|end)/i);
   });
 
   it("should mutate lines to avoid obstacles when fixed points are valid", async () => {

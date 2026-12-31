@@ -19,7 +19,8 @@ const UNDRIVEN_COLOR = "hsl(0, 0%, 60%)";
  */
 export function speedColor(speed: number, topSpeed: number): string {
   const ratio = Math.min(1, Math.max(0, speed / topSpeed));
-  return `hsl(${Math.round(120 - ratio * 120)}, 100%, 40%)`;
+  // Blue to yellow: red on the field means a collision.
+  return `hsl(${Math.round(240 - ratio * 180)}, 100%, 45%)`;
 }
 
 export type PathElement = Path | PathLine;

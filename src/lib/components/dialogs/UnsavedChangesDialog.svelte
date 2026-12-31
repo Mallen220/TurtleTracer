@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { ui } from "../../ui";
   interface Props {
     show?: boolean;
@@ -25,7 +26,12 @@
 {#if show}
   <!-- Above the z-[2000] layer (command palette, transform dialog): closing
        the window or dropping a file can open this over any of them. -->
-  <div class="{ui.overlay} z-[2100]" role="dialog" aria-modal="true">
+  <div
+    use:modalFocus
+    class="{ui.overlay} z-[2100]"
+    role="dialog"
+    aria-modal="true"
+  >
     <div
       class="{ui.dialog} w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-200"
     >

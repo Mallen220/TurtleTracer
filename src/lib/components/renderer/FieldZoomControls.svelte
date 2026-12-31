@@ -1,5 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { isMac } from "../../../utils/platform";
+  const mod = isMac ? "⌘" : "Ctrl+";
   import {
     SpinnerIcon,
     DocumentIcon,
@@ -66,7 +68,7 @@
           class="{ui.iconBtnSm.neutral} w-7 h-7"
           onclick={onZoomIn}
           aria-label="Zoom in"
-          title="Zoom In (Cmd/Ctrl + +)"
+          title="Zoom In ({mod}+)"
         >
           <PlusIcon className="size-5" />
         </button>
@@ -74,7 +76,7 @@
           class="{ui.iconBtnSm.neutral} w-7 h-7"
           onclick={onZoomOut}
           aria-label="Zoom out"
-          title="Zoom Out (Cmd/Ctrl + -)"
+          title="Zoom Out ({mod}-)"
         >
           <MinusIcon className="size-5" />
         </button>
@@ -82,7 +84,7 @@
           class="{ui.iconBtnSm.neutral} w-7 h-7"
           onclick={onResetZoom}
           aria-label="Reset zoom"
-          title="Reset Zoom (Cmd/Ctrl + 0)"
+          title="Reset Zoom ({mod}0)"
         >
           <ResetZoomIcon className="size-5" />
         </button>

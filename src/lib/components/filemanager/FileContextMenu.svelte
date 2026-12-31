@@ -69,8 +69,8 @@
       ["json", ".turt File"],
     ],
     [
-      ["image", "Export as Image"],
-      ["gif", "Export Animated"],
+      ["image", "Image"],
+      ["gif", "Animation"],
       ["strategy", "Strategy Sheet"],
     ],
   ];

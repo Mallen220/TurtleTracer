@@ -1,5 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { askConfirm } from "../../../utils/confirm";
+  import { settingsChange, type SettingsChange } from "../../../utils/history";
   import { focusOnRequest } from "../../actions/focusOnRequest";
   import { makeId } from "../../../utils/nameGenerator";
   import { createTriangle } from "../../../utils";
@@ -31,7 +33,7 @@
     collapsedObstacles: boolean[];
     collapsed?: boolean;
     isActive?: boolean;
-    recordChange: (action?: string) => void;
+    recordChange: (action?: string, settings?: SettingsChange) => void;
   }
 
   let {
@@ -60,15 +62,15 @@
       shapes: $state.snapshot(shapes), // Deep copy
     };
 
-    $settingsStore.obstaclePresets = [
-      ...($settingsStore.obstaclePresets || []),
-      newPreset,
-    ];
+    const change = settingsChange($settingsStore, {
+      obstaclePresets: [...($settingsStore.obstaclePresets || []), newPreset],
+    });
+    $settingsStore.obstaclePresets = change.after.obstaclePresets;
     selectedPresetId = newPreset.id;
-    recordChange?.("Save Obstacle Preset");
+    recordChange?.("Save Obstacle Preset", change);
   }
 
-  function loadPreset() {
+  async function loadPreset() {
     if (!selectedPresetId) return;
     const preset = ($settingsStore.obstaclePresets || []).find(
       (p) => p.id === selectedPresetId,
@@ -76,7 +78,10 @@
     if (!preset) return;
 
     if (shapes.length > 0) {
-      if (!confirm("This will replace current obstacles. Continue?")) return;
+      const ok = await askConfirm("This will replace current obstacles.", {
+        confirmLabel: "Replace",
+      });
+      if (!ok) return;
     }
 
     shapes = $state.snapshot(preset.shapes); // Deep copy
@@ -84,15 +89,22 @@
     recordChange?.("Load Obstacle Preset");
   }
 
-  function deletePreset() {
+  async function deletePreset() {
     if (!selectedPresetId) return;
-    if (!confirm("Are you sure you want to delete this preset?")) return;
+    const ok = await askConfirm("Delete this preset?", {
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
 
-    $settingsStore.obstaclePresets = (
-      $settingsStore.obstaclePresets || []
-    ).filter((p) => p.id !== selectedPresetId);
+    const change = settingsChange($settingsStore, {
+      obstaclePresets: ($settingsStore.obstaclePresets || []).filter(
+        (p) => p.id !== selectedPresetId,
+      ),
+    });
+    $settingsStore.obstaclePresets = change.after.obstaclePresets;
     selectedPresetId = "";
-    recordChange?.("Delete Obstacle Preset");
+    recordChange?.("Delete Obstacle Preset", change);
   }
 
   function toggleObstacle(index: number) {

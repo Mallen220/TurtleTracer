@@ -315,8 +315,8 @@
 
     <!-- Angle Label (near start) -->
     <text
-      x={startPx.x + Math.cos(rulerAngle * (Math.PI / 180)) * 25}
-      y={startPx.y - Math.sin(rulerAngle * (Math.PI / 180)) * 25}
+      x={startPx.x + Math.cos(rulerAngle * (Math.PI / 180)) * 32}
+      y={startPx.y - Math.sin(rulerAngle * (Math.PI / 180)) * 32 - 14}
       class="fill-blue-600 dark:fill-blue-400 text-xs font-bold pointer-events-none stroke-white dark:stroke-neutral-900 stroke-[3px]"
       style="paint-order: stroke fill;"
       text-anchor="middle"
@@ -521,7 +521,7 @@
         <text
           x="0"
           y="3"
-          class="fill-white text-[10px] font-bold pointer-events-none"
+          class="fill-white text-xs font-bold pointer-events-none"
           text-anchor="middle">x</text
         >
       {/if}

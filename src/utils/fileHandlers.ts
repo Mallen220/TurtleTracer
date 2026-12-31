@@ -1,5 +1,6 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 // Opening, saving and auto-exporting project files.
+import { askConfirm } from "./confirm";
 import { get } from "svelte/store";
 import {
   currentFilePath,
@@ -119,6 +120,29 @@ function addToRecentFiles(path: string) {
   }));
 }
 
+/** Why a project wouldn't open, in words that say what to do. */
+export function openFailedMessage(name: string, err: unknown): string {
+  const damaged =
+    err instanceof SyntaxError ||
+    (err as Error)?.message === "Invalid file format";
+  return damaged
+    ? `Couldn't open ${name}: the file is damaged or isn't a Turtle Tracer project. Restore an earlier copy from Git or a backup.`
+    : `Couldn't open ${name}: ${(err as Error)?.message ?? err}`;
+}
+
+let askAboutUnsaved: () => Promise<boolean> = async () => true;
+
+/** UnsavedChangesGuard registers its Save / Discard / Cancel dialog here. */
+export function setUnsavedPrompt(ask: () => Promise<boolean>) {
+  askAboutUnsaved = ask;
+}
+
+/** Call before replacing the open project. False means the user cancelled. */
+export async function confirmLeaving(): Promise<boolean> {
+  await autosaveBeforeLeaving();
+  return !get(isUnsaved) || askAboutUnsaved();
+}
+
 /** Saves the current file first if the user has "save on close" autosave on. */
 export async function autosaveBeforeLeaving() {
   if (
@@ -207,7 +231,7 @@ async function openProject(data: TurtleData, path: string) {
 }
 
 export async function loadRecentFile(path: string) {
-  await autosaveBeforeLeaving();
+  if (!(await confirmLeaving())) return;
 
   const electronAPI = getElectronAPI();
   if (!electronAPI?.readFile) {
@@ -217,8 +241,9 @@ export async function loadRecentFile(path: string) {
   try {
     if (electronAPI.fileExists && !(await electronAPI.fileExists(path))) {
       if (
-        confirm(
+        await askConfirm(
           `File not found: ${path}\nDo you want to remove it from recent files?`,
+          { title: "File not found", confirmLabel: "Remove from recent" },
         )
       ) {
         settingsStore.update((s) => ({
@@ -232,7 +257,7 @@ export async function loadRecentFile(path: string) {
     await openProject(data, path);
   } catch (err) {
     console.error("Error loading recent file:", err);
-    alert("Failed to load file: " + (err as Error).message);
+    alert(openFailedMessage(fileNameOf(path), err));
   }
 }
 
@@ -525,7 +550,7 @@ const isInsideDirectory = (filePath: string, dir: string) => {
  * Files from outside the project folder can be copied into it first.
  */
 export async function handleExternalFileOpen(filePath: string) {
-  await autosaveBeforeLeaving();
+  if (!(await confirmLeaving())) return false;
 
   const electronAPI = getElectronAPI();
   if (!electronAPI?.readFile) return;
@@ -540,9 +565,10 @@ export async function handleExternalFileOpen(filePath: string) {
     if (
       !savedDir ||
       isInsideDirectory(filePath, savedDir) ||
-      !confirm(
+      !(await askConfirm(
         `The file "${fileName}" is not in your configured AutoPaths directory.\nWould you like to copy it there?`,
-      )
+        { title: "Copy into your project folder?", confirmLabel: "Copy it" },
+      ))
     ) {
       await openProject(data, filePath);
       return;
@@ -551,9 +577,10 @@ export async function handleExternalFileOpen(filePath: string) {
     const destPath = joinPath(savedDir, fileName);
     if (
       (await electronAPI.fileExists?.(destPath)) &&
-      !confirm(
-        `File "${fileName}" already exists in the destination. Overwrite?`,
-      )
+      !(await askConfirm(
+        `File "${fileName}" already exists in the destination. Overwrite it?`,
+        { confirmLabel: "Overwrite", danger: true },
+      ))
     ) {
       await openProject(data, filePath);
       return;
@@ -567,13 +594,17 @@ export async function handleExternalFileOpen(filePath: string) {
     await openProject(data, destPath);
   } catch (err) {
     console.error("Error handling external file open:", err);
-    alert("Failed to load file: " + (err as Error).message);
+    alert(openFailedMessage(fileNameOf(filePath), err));
   }
 }
 
 /** Handles the "Open" file picker. */
 export async function loadFile(evt: Event) {
-  await autosaveBeforeLeaving();
+  if (!(await confirmLeaving())) {
+    // So that picking the same file again still fires.
+    (evt.target as HTMLInputElement).value = "";
+    return;
+  }
 
   const electronAPI = getElectronAPI();
   const input = evt.target as HTMLInputElement;
@@ -597,18 +628,22 @@ export async function loadFile(evt: Event) {
       try {
         data = JSON.parse(content);
       } catch (parseError) {
-        alert("Error parsing file: " + (parseError as Error).message);
+        alert(openFailedMessage(file.name, parseError));
         return;
       }
 
       const destPath = joinPath(directoryOf(currentPath), file.name);
       if (
         (await electronAPI.fileExists?.(destPath)) &&
-        !confirm(
-          `File "${file.name}" already exists in the current directory. Overwrite?`,
-        )
+        !(await askConfirm(
+          `File "${file.name}" already exists in the current directory. Overwrite it?`,
+          { confirmLabel: "Overwrite", danger: true },
+        ))
       ) {
-        await loadProjectData(data);
+        // Loaded but not saved anywhere: Save must not hit the old file.
+        await loadProjectData(data, undefined, { saved: false });
+        currentFilePath.set(null);
+        isUnsaved.set(true);
         return;
       }
       await electronAPI.writeFile(destPath, content);
@@ -714,13 +749,8 @@ export async function handleAutoExport(
             baseName,
             packageName,
           );
+    // Quiet when it works: this runs after every edit.
     await electronAPI.writeFile(finalPath, content);
-
-    notification.set({
-      message: `Code auto-exported to ${filename}`,
-      type: "success",
-      timeout: 2000,
-    });
   } catch (err) {
     console.error("Auto Export Failed:", err);
     // A warning rather than an error, so it isn't mistaken for a failed save.

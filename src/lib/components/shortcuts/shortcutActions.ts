@@ -1,4 +1,5 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
+import { askConfirm } from "../../../utils/confirm";
 import { tuningFromProfile } from "../../../utils/robotProfile";
 import { get } from "svelte/store";
 import type ControlTab from "../../ControlTab.svelte";
@@ -504,10 +505,11 @@ export function buildActionHandlers(
         ctx.fetchFiles();
       }
     },
-    resetKeybinds: () => {
+    resetKeybinds: async () => {
       if (
-        confirm(
+        await askConfirm(
           "Reset all key bindings to defaults? This will overwrite any custom key bindings.",
+          { confirmLabel: "Reset", danger: true },
         )
       ) {
         settingsStore.update((s) => ({

@@ -94,6 +94,12 @@ function mergePresets(stored: unknown[]): ObstaclePreset[] {
   return [...defaults, ...custom];
 }
 
+// Defaults that have since changed. A saved copy of one isn't the user's choice.
+const RETIRED_KEYS: Record<string, string> = {
+  "select-next-sequence": "ctrl+down, cmd+down, tab",
+  "select-prev-sequence": "ctrl+up, cmd+up, shift+tab",
+};
+
 /** Every default binding, as the user remapped it, plus any they added. */
 function mergeKeyBindings(stored: KeyBinding[]): KeyBinding[] {
   const defaults = DEFAULT_SETTINGS.keyBindings ?? [];
@@ -101,7 +107,11 @@ function mergeKeyBindings(stored: KeyBinding[]): KeyBinding[] {
   const defaultIds = new Set(defaults.map((d) => d.id));
   return [
     // Only the key is the user's; names and actions follow the app.
-    ...defaults.map((d) => ({ ...d, key: storedById.get(d.id)?.key ?? d.key })),
+    ...defaults.map((d) => {
+      const key = storedById.get(d.id)?.key;
+      const theirs = key !== undefined && key !== RETIRED_KEYS[d.id];
+      return { ...d, key: theirs ? key : d.key };
+    }),
     ...stored.filter((b) => !defaultIds.has(b.id)),
   ];
 }

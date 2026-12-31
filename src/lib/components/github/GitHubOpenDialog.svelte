@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <!-- Opens a GitHub repository from a pasted link. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { tick } from "svelte";
   import { GitHubError } from "../../../utils/github/api";
   import { parseGitHubLink } from "../../../utils/github/links";
@@ -108,14 +109,12 @@
 
 {#if show}
   <div
+    use:modalFocus={close}
     class="{ui.overlay} z-[1100]"
     role="dialog"
     aria-modal="true"
     aria-labelledby="github-open-title"
     tabindex="-1"
-    onkeydown={(e) => {
-      if (e.key === "Escape") close();
-    }}
   >
     <div
       class="{ui.dialog} w-full max-w-lg p-6 flex flex-col gap-4 max-h-full overflow-y-auto"
@@ -146,7 +145,7 @@
           bind:value={link}
           oninput={reset}
           onkeydown={(e) => {
-            e.stopPropagation();
+            if (e.key !== "Escape") e.stopPropagation();
             if (e.key === "Enter") (target ? open : find)();
           }}
           placeholder="https://github.com/your-team/your-robot-code"

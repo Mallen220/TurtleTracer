@@ -66,17 +66,11 @@ export function highlightAndSplit(
   return lines;
 }
 
-// Theme classes whose colors differ the most; each pose line cycles through them.
-const POSE_CLASSES = [
-  "hljs-keyword",
-  "hljs-string",
-  "hljs-number",
-  "hljs-type",
-];
+// One theme colour per column, so x, y and heading read down the list.
+const COLUMN_CLASSES = ["hljs-keyword", "hljs-string", "hljs-number"];
 
-/** One HTML string per line of a points export, each pose line in the next color. */
+/** One HTML string per line of a points export, the numbers coloured by column. */
 export function highlightPoints(code: string): string[] {
-  let pose = 0;
   return code.split("\n").map((raw) => {
     // Escaped because the Code tab can pass other formats' code through here.
     const line = raw
@@ -84,6 +78,11 @@ export function highlightPoints(code: string): string[] {
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
     if (!line.trim().startsWith("(")) return line;
-    return `<span class="${POSE_CLASSES[pose++ % POSE_CLASSES.length]}">${line}</span>`;
+    let column = 0;
+    return line.replace(
+      /-?\d+(\.\d+)?/g,
+      (number) =>
+        `<span class="${COLUMN_CLASSES[column++ % COLUMN_CLASSES.length]}">${number}</span>`,
+    );
   });
 }

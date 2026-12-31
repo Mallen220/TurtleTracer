@@ -58,6 +58,8 @@ export function chainMarkerRegistrationCode(
     }
 
     line.eventMarkers.forEach((event) => {
+      // getCommand("") would fail on the robot. The path checks report it.
+      if (!event.name?.trim()) return;
       const type = event.type || "parametric";
       const action = `NamedCommands.getCommand("${event.name}")`;
       if (type === "parametric") {
@@ -158,7 +160,7 @@ export function getUniqueEventMarkerNames(lines: Line[]): string[] {
   const names: string[] = [];
   lines.forEach((line) => {
     line.eventMarkers?.forEach((m) => {
-      if (m.name && !names.includes(m.name)) {
+      if (m.name?.trim() && !names.includes(m.name)) {
         names.push(m.name);
       }
     });

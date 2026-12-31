@@ -9,10 +9,17 @@
     disabled?: boolean;
     /** Shown instead of the usual label, for example while waiting out a cooldown. */
     waitLabel?: string | null;
+    label?: string;
     onclick: () => void;
   }
 
-  let { busy, disabled = false, waitLabel = null, onclick }: Props = $props();
+  let {
+    busy,
+    disabled = false,
+    waitLabel = null,
+    label = "Submit Feedback",
+    onclick,
+  }: Props = $props();
 </script>
 
 <button {onclick} disabled={busy || disabled} class={ui.btn.primary}>
@@ -22,6 +29,6 @@
     <SpinnerIcon className="size-4 animate-spin -ml-1 mr-2 text-white" />
     Submitting...
   {:else}
-    Submit Feedback
+    {label}
   {/if}
 </button>

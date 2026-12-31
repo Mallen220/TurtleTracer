@@ -502,6 +502,7 @@
       {toggleCollapseAll}
       {allCollapsed}
       {settings}
+      {recordChange}
     />
   </div>
 

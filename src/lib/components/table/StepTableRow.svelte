@@ -11,7 +11,7 @@
   import type { SequenceItem } from "../../../types";
   import {
     TrashIcon,
-    EllipsisVerticalIcon,
+    Bars3Icon,
     LinkIcon,
     LockIcon,
     UnlockIcon,
@@ -113,7 +113,7 @@
   <td
     class="w-8 px-2 py-2 text-center cursor-grab active:cursor-grabbing text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
   >
-    <EllipsisVerticalIcon className="size-5 mx-auto" />
+    <Bars3Icon className="size-5 mx-auto" />
   </td>
   <td class="px-3 py-2">
     <div class="relative w-full max-w-[160px]">

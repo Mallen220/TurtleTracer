@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { askConfirm } from "./utils/confirm";
+  import { onDestroy, onMount, untrack } from "svelte";
   import { get } from "svelte/store";
   import debounce from "lodash/debounce";
 
@@ -10,6 +11,7 @@
   import FieldRenderer from "./lib/components/FieldRenderer.svelte";
   import KeyboardShortcuts from "./lib/components/KeyboardShortcuts.svelte";
   import FileDropZone from "./lib/components/FileDropZone.svelte";
+  import ConfirmDialog from "./lib/components/dialogs/ConfirmDialog.svelte";
   import ResizeHandle from "./lib/components/ResizeHandle.svelte";
   import StoreDialogs from "./lib/components/StoreDialogs.svelte";
   import UnsavedChangesGuard from "./lib/components/UnsavedChangesGuard.svelte";
@@ -68,19 +70,22 @@
     loadMacro,
     resetProject,
     scaleShapesToField,
+    projectOpened,
   } from "./lib/projectStore";
 
   import { FieldLayout } from "./lib/fieldLayout.svelte";
   import { Playback } from "./lib/playback.svelte";
-  import {
-    recordUsageTime,
-    startRatingChecks,
-    tryShowRatingDialog,
-  } from "./lib/usageTracking";
+  import { recordUsageTime, startUsageTracking } from "./lib/usageTracking";
   import { registerCoreUI } from "./lib/coreRegistrations";
   import { applyTheme, applyFontSize } from "./lib/appearance";
   import { loadSettings, saveSettings } from "./utils/settingsPersistence";
-  import { createHistory, type AppState } from "./utils/history";
+  import {
+    createHistory,
+    settingsChange,
+    type AppState,
+    type RestoredState,
+    type SettingsChange,
+  } from "./utils/history";
   import { advanceExportCycle, endExportSwap } from "./utils/exportFromFile";
   import BatchProgressDialog from "./lib/components/dialogs/BatchProgressDialog.svelte";
   import {
@@ -145,7 +150,6 @@
       lines: get(linesStore),
       shapes: get(shapesStore),
       sequence: get(sequenceStore),
-      settings: get(settingsStore),
     };
   }
 
@@ -154,11 +158,14 @@
   }
 
   /** Call after every edit: records it for undo and handles autosave and auto-export. */
-  async function recordChange(description: string = "Change") {
+  async function recordChange(
+    description: string = "Change",
+    changedSettings?: SettingsChange,
+  ) {
     ensureSequenceConsistency();
     refreshMacros();
     previewOptimizedLines = null;
-    history.record(getAppState(), description);
+    history.record(getAppState(), description, changedSettings);
     if (!isLoaded) return;
 
     isUnsaved.set(true);
@@ -178,7 +185,7 @@
     }
   }
 
-  function restoreHistoryState(state: AppState) {
+  function restoreHistoryState(state: RestoredState) {
     startPointStore.set(state.startPoint);
     linesStore.set(state.lines);
     shapesStore.set(state.shapes);
@@ -192,15 +199,9 @@
       }
     }
 
-    // Onion layer visibility is a view preference, so undo/redo leave it alone.
-    const showOnion = get(settingsStore).showOnionLayers;
-    settingsStore.set({
-      ...state.settings,
-      showOnionLayers:
-        typeof showOnion === "boolean"
-          ? showOnion
-          : state.settings?.showOnionLayers,
-    });
+    if (state.settings) {
+      settingsStore.update((current) => ({ ...current, ...state.settings }));
+    }
 
     isUnsaved.set(getCurrentState() !== lastSavedState);
   }
@@ -225,17 +226,35 @@
     if (state) restoreHistoryState(state);
   }
 
-  // Hide the control panel while following a Java file, and restore it when switching back.
+  // Hide the control panel while following a Java file, and put it back how it was after.
   let wasFollowingJava = false;
+  let sidebarBeforeFollow = true;
   $effect(() => {
     const isFollowing = !!$followedJava;
     if (isFollowing && !wasFollowingJava) {
+      sidebarBeforeFollow = untrack(() => layout.showSidebar);
       layout.showSidebar = false;
     } else if (!isFollowing && wasFollowingJava) {
-      layout.showSidebar = true;
+      layout.showSidebar = sidebarBeforeFollow;
     }
     wasFollowingJava = isFollowing;
   });
+
+  // Undo must never carry one file's contents into another.
+  let lastOpened = get(projectOpened);
+  onDestroy(
+    projectOpened.subscribe((opened) => {
+      if (opened === lastOpened) return;
+      lastOpened = opened;
+      previewOptimizedLines = null;
+      history.clear();
+      history.record(getAppState(), "Load Project");
+      // With no file, no amount of undoing makes it saved.
+      lastSavedState = opened.saved ? getCurrentState() : "";
+      isUnsaved.set(!opened.saved);
+      playback.seek(0);
+    }),
+  );
 
   // --- Saving, resetting and closing ---
   let unsavedGuard: UnsavedChangesGuard | undefined = $state();
@@ -295,9 +314,10 @@
     const uncommitted = describeUncommitted(get(githubRepos.summaries));
     if (
       uncommitted &&
-      !confirm(
+      !(await askConfirm(
         `You have ${uncommitted} that aren't committed to GitHub yet. They're kept on this computer, but your team won't see them until you commit. Close anyway?`,
-      )
+        { confirmLabel: "Close anyway" },
+      ))
     ) {
       return;
     }
@@ -404,11 +424,10 @@
       timeout: 15000,
       actionLabel: "Use the project's",
       action: () => {
-        settingsStore.update((current) => ({
-          ...current,
-          ...Object.assign({}, ...fresh.map((s) => s.patch)),
-        }));
-        recordChange("Use settings from the robot project");
+        const patch = Object.assign({}, ...fresh.map((s) => s.patch));
+        const change = settingsChange(get(settingsStore), patch);
+        settingsStore.update((current) => ({ ...current, ...patch }));
+        recordChange("Use settings from the robot project", change);
       },
     });
   });
@@ -437,7 +456,7 @@
     });
 
     startUp();
-    return startRatingChecks();
+    return startUsageTracking();
   });
 
   async function startUp() {
@@ -477,7 +496,6 @@
     }
 
     fadeOutLoadingScreen();
-    tryShowRatingDialog();
   }
 
   /** Loads the saved project folder, if the user has chosen one. */
@@ -507,7 +525,6 @@
     // Listen for external file opens BEFORE signaling ready
     electronAPI.onOpenFilePath?.(async (filePath) => {
       await handleExternalFileOpen(filePath);
-      recordChange("Load Project");
     });
     electronAPI.rendererReady?.();
     electronAPI.onAppCloseRequested?.(handleAppCloseRequested);
@@ -523,9 +540,6 @@
       case "save-as":
         saveFileAs();
         break;
-      case "open-file":
-        document.getElementById("file-upload")?.click();
-        break;
       case "export-gif":
         showExportGif.set(true);
         break;
@@ -537,7 +551,21 @@
         exportDialogState.set({ isOpen: true, format: "json" });
         break;
       case "export-java":
+      case "export-kotlin":
+        settingsStore.update((s) => ({
+          ...s,
+          codeLanguage: action === "export-kotlin" ? "kotlin" : "java",
+        }));
         exportDialogState.set({ isOpen: true, format: "java" });
+        break;
+      case "export-strategy-sheet":
+        showStrategySheet.set(true);
+        break;
+      case "start-tutorial":
+        startTutorial.set(true);
+        break;
+      case "whats-new":
+        showWhatsNew.set(true);
         break;
       case "export-points":
         exportDialogState.set({ isOpen: true, format: "points" });
@@ -761,6 +789,7 @@
     startPoint={$startPointStore}
     lines={$linesStore}
     sequence={$sequenceStore}
+    shapes={$shapesStore}
     bind:settings={$settingsStore}
     timePrediction={playback.timePrediction}
   />
@@ -785,15 +814,17 @@
 <WhatsNewDialog bind:show={$showWhatsNew} onclose={closeWhatsNew} />
 <ProjectFolderDialog />
 <NotificationToast />
+<!-- Release notes mean nothing to someone who only just started. -->
 <OnboardingTutorial
   whatsNewOpen={$showWhatsNew}
   {isLoaded}
-  ontutorialComplete={() => showWhatsNew.set(true)}
+  ontutorialComplete={() =>
+    settingsStore.update((s) => ({ ...s, lastSeenVersion: pkg.version }))}
 />
 
 <UnsavedChangesGuard bind:this={unsavedGuard} onReset={performReset} />
 
-<StoreDialogs />
+<StoreDialogs {recordChange} />
 
 <ExportCodeDialog
   bind:this={exportDialog}
@@ -802,17 +833,18 @@
   bind:lines={$linesStore}
   bind:sequence={$sequenceStore}
   bind:shapes={$shapesStore}
+  onOpenFieldTab={() => {
+    layout.showSidebar = true;
+    activeControlTab = "field";
+  }}
 />
 
 <BatchProgressDialog />
 <FeedbackDialog />
 <RatingDialog />
 
-<FileDropZone
-  saveBeforeContinuing={async () =>
-    (await unsavedGuard?.saveBeforeContinuing()) ?? false}
-  onOpened={() => recordChange("Load Project")}
-/>
+<FileDropZone />
+<ConfirmDialog />
 
 <div
   class="h-screen w-full flex flex-col overflow-hidden bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-sans"

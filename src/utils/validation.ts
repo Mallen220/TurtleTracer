@@ -2,6 +2,7 @@
 import { PathOptimizer } from "./pathOptimizer";
 import { calculatePathTime } from "./timeCalculator";
 import { chainCornerIssues } from "./timeCalculator/chainIssues";
+import { pointInPolygon } from "./geometry";
 import { collisionMarkers, notification } from "../stores";
 import type {
   Line,
@@ -81,15 +82,80 @@ function issueSummary(markers: CollisionMarker[]): string {
   return `Found ${plural(markers.length, "issue", "issues")}! (${parts.join(", ")})`;
 }
 
-export function validatePath(
+function obstacleName({ x, y }: CollisionMarker, shapes: Shape[]) {
+  const solid = shapes.filter((s) => s.type !== "keep-in");
+  const hit =
+    solid.length === 1
+      ? solid[0]
+      : solid.find((s) => pointInPolygon([x, y], s.vertices));
+  return hit?.name || "an obstacle";
+}
+
+type Issue = { text: string; index?: number };
+
+/** Event markers with no name, which exported code leaves out. */
+function unnamedMarkerIssues(lines: Line[], sequence: SequenceItem[]): Issue[] {
+  const blank = (markers?: { name: string }[]) =>
+    markers?.some((m) => !m.name?.trim());
+  const issue = (name: string, index?: number) => ({
+    text: `${name} has an event marker with no name`,
+    index,
+  });
+  return [
+    ...lines.flatMap((line, i) =>
+      blank(line.eventMarkers) ? [issue(line.name || `Path ${i + 1}`, i)] : [],
+    ),
+    ...sequence.flatMap((item) =>
+      (item.kind === "wait" || item.kind === "rotate") &&
+      blank(item.eventMarkers)
+        ? [issue(item.name || `A ${item.kind}`)]
+        : [],
+    ),
+  ];
+}
+
+/** One line per problem, with the path to select for it. */
+export function listIssues(
+  markers: CollisionMarker[],
+  lines: Line[],
+  shapes: Shape[],
+  sequence: SequenceItem[] = [],
+): Issue[] {
+  const describe = (marker: CollisionMarker) => {
+    const index = marker.segmentIndex;
+    const path =
+      index === undefined
+        ? "A wait or turn"
+        : lines[index]?.name || `Path ${index + 1}`;
+    switch (marker.type) {
+      case "boundary":
+        return `${path} leaves the field`;
+      case "keep-in":
+        return `${path} leaves the keep-in zone`;
+      case "zero-length":
+        return `${path} starts and ends in the same place`;
+      case "chain-corner":
+        return `${path}: the robot swings wide at this chained corner`;
+      default:
+        return `${path} hits ${obstacleName(marker, shapes)}`;
+    }
+  };
+  return [
+    ...[
+      ...new Map(markers.map((m) => [describe(m), m.segmentIndex])).entries(),
+    ].map(([text, index]) => ({ text, index })),
+    ...unnamedMarkerIssues(lines, sequence),
+  ];
+}
+
+export function findIssues(
   startPoint: Point,
   lines: Line[],
   settings: Settings,
   sequence: SequenceItem[],
   shapes: Shape[],
-  silent: boolean = false,
   timeline: TimelineEvent[] | null = null,
-) {
+): CollisionMarker[] {
   const optimizer = new PathOptimizer(
     startPoint,
     lines,
@@ -99,7 +165,7 @@ export function validatePath(
   );
   // Pass both the timeline and the exact lines array used to generate it so
   // segment indices stay aligned even when macros reorder or inject lines.
-  const markers: CollisionMarker[] = [
+  return [
     ...optimizer.getCollisions(timeline, lines),
     ...zeroLengthMarkers(startPoint, lines),
     ...chainCornerMarkers(
@@ -111,12 +177,32 @@ export function validatePath(
       settings,
     ),
   ];
+}
+
+export function validatePath(
+  startPoint: Point,
+  lines: Line[],
+  settings: Settings,
+  sequence: SequenceItem[],
+  shapes: Shape[],
+  silent: boolean = false,
+  timeline: TimelineEvent[] | null = null,
+) {
+  const markers = findIssues(
+    startPoint,
+    lines,
+    settings,
+    sequence,
+    shapes,
+    timeline,
+  );
   collisionMarkers.set(markers);
   if (silent) return;
 
-  if (markers.length > 0) {
+  const unnamed = unnamedMarkerIssues(lines, sequence);
+  if (markers.length > 0 || unnamed.length > 0) {
     notification.set({
-      message: issueSummary(markers),
+      message: markers.length > 0 ? issueSummary(markers) : unnamed[0].text,
       type: "error", // Maybe separate later if needed, but error is fine for invalid state
       timeout: 5000,
     });

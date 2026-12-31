@@ -34,6 +34,8 @@
   const uid = $props.id();
   const labelId = `${uid}-label`;
   const descriptionId = `${uid}-description`;
+  // The checkbox the title should tick, when the caller didn't name a control.
+  let boxId = $state("");
 
   /**
    * Names the form controls inside by this item's label, unless something else
@@ -42,6 +44,8 @@
    */
   function labelControls(node: HTMLElement) {
     const apply = () => {
+      const box = node.querySelector<HTMLInputElement>("input[type=checkbox]");
+      if (box && !forId) boxId = box.id ||= `${uid}-box`;
       for (const control of node.querySelectorAll<HTMLInputElement>(
         "input:not([type=hidden]), select, textarea",
       )) {
@@ -113,7 +117,11 @@
   {:else if layout === "col"}
     <div class="mb-1">
       <div class="flex items-center gap-1.5">
-        <label for={forId} id={labelId} class="{ui.label} block">
+        <label
+          for={forId || boxId || undefined}
+          id={labelId}
+          class="{ui.label} block"
+        >
           {label}
         </label>
         {@render moreInfo()}
@@ -145,7 +153,11 @@
     <div class="{ui.card} flex items-center justify-between p-3">
       <div class="flex-1 mr-4">
         <div class="flex items-center gap-2 mb-1">
-          <label for={forId} id={labelId} class="{ui.label} block">
+          <label
+            for={forId || boxId || undefined}
+            id={labelId}
+            class="{ui.label} block"
+          >
             {label}
           </label>
           {@render moreInfo()}

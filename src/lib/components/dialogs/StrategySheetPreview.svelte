@@ -1,10 +1,12 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { tick } from "svelte";
   import type {
     Point,
     Line,
     SequenceItem,
+    Shape,
     Settings,
     StrategySheetOptions,
   } from "../../../types";
@@ -26,6 +28,7 @@
   } from "../icons";
   import ExportCycleActions from "./ExportCycleActions.svelte";
   import ExportFileLabel from "./ExportFileLabel.svelte";
+  import ExportPathWarning from "./ExportPathWarning.svelte";
   import OptionsPanel from "./StrategySheetOptions.svelte";
   import { ui } from "../../ui";
   import type { BatchOutput } from "../../../utils/batchExport";
@@ -37,6 +40,7 @@
     startPoint: Point;
     lines: Line[];
     sequence: SequenceItem[];
+    shapes?: Shape[];
     settings: Settings;
     timePrediction: any; // Type is loose because TimePrediction might be complex
     twoInstance?: any; // Two.js instance
@@ -47,6 +51,7 @@
     startPoint,
     lines,
     sequence,
+    shapes = [],
     settings = $bindable(),
     timePrediction,
     twoInstance = null,
@@ -166,6 +171,11 @@
       fieldContainer.appendChild(dbg);
       return;
     }
+
+    // Warnings and snap guides are for editing, not for the printout.
+    svg
+      .querySelectorAll("#collision-group, #snap-group")
+      .forEach((el) => el.remove());
 
     // Determine original SVG attributes (if available) so scaling keeps aspect ratio
     const sourceSvg =
@@ -614,6 +624,7 @@
 {#if isOpen}
   <!-- Backdrop (Hidden on Print) -->
   <div
+    use:modalFocus
     transition:fade={{ duration: 200 }}
     class="{ui.overlay} z-[1000] print:hidden"
     role="presentation"
@@ -659,6 +670,17 @@
             <CloseIcon className="size-5" />
           </button>
         </div>
+      </div>
+
+      <div class="px-6 py-3 shrink-0 empty:hidden print:hidden">
+        <ExportPathWarning
+          {startPoint}
+          {lines}
+          {sequence}
+          {shapes}
+          {settings}
+          onShow={$exportCycle ? undefined : handleClose}
+        />
       </div>
 
       <div class="flex flex-1 min-h-0">
@@ -794,11 +816,11 @@
                             ? ''
                             : 'col-span-2'}"
                         >
-                          <h3
+                          <h2
                             class="font-bold border-b border-gray-200 pb-2 mb-2"
                           >
                             Statistics
-                          </h3>
+                          </h2>
                           <div class="grid grid-cols-2 gap-y-2 text-sm">
                             <div class="text-gray-600">Total Time:</div>
                             <div class="font-medium">
@@ -824,11 +846,11 @@
                             ? 'flex-1'
                             : ''} {opts.showStats ? '' : 'col-span-2'}"
                         >
-                          <h3
+                          <h2
                             class="font-bold border-b border-gray-200 pb-2 mb-2"
                           >
                             Robot Profile
-                          </h3>
+                          </h2>
                           <div class="grid grid-cols-2 gap-y-2 text-sm">
                             <div class="text-gray-600">Width:</div>
                             <div class="font-medium">{settings.rWidth}"</div>
@@ -853,7 +875,7 @@
               <!-- Path Table: a clean list; a step's details sit under its name. -->
               {#if opts.showSequence}
                 <div>
-                  <h3 class="font-bold text-lg mb-2">Path Sequence</h3>
+                  <h2 class="font-bold text-lg mb-2">Path Sequence</h2>
                   <table class="w-full text-sm border-collapse">
                     <thead>
                       <tr
@@ -921,7 +943,7 @@
                               {item.name}
                               {#if item.type !== "path"}
                                 <span
-                                  class="ml-1 text-[10px] font-medium uppercase text-gray-500"
+                                  class="ml-1 text-xs font-medium uppercase text-gray-500"
                                   >{item.type}</span
                                 >
                               {/if}
@@ -969,7 +991,7 @@
               <!-- Notes Section -->
               {#if opts.showNotes}
                 <div class="flex-1 flex flex-col gap-3">
-                  <h3 class="font-bold text-lg">Strategy Notes</h3>
+                  <h2 class="font-bold text-lg">Strategy Notes</h2>
                   <div class="grid grid-cols-2 gap-3">
                     {#each blocks as block (block.id)}
                       {#if !exporting || block.text.trim()}

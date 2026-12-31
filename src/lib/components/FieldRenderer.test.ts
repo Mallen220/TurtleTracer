@@ -1,7 +1,8 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { CollisionMarker } from "../../types";
-import { render } from "@testing-library/svelte";
+import { fireEvent, render } from "@testing-library/svelte";
+import { settingsStore } from "../projectStore";
 import FieldRenderer from "./FieldRenderer.svelte";
 import * as d3 from "d3";
 import { generateCollisionElements } from "./renderer/CollisionMarkerGenerator";
@@ -45,6 +46,25 @@ describe("FieldRenderer", () => {
     });
     expect(component).toBeTruthy();
     await rerender({ width: 1000, height: 800 });
+  });
+
+  it("moves the speed legend aside while the pointer is on its corner", async () => {
+    settingsStore.update((v) => ({ ...v, showVelocityHeatmap: true }));
+    const view = render(FieldRenderer, {
+      props: { onRecordChange: vi.fn(), width: 500, height: 500 },
+    });
+    const legend = view.getByLabelText("Speed colours");
+    const move = (clientX: number, clientY: number) =>
+      fireEvent(
+        legend.parentElement!,
+        new MouseEvent("pointermove", { clientX, clientY, bubbles: true }),
+      );
+
+    await move(5, 5);
+    expect(legend.className).toContain("right-2");
+    await move(250, 250);
+    expect(legend.className).toContain("left-2");
+    settingsStore.update((v) => ({ ...v, showVelocityHeatmap: false }));
   });
 
   it("tests boundary collision logic via generateCollisionElements", () => {

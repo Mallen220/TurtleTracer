@@ -299,8 +299,8 @@
           id: "sidebar-new-path-btn",
           icon: DocumentPlusIcon,
           iconClass: "sidebar-icon flex-none",
-          title: titled("New Path", "new-file"),
-          "aria-label": "New Path",
+          title: titled("New Project", "new-file"),
+          "aria-label": "New Project",
           onclick: () => resetProject(),
         };
       case "settings":
@@ -517,7 +517,7 @@
     id="sidebar-toolbar"
     role="list"
     aria-label="Sidebar Actions"
-    class="flex-grow w-full flex flex-col items-center py-2 gap-1.5 overflow-y-auto no-scrollbar"
+    class="flex-grow w-full flex flex-col items-center py-2 gap-1.5 overflow-y-auto [scrollbar-width:thin]"
   >
     {#each activeSidebarItems as item, idx}
       {#if item.type === "separator" || item.type === "spacer"}
@@ -611,7 +611,10 @@
             draggable={sidebarExpanded}
             use:reorderable={idx}
             role="listitem"
-            class={rowClass(idx, STACKED_ITEMS.has(item.id))}
+            class="{rowClass(idx, STACKED_ITEMS.has(item.id))} {item.id ===
+            'settings'
+              ? 'sticky bottom-0 z-10 bg-neutral-50 dark:bg-neutral-900'
+              : ''}"
           >
             <SidebarButton
               {...spec}
@@ -668,7 +671,7 @@
                   </div>
                   {#if sidebarExpanded}
                     <span
-                      class="ml-3 text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-tight"
+                      class="ml-3 text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-tight"
                       >Grid Size</span
                     >
                   {/if}

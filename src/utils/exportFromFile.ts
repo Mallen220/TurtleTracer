@@ -80,7 +80,7 @@ const failure = (file: ExportFile, e: unknown) =>
 async function loadForExport(file: ExportFile) {
   const data = JSON.parse(await getElectronAPI()!.readFile(file.path));
   if (!data.startPoint || !data.lines) throw new Error("Invalid file format");
-  await loadProjectData(data, file.path);
+  await loadProjectData(data, file.path, { temporary: true });
   currentFilePath.set(file.path);
   isUnsaved.set(false);
   percentStore.set(0);

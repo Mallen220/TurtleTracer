@@ -224,7 +224,7 @@ class StatsCollector {
     if (ev.type !== "wait" || ev.waitId) return;
     const turn = turnBetween(ev.startHeading, ev.targetHeading);
     this.segments.push({
-      name: "Turn",
+      name: "Turn in place",
       startTime: ev.startTime,
       length: 0,
       time: ev.duration,

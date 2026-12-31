@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { fade, fly } from "svelte/transition";
   import {
     importedTelemetryData,
@@ -22,16 +23,19 @@
 
   let fileInput: HTMLInputElement | undefined = $state();
   let errorMsg = $state("");
+  let chosenName = $state("");
   let summary = $state("");
 
   function handleFileSelect(e: Event) {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
+    chosenName = file.name;
 
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
         const content = e.target?.result as string;
+        if (!content.trim()) throw new Error("The file is empty");
         if (file.name.endsWith(".json")) {
           parseJSON(content);
         } else {
@@ -62,6 +66,9 @@
     // Validate structure. Assume array of objects.
     if (!Array.isArray(data))
       throw new Error("JSON must be an array of points");
+
+    const missing = data.findIndex((d: any) => d?.x == null || d?.y == null);
+    if (missing >= 0) throw new Error(`Point ${missing + 1} has no x or y`);
 
     const points: TelemetryPoint[] = data.map((d: any) => ({
       time: Number(d.time ?? d.timestamp ?? 0),
@@ -140,11 +147,13 @@
     summary = "";
     errorMsg = "";
     if (fileInput) fileInput.value = "";
+    chosenName = "";
   }
 </script>
 
 {#if isOpen}
   <div
+    use:modalFocus
     transition:fade={{ duration: 200 }}
     class="{ui.overlay} z-[1000]"
     role="presentation"
@@ -155,6 +164,9 @@
     <div
       transition:fly={{ y: 20, duration: 300 }}
       class="{ui.dialog} w-full max-w-lg flex flex-col outline-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Telemetry import"
     >
       <div
         class="px-6 py-4 border-b border-neutral-200 dark:border-neutral-700"
@@ -183,7 +195,7 @@
             <span
               class="text-sm text-neutral-500 dark:text-neutral-400 truncate max-w-[200px]"
             >
-              {fileInput?.files?.[0]?.name || "No file chosen"}
+              {chosenName || "No file chosen"}
             </span>
           </div>
           <input
@@ -223,7 +235,7 @@
               bind:checked={$showTelemetry}
               class={ui.checkbox}
             />
-            Show Live Telemetry Overlay
+            Show Telemetry on Field
           </label>
 
           <label class={ui.checkLabel}>

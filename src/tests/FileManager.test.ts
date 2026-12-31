@@ -1,4 +1,5 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
+import { setUnsavedPrompt } from "../utils/fileHandlers";
 import { render, waitFor, fireEvent } from "@testing-library/svelte";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { get } from "svelte/store";
@@ -281,6 +282,23 @@ describe("FileManager", () => {
     expect(saved.sequence).toEqual([{ kind: "path", lineId: "line-current" }]);
   });
 
+  it("asks about unsaved changes only once when importing a project", async () => {
+    const ask = vi.fn().mockResolvedValue(true);
+    setUnsavedPrompt(ask);
+    isUnsaved.set(true);
+    const input = document.querySelector<HTMLInputElement>(
+      'input[accept=".turt,.pp"]',
+    )!;
+    Object.defineProperty(input, "files", {
+      value: [new File([project("Gamma")], "gamma.turt")],
+      configurable: true,
+    });
+    await fireEvent.change(input);
+    await waitFor(() => expect(get(currentFilePath)).toBe("/proj/gamma.turt"));
+    expect(ask).toHaveBeenCalledTimes(1);
+    setUnsavedPrompt(async () => true);
+  });
+
   it("imports a Java auto as a project file and opens it", async () => {
     const java = `
       public class RedAuto {
@@ -538,9 +556,7 @@ describe("FileManager", () => {
       );
 
       list().onopen(fileNamed("partial.turt"));
-      await waitFor(() =>
-        expect(lastNote()?.message).toContain("Invalid file format"),
-      );
+      await waitFor(() => expect(lastNote()?.message).toContain("damaged"));
       expect(get(currentFilePath)).toBeNull();
     });
 
@@ -647,13 +663,15 @@ describe("FileManager", () => {
 
     it("asks before throwing away unsaved changes, and stops if declined", async () => {
       isUnsaved.set(true);
-      vi.spyOn(globalThis, "confirm").mockReturnValue(false);
+      const ask = vi.fn().mockResolvedValue(false);
+      setUnsavedPrompt(ask);
       await chooseFile(
         importInput(),
         new File([project("Imported")], "new.turt"),
       );
-      await waitFor(() => expect(globalThis.confirm).toHaveBeenCalled());
+      await waitFor(() => expect(ask).toHaveBeenCalled());
       expect(disk.fs.has("/proj/new.turt")).toBe(false);
+      setUnsavedPrompt(async () => true);
     });
 
     it("copies the project into the folder and opens it", async () => {

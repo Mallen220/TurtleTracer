@@ -146,14 +146,14 @@ export const SIDEBAR_ITEMS: SidebarItemConfig[] = [
   },
   {
     id: "newPath",
-    label: "New Path",
+    label: "New Project",
     type: "system",
     shortcutKey: "new-file",
     iconComponent: PlusIcon,
   },
   {
     id: "settings",
-    label: "Settings Menu",
+    label: "Settings",
     type: "system",
     shortcutKey: "open-settings",
     iconComponent: WrenchIcon,
@@ -279,7 +279,7 @@ export const SIDEBAR_ITEMS: SidebarItemConfig[] = [
   },
   {
     id: "exportImage",
-    label: "Export as Image",
+    label: "Export Image",
     type: "system",
     iconComponent: PhotoIcon,
   },

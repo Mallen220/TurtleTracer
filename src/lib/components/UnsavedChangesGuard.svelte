@@ -1,13 +1,19 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <!--
-  Asks what to do with unsaved changes before the project is reset or the app
-  closes, and names a project that has never been saved.
+  Asks what to do with unsaved changes before the open project is replaced, or
+  the app closes, and names a project that has never been saved.
 -->
 <script lang="ts">
+  import { onMount } from "svelte";
   import { get } from "svelte/store";
   import { currentFilePath, isUnsaved } from "../../stores";
-  import { saveProject, joinPath } from "../../utils/fileHandlers";
-  import { DEFAULT_PROJECT_EXTENSION } from "../../utils/fileExtensions";
+  import {
+    saveProject,
+    joinPath,
+    setUnsavedPrompt,
+  } from "../../utils/fileHandlers";
+  import { ensureDefaultProjectExtension } from "../../utils/fileExtensions";
+  import { askConfirm } from "../../utils/confirm";
   import { getElectronAPI } from "../../utils/platform";
   import SaveNameDialog from "./dialogs/SaveNameDialog.svelte";
   import UnsavedChangesDialog from "./dialogs/UnsavedChangesDialog.svelte";
@@ -21,7 +27,7 @@
 
   let showSaveName = $state(false);
   let showUnsaved = $state(false);
-  let pendingAction: "reset" | "close" | null = null;
+  let answer: ((go: boolean) => void) | null = null;
   let resolveSaveName: ((name: string | null) => void) | null = null;
 
   function askForName(): Promise<string | null> {
@@ -50,47 +56,65 @@
 
     const name = await askForName();
     if (!name) return false;
-    return saveProject({
-      path: joinPath(savedDir, `${name}${DEFAULT_PROJECT_EXTENSION}`),
-    });
+    const fileName = ensureDefaultProjectExtension(name);
+    const path = joinPath(savedDir, fileName);
+    if (
+      (await electronAPI?.fileExists?.(path)) &&
+      !(await askConfirm(`File "${fileName}" already exists. Overwrite it?`, {
+        confirmLabel: "Overwrite",
+        danger: true,
+      }))
+    ) {
+      return false;
+    }
+    return saveProject({ path });
   }
+
+  /** Resolves true once it's fine to leave the open project. */
+  function ask(): Promise<boolean> {
+    settle(false);
+    showUnsaved = true;
+    return new Promise((resolve) => (answer = resolve));
+  }
+
+  function settle(go: boolean) {
+    answer?.(go);
+    answer = null;
+  }
+
+  onMount(() => {
+    setUnsavedPrompt(ask);
+    return () => setUnsavedPrompt(async () => true);
+  });
 
   /** Starts a new project, first asking about unsaved changes. */
   export function requestReset() {
-    if (get(isUnsaved)) ask("reset");
-    else onReset();
+    if (!get(isUnsaved)) return onReset();
+    void ask().then((go) => {
+      if (go) onReset();
+    });
   }
 
   /** Asks about unsaved changes before the window closes. */
   export function requestClose() {
-    ask("close");
-  }
-
-  function ask(action: "reset" | "close") {
-    pendingAction = action;
-    showUnsaved = true;
-  }
-
-  function continuePendingAction() {
-    if (pendingAction === "close") getElectronAPI()?.sendCloseApproved?.();
-    else onReset();
-    pendingAction = null;
+    void ask().then((go) => {
+      if (go) getElectronAPI()?.sendCloseApproved?.();
+    });
   }
 
   async function handleSave() {
     showUnsaved = false;
-    if (await saveBeforeContinuing()) continuePendingAction();
-    else pendingAction = null;
+    settle(await saveBeforeContinuing());
   }
 
   function handleDiscard() {
     showUnsaved = false;
-    continuePendingAction();
+    settle(true);
   }
 
   function handleCancel() {
     showUnsaved = false;
-    pendingAction = null;
+    settle(false);
   }
 </script>
 

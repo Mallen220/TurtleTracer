@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import {
     showFeedbackDialog,
     showRatingDialog,
@@ -51,9 +52,10 @@
 
   function closeDialog() {
     showFeedbackDialog.set(false);
-    // Reset state after transition completes
+    // Reset state after transition completes. An unsent report is kept: Esc or
+    // a stray click mustn't throw away what was typed.
     setTimeout(() => {
-      description = "";
+      if (submission.status === "success") description = "";
       submission.reset();
     }, 300);
   }
@@ -112,6 +114,7 @@
 {#if $showFeedbackDialog}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div
+    use:modalFocus
     role="presentation"
     class="{ui.overlay} z-[100]"
     onclick={() => handleClickOutside()}

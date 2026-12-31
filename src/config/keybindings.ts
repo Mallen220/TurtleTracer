@@ -493,14 +493,14 @@ export const DEFAULT_KEY_BINDINGS: KeyBinding[] = [
   // Navigation
   {
     id: "select-next-sequence",
-    key: "ctrl+down, cmd+down, tab",
+    key: "ctrl+down, cmd+down",
     description: "Select Next Sequence Item",
     action: "selectNextSequence",
     category: "Navigation",
   },
   {
     id: "select-prev-sequence",
-    key: "ctrl+up, cmd+up, shift+tab",
+    key: "ctrl+up, cmd+up",
     description: "Select Previous Sequence Item",
     action: "selectPrevSequence",
     category: "Navigation",
@@ -600,7 +600,7 @@ export const DEFAULT_KEY_BINDINGS: KeyBinding[] = [
   },
   {
     id: "show-help",
-    key: "shift+/",
+    key: "shift+/, cmd+/, ctrl+/",
     description: "Show keyboard shortcuts",
     action: "showHelp",
     category: "Settings",

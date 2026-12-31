@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import type { SettingsChange } from "../../../utils/history";
   import { getElectronAPI } from "../../../utils/platform";
   import { onMount } from "svelte";
   import {
@@ -36,7 +37,7 @@
     startPoint?: Point;
     lines?: Line[];
     sequence?: SequenceItem[];
-    recordChange?: (action?: string) => void;
+    recordChange?: (action?: string, settings?: SettingsChange) => void;
   }
 
   // `lines` here is the robot's telemetry, so the path's lines are renamed.
@@ -168,9 +169,9 @@
 <div class="p-4 w-full flex flex-col gap-4 h-full">
   <!-- Connection Controls -->
   <div class="{ui.card} flex flex-col gap-2 p-4">
-    <h3 class="font-semibold text-lg text-neutral-900 dark:text-neutral-100">
+    <h2 class="font-semibold text-lg text-neutral-900 dark:text-neutral-100">
       Connection
-    </h3>
+    </h2>
 
     <!-- Protocol Selection -->
     <div class="flex gap-4 text-sm">
@@ -286,9 +287,9 @@
 
   <!-- Recording -->
   <div class="{ui.card} flex flex-col gap-2 p-4">
-    <h3 class="font-semibold text-lg text-neutral-900 dark:text-neutral-100">
+    <h2 class="font-semibold text-lg text-neutral-900 dark:text-neutral-100">
       Recording
-    </h3>
+    </h2>
     <p class="text-xs text-neutral-500 dark:text-neutral-400">
       {#if $recordingSummary.messages === 0}
         Everything the robot sends is recorded once it's connected, so you can
@@ -342,9 +343,9 @@
     <div
       class="p-3 border-b border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/50"
     >
-      <h3 class="font-semibold text-sm text-neutral-700 dark:text-neutral-300">
+      <h2 class="font-semibold text-sm text-neutral-700 dark:text-neutral-300">
         Telemetry Data
-      </h3>
+      </h2>
     </div>
     <div class="flex-1 overflow-y-auto p-2">
       {#if sortedKeys.length === 0}

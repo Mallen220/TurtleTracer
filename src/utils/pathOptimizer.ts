@@ -695,15 +695,23 @@ export class PathOptimizer {
   }
 
   /**
-   * Whether the path can't be fixed by moving control points: its start or
-   * end points are invalid or already colliding.
+   * Why the path can't be fixed by moving control points, if it can't: a start
+   * or end point is invalid or already colliding. `point` is 0 for the start,
+   * or the number of the path that ends there.
    */
-  private hasImpossibleFixedPoints(): boolean {
+  private fixedPointProblem(): { error: string; point?: number } | null {
     const fixedPoints: Point[] = [
       this.startPoint,
       ...this.originalLines.map((l) => l.endPoint),
     ];
-    if (!fixedPoints.every(isValidPoint)) return true;
+    const nameOf = (i: number) =>
+      i === 0
+        ? "The start point"
+        : `The end of ${this.originalLines[i - 1].name || `Path ${i}`}`;
+    const invalid = fixedPoints.findIndex((p) => !isValidPoint(p));
+    if (invalid >= 0) {
+      return { error: `${nameOf(invalid)} has no valid coordinates.` };
+    }
 
     // Check each fixed point as a short stop. The start point gets a line
     // index of -1 so it doesn't get the usual allowance near the start.
@@ -722,7 +730,26 @@ export class PathOptimizer {
         lineIndex: i - 1,
       };
     });
-    return this.getCollisions(stops, this.originalLines).length > 0;
+    for (const [i, stop] of stops.entries()) {
+      const [hit] = this.getCollisions([stop], this.originalLines);
+      if (!hit) continue;
+      // Named the same way the path checks name it.
+      const obstacle =
+        this.obstacles.length === 1
+          ? this.obstacles[0]
+          : this.obstacles.find(({ shape }) =>
+              pointInPolygon([hit.x, hit.y], shape.vertices),
+            );
+      const what = {
+        boundary: "puts the robot past the edge of the field",
+        "keep-in": "puts the robot outside the keep-in zone",
+      }[hit.type as string];
+      return {
+        error: `${nameOf(i)} ${what ?? `puts the robot into ${obstacle?.shape.name || "an obstacle"}`}.`,
+        point: i,
+      };
+    }
+    return null;
   }
 
   /**
@@ -785,6 +812,7 @@ export class PathOptimizer {
     gain?: number;
     stopped?: boolean;
     error?: string;
+    errorPoint?: number;
   }> {
     this.stopRequested = false;
 
@@ -795,11 +823,21 @@ export class PathOptimizer {
       this.sequence,
       this.timeOptions,
     ).totalTime;
-    if (this.hasImpossibleFixedPoints() || !Number.isFinite(initialTime)) {
+    const problem =
+      this.fixedPointProblem() ??
+      (Number.isFinite(initialTime)
+        ? null
+        : {
+            error:
+              "This path can't be timed. Check its coordinates and motion settings.",
+            point: undefined,
+          });
+    if (problem) {
       return {
         lines: this.originalLines,
         bestTime: INVALID_PENALTY,
-        error: "No valid path found",
+        error: problem.error,
+        errorPoint: problem.point,
       };
     }
 

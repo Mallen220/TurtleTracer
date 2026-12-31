@@ -116,6 +116,8 @@
   import type { Line, MenuEntry, TimePrediction } from "../../types/index";
   import MathTools from "../MathTools.svelte";
   import FieldCoordinates from "./FieldCoordinates.svelte";
+  import { speedColor } from "./renderer/PathGenerator";
+  import { ui } from "../ui";
   import RobotOverlay from "./renderer/RobotOverlay.svelte";
   import FieldZoomControls from "./renderer/FieldZoomControls.svelte";
   import FieldImageLayer from "./renderer/FieldImageLayer.svelte";
@@ -164,6 +166,19 @@
 
   let twoElement: HTMLDivElement | undefined = $state();
   let wrapperDiv: HTMLDivElement | undefined = $state();
+
+  // The speed legend steps aside while the pointer is where it normally sits.
+  let speedLegend: HTMLDivElement | undefined = $state();
+  let legendAside = $state(false);
+
+  function moveLegend(e: PointerEvent) {
+    if (!wrapperDiv || !speedLegend) return;
+    const box = wrapperDiv.getBoundingClientRect();
+    // Its resting corner: 8px in from the top left, plus the same as a margin.
+    legendAside =
+      e.clientX - box.left < speedLegend.offsetWidth + 16 &&
+      e.clientY - box.top < speedLegend.offsetHeight + 16;
+  }
 
   // Smart Snapping State
   let snapGuides: InstanceType<typeof Two.Line>[] = $state([]);
@@ -324,6 +339,7 @@
         selectedLineIdStore: selectedLineId,
         showTransformDialogStore: showTransformDialog,
         notificationStore: notification,
+        addPathHere: () => interactionController?.addPathAt(e),
         onClose: () => {
           showContextMenu = false;
         },
@@ -660,7 +676,10 @@
   class="relative"
   style={`width: ${width}px; height: ${height}px;`}
   bind:this={wrapperDiv}
+  role="presentation"
   onwheel={(e) => handleWheel(e)}
+  onpointermove={moveLegend}
+  onpointerleave={() => (legendAside = false)}
 >
   <div
     bind:this={twoElement}
@@ -767,6 +786,27 @@
       visible={isMouseOverField}
       isObstructed={isObstructingHUD}
     />
+
+    {#if settings.showVelocityHeatmap}
+      <!-- Under half the field wide, so both corners never overlap. -->
+      <div
+        bind:this={speedLegend}
+        class="{ui.popover} pointer-events-none absolute top-2 z-20 w-36 max-w-[calc(50%-12px)] px-2 py-1 text-xs text-neutral-800 dark:text-neutral-100 {legendAside
+          ? 'right-2'
+          : 'left-2'}"
+        aria-label="Speed colours"
+      >
+        <div
+          class="h-2 rounded-full"
+          style="background: linear-gradient(to right, {[0, 0.25, 0.5, 0.75, 1]
+            .map((f) => speedColor(f, 1))
+            .join(', ')})"
+        ></div>
+        <div class="flex justify-between">
+          <span>0</span><span>{settings.maxVelocity || 100} in/s</span>
+        </div>
+      </div>
+    {/if}
 
     <FieldZoomControls
       isPresentationMode={$isPresentationMode}

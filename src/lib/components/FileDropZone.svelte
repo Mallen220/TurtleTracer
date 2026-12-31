@@ -1,21 +1,10 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
-  import { get } from "svelte/store";
-  import { isUnsaved } from "../../stores";
   import { handleExternalFileOpen } from "../../utils/fileHandlers";
   import { isSupportedProjectFileName } from "../../utils/fileExtensions";
   import { diskPathOf, getElectronAPI } from "../../utils/platform";
   import { CloudArrowUpIcon } from "./icons";
   import { ui } from "../ui";
-
-  interface Props {
-    /** Saves the open project; resolves false if that failed or was cancelled. */
-    saveBeforeContinuing: () => Promise<boolean>;
-    /** Called after a dropped project has been opened. */
-    onOpened: () => void;
-  }
-
-  let { saveBeforeContinuing, onOpened }: Props = $props();
 
   let isDraggingFile = $state(false);
   // dragenter/dragleave fire for every child element, so count them.
@@ -36,20 +25,6 @@
     e.preventDefault();
     dragDepth = Math.max(0, dragDepth - 1);
     if (dragDepth === 0) isDraggingFile = false;
-  }
-
-  /** Asks what to do with unsaved changes. Returns false to abort opening. */
-  async function resolveUnsavedChanges(): Promise<boolean> {
-    if (!get(isUnsaved)) return true;
-
-    const saveFirst = confirm(
-      "You have unsaved changes. Press OK to save them before opening. Press Cancel to proceed without saving.",
-    );
-    if (saveFirst) return saveBeforeContinuing();
-
-    return confirm(
-      "This will discard your unsaved changes. Are you sure you want to open the new file?",
-    );
   }
 
   async function handleDrop(e: DragEvent) {
@@ -78,9 +53,7 @@
     }
 
     try {
-      if (!(await resolveUnsavedChanges())) return;
       await handleExternalFileOpen(path);
-      onOpened();
     } catch (err) {
       console.error("Error opening dropped file:", err);
       alert("Failed to open file: " + err);
@@ -99,9 +72,7 @@
   <div
     class="fixed inset-0 z-[100] bg-emerald-500/20 border-4 border-emerald-500 flex items-center justify-center pointer-events-none"
   >
-    <div
-      class="{ui.popover} p-8 flex flex-col items-center animate-bounce-slight"
-    >
+    <div class="{ui.popover} p-8 flex flex-col items-center">
       <CloudArrowUpIcon
         className="size-12 text-emerald-600 dark:text-emerald-400 mb-4"
       />

@@ -379,7 +379,18 @@ export async function loadMacro(filePath: string, force = false) {
   }
 }
 
-export async function loadProjectData(data: any, projectFilePath?: string) {
+/**
+ * Set when a different project is opened, so undo history starts over.
+ * `saved` is false when no file holds what was opened.
+ */
+export const projectOpened = writable({ saved: true });
+
+export async function loadProjectData(
+  data: any,
+  projectFilePath?: string,
+  // A batch export borrows the stores and puts the real project back.
+  { temporary = false, saved = true } = {},
+) {
   selectedPointId?.set?.(null);
   selectedLineId?.set?.(null);
   multiSelectedPointIds?.set?.([]);
@@ -506,6 +517,7 @@ export async function loadProjectData(data: any, projectFilePath?: string) {
 
   // Refresh macros immediately in case they are already loaded
   refreshMacros();
+  if (!temporary) projectOpened.set({ saved });
 }
 
 // Puts the stored sequence and path names back in step after an edit.

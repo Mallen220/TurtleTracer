@@ -30,6 +30,7 @@ export interface BuildContextMenuCallbacks {
   updateSequence: (updater: (seq: SequenceItem[]) => SequenceItem[]) => void;
   setSelectedLineId: (id: string | null) => void;
   openTransformDialog: () => void;
+  addPathHere?: () => void;
   notify: (notification: {
     message: string;
     type: "info" | "success" | "warning" | "error";
@@ -180,17 +181,17 @@ export function buildFieldContextMenuItems(
             if (pt) {
               const userPt = toUser(pt, settings);
               const text = `${userPt.x.toFixed(2)}, ${userPt.y.toFixed(2)}`;
-              if (typeof navigator !== "undefined" && navigator.clipboard) {
-                navigator.clipboard
-                  .writeText(text)
-                  .catch((err) =>
-                    console.warn("Failed to copy to clipboard", err),
-                  );
-              }
-              callbacks.notify({
-                message: `Copied "${text}"`,
-                type: "success",
-              });
+              const copied = () =>
+                callbacks.notify({
+                  message: `Copied "${text}"`,
+                  type: "success",
+                });
+              navigator.clipboard?.writeText(text).then(copied, () =>
+                callbacks.notify({
+                  message: "Couldn't copy to the clipboard.",
+                  type: "error",
+                }),
+              );
             }
           },
         });
@@ -302,8 +303,17 @@ export function buildFieldContextMenuItems(
 
   // Empty space gets the global actions
   if (menuItems.length === 0) {
+    if (callbacks.addPathHere) {
+      menuItems.push({
+        label: "Add Path to Here",
+        onClick: () => {
+          callbacks.addPathHere?.();
+          callbacks.closeContextMenu();
+        },
+      });
+    }
     menuItems.push({
-      label: "Transform Path",
+      label: "Transform All Paths",
       shortcut: getDisplayShortcut("toggleTransformDialog", keyBindings),
       onClick: () => {
         callbacks.openTransformDialog();
@@ -375,6 +385,7 @@ export interface StoreCallbacksInputs {
     }) => void;
   };
   onClose: () => void;
+  addPathHere?: () => void;
 }
 
 /**
@@ -395,5 +406,6 @@ export function createContextMenuStoreCallbacks(
     openTransformDialog: () => inputs.showTransformDialogStore.set(true),
     notify: (n) => inputs.notificationStore.set(n),
     closeContextMenu: inputs.onClose,
+    addPathHere: inputs.addPathHere,
   };
 }

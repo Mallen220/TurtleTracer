@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { askConfirm } from "../../../../utils/confirm";
   import { settingsEditor, type SettingsTabProps } from "../settingsEditor";
   import SettingsItem from "../../dialogs/SettingsItem.svelte";
   import {
@@ -86,10 +87,12 @@
     isCustomFieldWizardOpen = true;
   }
 
-  function handleDeleteCustomMap(id: string) {
-    if (!confirm("Are you sure you want to delete this custom field map?")) {
-      return;
-    }
+  async function handleDeleteCustomMap(id: string) {
+    const ok = await askConfirm("Delete this custom field map?", {
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     settings = {
       ...settings,
       customMaps: settings.customMaps?.filter((m) => m.id !== id) ?? [],

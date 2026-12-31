@@ -172,7 +172,11 @@ describe("turns the simulation adds between paths", () => {
       ...base,
       stopToTurn: true,
     });
-    expect(stats.segments.map((s) => s.name)).toEqual(["a", "Turn", "b"]);
+    expect(stats.segments.map((s) => s.name)).toEqual([
+      "a",
+      "Turn in place",
+      "b",
+    ]);
     const turn = stats.segments[1];
     expect(turn.degrees).toBeCloseTo(90, 3);
     expect(turn.length).toBe(0);
@@ -200,7 +204,7 @@ describe("turns the simulation adds between paths", () => {
     expect(stats.segments.map((s) => s.name)).toEqual([
       "a",
       "Hold",
-      "Turn",
+      "Turn in place",
       "b",
     ]);
     expect(stats.segments.reduce((sum, s) => sum + s.time, 0)).toBeCloseTo(

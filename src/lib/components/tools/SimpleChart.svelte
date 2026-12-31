@@ -46,8 +46,8 @@
     container.innerHTML = "";
 
     const margin = { top: 20, right: 20, bottom: 30, left: 50 };
-    const chartWidth = width - margin.left - margin.right;
-    const chartHeight = height - margin.top - margin.bottom;
+    const chartWidth = Math.max(0, width - margin.left - margin.right);
+    const chartHeight = Math.max(0, height - margin.top - margin.bottom);
 
     const svg = d3
       .select(container)
@@ -172,7 +172,7 @@
       .attr("color", "#737373");
 
     // Y Axis
-    svg.append("g").call(d3.axisLeft(y).ticks(5)).attr("color", "#737373");
+    svg.append("g").call(d3.axisLeft(y).ticks(5)).attr("color", "currentColor");
 
     /** The time under the pointer, kept inside the chart. */
     const timeAt = (event: PointerEvent | MouseEvent) => {
@@ -297,7 +297,11 @@
 </script>
 
 <div class="w-full relative">
-  <div bind:this={container} class="w-full" style="height: {height}px;"></div>
+  <div
+    bind:this={container}
+    class="w-full text-neutral-600 dark:text-neutral-400"
+    style="height: {height}px;"
+  ></div>
 
   <div
     bind:this={tooltip}

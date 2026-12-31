@@ -8,14 +8,34 @@ export type AppState = {
   lines: Line[];
   shapes: Shape[];
   sequence: SequenceItem[];
-  settings: Settings;
 };
+
+/** Settings a step changed on purpose, so undo and redo can change them back. */
+export type SettingsChange = {
+  before: Partial<Settings>;
+  after: Partial<Settings>;
+};
+
+/** A state to go back to, with any settings that have to change with it. */
+export type RestoredState = AppState & { settings?: Partial<Settings> };
+
+export function settingsChange(
+  current: Settings,
+  patch: Partial<Settings>,
+): SettingsChange {
+  const keys = Object.keys(patch) as (keyof Settings)[];
+  return {
+    before: Object.fromEntries(keys.map((key) => [key, current[key]])),
+    after: patch,
+  };
+}
 
 type HistoryItem = {
   id: string;
   state: AppState;
   description: string;
   timestamp: number;
+  settings?: SettingsChange;
 };
 
 type HistoryStoreItem = {
@@ -28,6 +48,8 @@ export function createHistory(maxSize = 200) {
   const undoStack: HistoryItem[] = [];
   let redoStack: HistoryItem[] = [];
   let lastHash = "";
+  // Settings to hand back with the state being moved to.
+  let pending: Partial<Settings> = {};
 
   const canUndoStore = writable(false);
   const canRedoStore = writable(false);
@@ -64,16 +86,21 @@ export function createHistory(maxSize = 200) {
     return JSON.stringify(state);
   }
 
-  function record(state: AppState, description: string = "Change") {
+  function record(
+    state: AppState,
+    description: string = "Change",
+    settings?: SettingsChange,
+  ) {
     const snapshot = structuredClone(state);
     const currentHash = hash(snapshot);
-    if (currentHash === lastHash) return;
+    if (currentHash === lastHash && !settings) return;
 
     undoStack.push({
       id: makeId(),
       state: snapshot,
       description,
       timestamp: Date.now(),
+      settings: structuredClone(settings),
     });
     lastHash = currentHash;
     if (undoStack.length > maxSize) {
@@ -84,28 +111,36 @@ export function createHistory(maxSize = 200) {
   }
 
   function stepBack() {
-    redoStack.push(undoStack.pop()!);
+    const item = undoStack.pop()!;
+    Object.assign(pending, item.settings?.before);
+    redoStack.push(item);
   }
 
   function stepForward() {
-    undoStack.push(redoStack.pop()!);
+    const item = redoStack.pop()!;
+    Object.assign(pending, item.settings?.after);
+    undoStack.push(item);
   }
 
   // Call after moving through the stacks; returns the new current state.
-  function settle(): AppState | null {
+  function settle(): RestoredState | null {
     const current = undoStack.at(-1);
     lastHash = current ? hash(current.state) : "";
     updateStores();
-    return current ? structuredClone(current.state) : null;
+    const settings = Object.keys(pending).length
+      ? structuredClone(pending)
+      : undefined;
+    pending = {};
+    return current ? { ...structuredClone(current.state), settings } : null;
   }
 
-  function undo(): AppState | null {
+  function undo(): RestoredState | null {
     if (!canUndo()) return null;
     stepBack();
     return settle();
   }
 
-  function redo(): AppState | null {
+  function redo(): RestoredState | null {
     if (!canRedo()) return null;
     stepForward();
     return settle();
@@ -117,7 +152,7 @@ export function createHistory(maxSize = 200) {
   }
 
   /** Jumps directly to the history entry with the given id. */
-  function restore(id: string): AppState | null {
+  function restore(id: string): RestoredState | null {
     const isCurrent = () => undoStack.at(-1)?.id === id;
 
     if (undoStack.some((item) => item.id === id)) {
@@ -131,7 +166,16 @@ export function createHistory(maxSize = 200) {
     return null;
   }
 
+  /** Forgets everything, for when a different project is opened. */
+  function clear() {
+    undoStack.length = 0;
+    redoStack = [];
+    lastHash = "";
+    updateStores();
+  }
+
   return {
+    clear,
     record,
     undo,
     redo,
