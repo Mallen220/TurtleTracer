@@ -82,12 +82,12 @@
 {#if visible && currentNotification}
   {@const SvelteComponent = getIconComponent(currentNotification.type)}
   <div
-    class="fixed bottom-4 right-4 z-[2000] flex max-w-sm w-full"
-    in:fly={{ y: 20, duration: 300 }}
+    class="fixed top-16 right-4 z-[2000] flex max-w-sm w-full"
+    in:fly={{ y: -20, duration: 300 }}
     out:fade={{ duration: 200 }}
   >
     <div
-      class="flex items-center w-full px-4 py-3 rounded-md shadow-lg border-l-4 {getBgColor(
+      class="flex items-center w-full px-4 py-3 rounded-md shadow-lg border {getBgColor(
         currentNotification.type,
       )}"
       role="alert"

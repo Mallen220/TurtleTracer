@@ -113,12 +113,20 @@ describe("FieldLayout", () => {
   });
 
   describe("narrow screens", () => {
-    it("starts with the field taking 60% of the height", () => {
+    it("leaves room for the tabs and playback bar in a short window", () => {
       const { layout } = narrowLayout();
       expect(layout.isLargeScreen).toBe(false);
-      expect(layout.userFieldHeightLimit).toBe(300);
-      expect(layout.fieldContainerHeight).toBe("300px");
-      expect(layout.fieldDrawSize).toBe(284);
+      expect(layout.userFieldHeightLimit).toBe(210);
+      expect(layout.fieldContainerHeight).toBe("210px");
+      expect(layout.fieldDrawSize).toBe(194);
+    });
+
+    it("gives the field 60% of a tall window", () => {
+      const made = createLayout();
+      made.layout.innerWidth = 800;
+      made.layout.mainContentHeight = 1000;
+      flushSync();
+      expect(made.layout.userFieldHeightLimit).toBe(600);
     });
 
     it("never draws the field wider than the window", () => {
@@ -273,9 +281,9 @@ describe("FieldLayout", () => {
       const { layout } = narrowLayout();
       stubMainContentRect(layout, 0, 600);
       layout.resizeWithKeyboard(key("ArrowDown"), "vertical");
-      expect(layout.userFieldHeightLimit).toBe(310);
+      expect(layout.userFieldHeightLimit).toBe(220);
       layout.resizeWithKeyboard(key("ArrowUp", true), "vertical");
-      expect(layout.userFieldHeightLimit).toBe(260);
+      expect(layout.userFieldHeightLimit).toBe(200);
     });
 
     it("keeps room for the control tab below the field", () => {

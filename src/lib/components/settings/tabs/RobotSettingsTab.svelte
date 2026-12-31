@@ -49,6 +49,49 @@
     <h4 class="{ui.heading} mb-4 border-b pb-1">Robot</h4>
   {/if}
 
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <SettingsItem
+      label="Robot Length (in)"
+      {...resettable("rLength")}
+      description="Length of the robot base"
+      {searchQuery}
+      forId="robot-length"
+    >
+      <input
+        id="robot-length"
+        type="number"
+        value={settings.rLength}
+        oninput={(e) =>
+          set("rLength", Number.parseFloat(e.currentTarget.value) || 0)}
+        min="1"
+        max="36"
+        step="0.5"
+        onchange={(e) => setNumber("rLength", e.currentTarget.value, 1, 36)}
+        class="{ui.input} w-full"
+      />
+    </SettingsItem>
+    <SettingsItem
+      label="Robot Width (in)"
+      {...resettable("rWidth")}
+      description="Width of the robot base"
+      {searchQuery}
+      forId="robot-width"
+    >
+      <input
+        id="robot-width"
+        type="number"
+        value={settings.rWidth}
+        oninput={(e) =>
+          set("rWidth", Number.parseFloat(e.currentTarget.value) || 0)}
+        min="1"
+        max="36"
+        step="0.5"
+        onchange={(e) => setNumber("rWidth", e.currentTarget.value, 1, 36)}
+        class="{ui.input} w-full"
+      />
+    </SettingsItem>
+  </div>
+
   <h4 class="{ui.heading} mb-4 border-b pb-1">Path checks</h4>
 
   <SettingsItem
@@ -174,49 +217,6 @@
     />
   </SettingsItem>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <SettingsItem
-      label="Robot Length (in)"
-      {...resettable("rLength")}
-      description="Length of the robot base"
-      {searchQuery}
-      forId="robot-length"
-    >
-      <input
-        id="robot-length"
-        type="number"
-        value={settings.rLength}
-        oninput={(e) =>
-          set("rLength", Number.parseFloat(e.currentTarget.value) || 0)}
-        min="1"
-        max="36"
-        step="0.5"
-        onchange={(e) => setNumber("rLength", e.currentTarget.value, 1, 36)}
-        class="{ui.input} w-full"
-      />
-    </SettingsItem>
-    <SettingsItem
-      label="Robot Width (in)"
-      {...resettable("rWidth")}
-      description="Width of the robot base"
-      {searchQuery}
-      forId="robot-width"
-    >
-      <input
-        id="robot-width"
-        type="number"
-        value={settings.rWidth}
-        oninput={(e) =>
-          set("rWidth", Number.parseFloat(e.currentTarget.value) || 0)}
-        min="1"
-        max="36"
-        step="0.5"
-        onchange={(e) => setNumber("rWidth", e.currentTarget.value, 1, 36)}
-        class="{ui.input} w-full"
-      />
-    </SettingsItem>
-  </div>
-
   <SettingsItem
     label="Robot Image"
     isModified={settings.robotImage !== DEFAULT_SETTINGS.robotImage ||
@@ -300,8 +300,10 @@
         />
         <button
           onclick={() => set("robotImage", "none")}
-          class={ui.btnSm.danger}
-          disabled={settings.robotImage === "none"}
+          class={settings.robotImage === "none"
+            ? ui.btnSm.primary
+            : ui.btnSm.secondary}
+          aria-pressed={settings.robotImage === "none"}
         >
           No Image (Recommended)
         </button>
@@ -316,7 +318,7 @@
         <button
           onclick={() => set("robotImage", "/JefferyThePotato.png")}
           class="{ui.btnSm.warning} potato-tooltip overflow-hidden relative"
-          style="background-image: linear-gradient(45deg, #a16207 25%, #ca8a04 25%, #ca8a04 50%, #a16207 50%, #a16207 75%, #ca8a04 75%, #ca8a04 100%); background-size: 20px 20px;"
+          style="background-image: linear-gradient(45deg, #713f12 25%, #854d0e 25%, #854d0e 50%, #713f12 50%, #713f12 75%, #854d0e 75%, #854d0e 100%); background-size: 20px 20px;"
         >
           <span>🥔</span> Use Potato Robot
         </button>

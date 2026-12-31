@@ -282,7 +282,7 @@
       </svg>
     </div>
     <div
-      class="text-[10px] text-neutral-500 dark:text-neutral-400 text-center w-full mt-1"
+      class="text-xs text-neutral-500 dark:text-neutral-400 text-center w-full mt-1"
     >
       Drag features to move them, or edit properties below. Shift-drag to snap.
     </div>
@@ -295,8 +295,7 @@
     >
       <span>Properties</span>
       {#if settings.robotFeatures && settings.robotFeatures.length > 0}
-        <span class="text-[10px]">{settings.robotFeatures.length} features</span
-        >
+        <span class="text-xs">{settings.robotFeatures.length} features</span>
       {/if}
     </div>
 
@@ -389,7 +388,7 @@
               <div class="flex flex-col">
                 <label
                   for="feature-{feature.id}-x"
-                  class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                  class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                   >X Offset</label
                 >
                 <input
@@ -407,7 +406,7 @@
               <div class="flex flex-col">
                 <label
                   for="feature-{feature.id}-y"
-                  class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                  class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                   >Y Offset</label
                 >
                 <input
@@ -428,7 +427,7 @@
                 <div class="flex flex-col">
                   <label
                     for="feature-{feature.id}-length"
-                    class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                    class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                     >Length (in)</label
                   >
                   <input
@@ -450,7 +449,7 @@
                 <div class="flex flex-col">
                   <label
                     for="feature-{feature.id}-width"
-                    class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                    class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                     >Width (in)</label
                   >
                   <input
@@ -473,7 +472,7 @@
                 <div class="flex flex-col">
                   <label
                     for="feature-{feature.id}-radius"
-                    class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                    class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                     >Radius (in)</label
                   >
                   <input
@@ -496,7 +495,7 @@
                 <div class="flex flex-col">
                   <label
                     for="feature-{feature.id}-length"
-                    class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                    class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                     >Length (in)</label
                   >
                   <input
@@ -518,7 +517,7 @@
                 <div class="flex flex-col">
                   <label
                     for="feature-{feature.id}-angle"
-                    class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                    class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                     >Angle (deg)</label
                   >
                   <input
@@ -536,7 +535,7 @@
                 <div class="flex flex-col col-span-2">
                   <label
                     for="feature-{feature.id}-thickness"
-                    class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                    class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                     >Thickness (in)</label
                   >
                   <input
@@ -560,7 +559,7 @@
               <div class="flex flex-col col-span-1">
                 <label
                   for="feature-{feature.id}-color"
-                  class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase"
+                  class="text-xs text-neutral-500 dark:text-neutral-400 uppercase"
                   >Color</label
                 >
                 <div class="flex items-center gap-2 mt-1">

@@ -4,6 +4,8 @@
 // screens the control tab goes below the field.
 
 const LARGE_SCREEN_MIN_WIDTH = 1024;
+/** Stacked layout: room kept under the field for the tabs and playback bar. */
+const MIN_STACKED_CONTROLS_HEIGHT = 290;
 const MIN_SIDEBAR_WIDTH = 320;
 const MIN_FIELD_PANE_WIDTH = 300;
 /** Share of the main area the field pane takes on wide screens until the divider is dragged. */
@@ -74,7 +76,7 @@ export class FieldLayout {
         this.mainContentHeight > 0 &&
         !this.isLargeScreen
       ) {
-        this.userFieldHeightLimit = this.mainContentHeight * 0.6;
+        this.userFieldHeightLimit = this.#stackedFieldHeight;
       }
     });
     $effect(() => {
@@ -129,11 +131,20 @@ export class FieldLayout {
     return clamp(target, MIN_FIELD_PANE_WIDTH, max);
   });
 
+  /** Stacked layout: the field's height until the user drags the divider. */
+  #stackedFieldHeight = $derived(
+    Math.min(
+      this.mainContentHeight * 0.6,
+      Math.max(120, this.mainContentHeight - MIN_STACKED_CONTROLS_HEIGHT),
+    ),
+  );
+
   /** Side length in pixels of the square the field is drawn in. */
   fieldDrawSize = $derived.by(() => {
     if (!this.isLargeScreen) {
-      const h = this.userFieldHeightLimit ?? this.mainContentHeight * 0.6;
-      return Math.min(this.innerWidth - 32, h - 16);
+      const h = this.userFieldHeightLimit ?? this.#stackedFieldHeight;
+      // Nothing is measured on the first draw, and a negative size is an error.
+      return Math.max(0, Math.min(this.innerWidth - 32, h - 16));
     }
     const availableWidth = this.leftPaneWidth - 16;
     const availableHeight = this.mainContentHeight - 16;
@@ -152,7 +163,7 @@ export class FieldLayout {
   fieldContainerHeight = $derived.by(() => {
     if (this.isLargeScreen) return "100%";
     if (!this.effectiveShowSidebar) return `${this.mainContentHeight}px`;
-    const h = this.userFieldHeightLimit ?? this.mainContentHeight * 0.6;
+    const h = this.userFieldHeightLimit ?? this.#stackedFieldHeight;
     return `${Math.max(120, Math.floor(Math.min(h, this.mainContentHeight)))}px`;
   });
 
@@ -170,8 +181,11 @@ export class FieldLayout {
   });
 
   /** CSS min-height of the field container. */
+  // Only until the area is measured, so the field doesn't grow in from nothing.
   fieldContainerMinHeight = $derived(
-    this.isLargeScreen ? "0" : this.userFieldHeightLimit ? "0" : "60vh",
+    this.isLargeScreen || this.userFieldHeightLimit || this.mainContentHeight
+      ? "0"
+      : "60vh",
   );
 
   // --- Resizing ---

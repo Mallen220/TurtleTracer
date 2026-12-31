@@ -814,10 +814,12 @@
 <WhatsNewDialog bind:show={$showWhatsNew} onclose={closeWhatsNew} />
 <ProjectFolderDialog />
 <NotificationToast />
+<!-- Release notes mean nothing to someone who only just started. -->
 <OnboardingTutorial
   whatsNewOpen={$showWhatsNew}
   {isLoaded}
-  ontutorialComplete={() => showWhatsNew.set(true)}
+  ontutorialComplete={() =>
+    settingsStore.update((s) => ({ ...s, lastSeenVersion: pkg.version }))}
 />
 
 <UnsavedChangesGuard bind:this={unsavedGuard} onReset={performReset} />
