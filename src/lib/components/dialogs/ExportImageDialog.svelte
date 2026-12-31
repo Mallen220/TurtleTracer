@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { onMount, onDestroy } from "svelte";
   import { observeSize } from "../../actions/observeSize";
   import { get } from "svelte/store";
@@ -209,6 +210,7 @@
 
 {#if show}
   <div
+    use:modalFocus
     class="{ui.overlay} z-[100]"
     transition:scale={{ duration: 200, start: 0.95 }}
   >

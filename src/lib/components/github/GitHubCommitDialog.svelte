@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <!-- Commits the edits in a GitHub working copy back to GitHub. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { tick } from "svelte";
   import { currentFilePath, isUnsaved, notification } from "../../../stores";
   import { saveProject } from "../../../utils/fileHandlers";
@@ -174,6 +175,7 @@
 
 {#if show}
   <div
+    use:modalFocus
     class="{ui.overlay} z-[1100]"
     role="dialog"
     aria-modal="true"
@@ -258,8 +260,8 @@
               <li class="flex items-center gap-2 px-3 py-1.5">
                 <span
                   class="shrink-0 w-14 text-xs font-medium"
-                  class:text-green-600={change.status === "added"}
-                  class:text-amber-600={change.status === "modified"}
+                  class:text-green-700={change.status === "added"}
+                  class:text-amber-700={change.status === "modified"}
                   class:text-red-600={change.status === "deleted"}
                   >{STATUS_LABEL[change.status]}</span
                 >
@@ -295,7 +297,7 @@
               bind:this={messageInput}
               bind:value={message}
               rows="2"
-              onkeydown={(e) => e.stopPropagation()}
+              onkeydown={(e) => e.key !== "Escape" && e.stopPropagation()}
               class={ui.input}
             ></textarea>
           </label>
@@ -318,7 +320,7 @@
                 bind:value={newBranch}
                 aria-label="New branch name"
                 spellcheck="false"
-                onkeydown={(e) => e.stopPropagation()}
+                onkeydown={(e) => e.key !== "Escape" && e.stopPropagation()}
                 class="{ui.inputSm} ml-6 font-mono"
               />
               {#if branchProblem}
