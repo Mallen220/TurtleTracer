@@ -90,7 +90,7 @@
 {#snippet pivotPicker(heading: string, originLabel: string)}
   <div>
     <div
-      class="block text-[10px] font-medium text-neutral-500 dark:text-neutral-400 mb-1"
+      class="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1"
     >
       {heading}
     </div>
@@ -163,7 +163,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label
-              class="block text-[10px] font-medium text-neutral-500 dark:text-neutral-400"
+              class="block text-xs font-medium text-neutral-500 dark:text-neutral-400"
             >
               <span class="block mb-1">X Delta</span>
               <input
@@ -175,7 +175,7 @@
           </div>
           <div>
             <label
-              class="block text-[10px] font-medium text-neutral-500 dark:text-neutral-400"
+              class="block text-xs font-medium text-neutral-500 dark:text-neutral-400"
             >
               <span class="block mb-1">Y Delta</span>
               <input
@@ -190,7 +190,7 @@
         <div class="space-y-2">
           <div>
             <label
-              class="block text-[10px] font-medium text-neutral-500 dark:text-neutral-400"
+              class="block text-xs font-medium text-neutral-500 dark:text-neutral-400"
             >
               <span class="block mb-1">Angle (deg)</span>
               <input
@@ -207,7 +207,7 @@
         <div class="space-y-2">
           <div>
             <div
-              class="block text-[10px] font-medium text-neutral-500 dark:text-neutral-400 mb-1"
+              class="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1"
             >
               Axis
             </div>

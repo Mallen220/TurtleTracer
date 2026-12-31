@@ -165,7 +165,7 @@
           placeholder={namePlaceholder}
           label="{label} name"
           title="Edit {label.toLowerCase()} name"
-          inputClass="w-full pl-2 pr-2 py-1.5 text-sm bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md focus:ring-2 outline-none transition-all placeholder-neutral-400 truncate {colors.input} {linkHovered
+          inputClass="w-full pl-2 pr-2 py-1.5 text-sm bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md focus:ring-2 outline-none transition-all placeholder-neutral-500 truncate {colors.input} {linkHovered
             ? 'text-purple-500'
             : ''}"
           disabled={item.locked}

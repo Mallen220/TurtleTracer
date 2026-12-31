@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import MarkdownIt from "markdown-it";
   import DOMPurify from "dompurify";
   import { getAllFeatures } from "./features";
@@ -114,6 +115,7 @@
 
 {#if show}
   <div
+    use:modalFocus
     class="{ui.overlay} z-[100]"
     role="dialog"
     aria-modal="true"
@@ -269,7 +271,7 @@
                       {feature.title}
                     </h2>
                     <div
-                      class="prose dark:prose-invert max-w-none text-neutral-700 dark:text-neutral-300 prose-purple prose-headings:text-neutral-900 dark:prose-headings:text-white prose-a:text-emerald-600 dark:prose-a:text-emerald-400 text-lg md:text-xl leading-relaxed"
+                      class="prose dark:prose-invert max-w-[70ch] text-neutral-700 dark:text-neutral-300 prose-purple prose-headings:text-neutral-900 dark:prose-headings:text-white prose-a:text-emerald-600 dark:prose-a:text-emerald-400 text-base leading-relaxed"
                     >
                       <!-- eslint-disable-next-line svelte/no-at-html-tags -->
                       {@html DOMPurify.sanitize(md.render(feature.content))}
@@ -300,7 +302,7 @@
           {:else}
             <div class="max-w-4xl mx-auto">
               <div
-                class="prose dark:prose-invert max-w-none prose-purple text-lg md:text-xl leading-relaxed text-neutral-700 dark:text-neutral-300"
+                class="prose dark:prose-invert max-w-[70ch] mx-auto prose-purple text-base leading-relaxed text-neutral-700 dark:text-neutral-300"
               >
                 <!-- eslint-disable-next-line svelte/no-at-html-tags -->
                 {@html DOMPurify.sanitize(activeContentHtml)}

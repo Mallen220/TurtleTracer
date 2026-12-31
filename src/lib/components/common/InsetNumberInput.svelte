@@ -37,7 +37,7 @@
     value = $bindable(),
     label,
     inset,
-    labelClass = "text-[10px] uppercase tracking-wider",
+    labelClass = "text-xs",
     ariaLabel,
     title,
     step = 1,

@@ -779,3 +779,15 @@ src/lib/components/sections/AllianceMirroringSection.svelte
 src/lib/components/sections/CardControls.svelte
 src/lib/components/sections/PathOptionsSection.svelte
 src/lib/components/sections/SpeedLimitField.svelte
+src/lib/actions/modalFocus.ts
+src/lib/components/dialogs/ConfirmDialog.svelte
+src/lib/components/tools/ValidationButton.test.ts
+src/lib/components/UnsavedChangesGuard.svelte
+src/lib/fieldLayout.svelte.test.ts
+src/lib/fieldLayout.svelte.ts
+src/lib/usageTracking.test.ts
+src/lib/usageTracking.ts
+src/tests/openGuards.test.ts
+src/utils/classLine.test.ts
+src/utils/classLine.ts
+src/utils/confirm.ts

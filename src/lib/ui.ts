@@ -94,7 +94,7 @@ const link =
 // ── Form controls ─────────────────────────────────────────────────────────
 
 const INPUT_BASE =
-  "rounded-md border border-neutral-300 dark:border-neutral-600 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:focus:ring-emerald-400/30 focus:border-emerald-600 dark:focus:border-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed";
+  "rounded-md border border-neutral-300 dark:border-neutral-600 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 placeholder-neutral-500 dark:placeholder-neutral-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:focus:ring-emerald-400/30 focus:border-emerald-600 dark:focus:border-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed";
 
 /**
  * Text field, number field, select and textarea. Add `w-full` (or a fixed
