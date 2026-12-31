@@ -168,27 +168,21 @@ describe("usageTracking", () => {
     });
   });
 
-  describe("startRatingChecks", () => {
-    it("checks every ten minutes until stopped", async () => {
+  describe("startUsageTracking", () => {
+    it("records usage every ten minutes without asking for a rating", async () => {
       const app = await launchApp();
-      app.settingsStore.update((s) => ({
-        ...s,
-        totalUsageTime: 10 * HOUR,
-        submittedRatings: {},
-        dismissedRatings: {},
-      }));
-      const stop = app.startRatingChecks();
+      app.settingsStore.update((s) => ({ ...s, totalUsageTime: 10 * HOUR }));
+      const stop = app.startUsageTracking();
 
-      await vi.advanceTimersByTimeAsync(9 * MINUTE);
+      await vi.advanceTimersByTimeAsync(11 * MINUTE);
+      expect(get(app.settingsStore).totalUsageTime).toBe(
+        10 * HOUR + 10 * MINUTE,
+      );
       expect(get(app.showRatingDialog)).toBe(false);
 
-      await vi.advanceTimersByTimeAsync(2 * MINUTE);
-      expect(get(app.showRatingDialog)).toBe(true);
-
-      app.showRatingDialog.set(false);
       stop();
       await vi.advanceTimersByTimeAsync(HOUR);
-      expect(get(app.showRatingDialog)).toBe(false);
+      expect(saveSettings).toHaveBeenCalledTimes(1);
     });
   });
 });

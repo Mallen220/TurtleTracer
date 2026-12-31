@@ -1,5 +1,8 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { tryShowRatingDialog } from "../../usageTracking";
+  import { classLine } from "../../../utils/classLine";
+  import { modalFocus } from "../../actions/modalFocus";
   import type {
     Point,
     Line,
@@ -62,6 +65,7 @@
 
   interface Props {
     isOpen?: boolean;
+    onOpenFieldTab?: () => void;
     startPoint: Point;
     lines: Line[];
     sequence: SequenceItem[];
@@ -70,6 +74,7 @@
 
   let {
     isOpen = $bindable(false),
+    onOpenFieldTab,
     startPoint = $bindable(),
     lines = $bindable(),
     sequence = $bindable(),
@@ -288,9 +293,25 @@
     if (dialogRef) {
       dialogRef.focus();
     }
+    // Open on the class, not the banner comment above it.
+    const pre = scrollContainer?.querySelector("pre");
+    const line = classLine(exportedCode.split("\n"));
+    if (pre && line > 0) {
+      const height = Number.parseFloat(getComputedStyle(pre).lineHeight) || 0;
+      scrollContainer!.scrollTop = (line - 1) * height;
+    }
   }
 
+  // Ask for a rating once an export is done and the dialog is out of the way.
+  let exported = false;
+  $effect(() => {
+    if (isOpen || !exported) return;
+    exported = false;
+    if (!$exportCycle) tryShowRatingDialog();
+  });
+
   function markCopied() {
+    exported = true;
     copied = true;
     notification.set({ message: "Code copied to clipboard!", type: "success" });
     setTimeout(() => {
@@ -364,6 +385,7 @@
       });
       if (!filePath) return false;
       await electronAPI.writeFile(filePath, exportedCode);
+      exported = true;
       return true;
     } catch (err) {
       console.error("Failed to save file:", err);
@@ -650,6 +672,7 @@
 
 {#if isOpen}
   <div
+    use:modalFocus
     transition:fade={{ duration: 200 }}
     class="{ui.overlay} z-[1000]"
     role="presentation"
@@ -800,7 +823,7 @@
                       aria-selected={selected}
                       class="px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 {selected
                         ? 'bg-white dark:bg-neutral-700 shadow-sm text-purple-600 dark:text-purple-300'
-                        : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'}"
+                        : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100'}"
                       onclick={() => {
                         $settingsStore.codeLanguage = language.id;
                         refreshCode();
@@ -828,7 +851,7 @@
                       aria-selected={selected}
                       class="px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 focus:outline-none focus-visible:ring-2 {accent.ring} {selected
                         ? `bg-white dark:bg-neutral-700 shadow-sm ${accent.active}`
-                        : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'}"
+                        : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100'}"
                       onclick={() => {
                         $settingsStore.autoExportTargetLibrary = library.id;
                         refreshCode();
@@ -866,8 +889,13 @@
                 title="Set per project in the Field tab, under Alliance Selection & Path Mirroring."
               >
                 {allianceStatus}
-                <span class="text-xs text-neutral-500 dark:text-neutral-400"
-                  >(Field tab)</span
+                <button
+                  type="button"
+                  class="{ui.link} text-xs ml-1"
+                  onclick={() => {
+                    isOpen = false;
+                    onOpenFieldTab?.();
+                  }}>Change on Field tab</button
                 >
               </span>
             </div>

@@ -170,7 +170,7 @@ describe("RatingDialog", () => {
     render(RatingDialog);
   };
   const submit = () =>
-    fireEvent.click(screen.getByRole("button", { name: "Submit Feedback" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send rating" }));
   const rate = (stars: number) =>
     fireEvent.click(screen.getByLabelText(`${stars} star rating`));
 

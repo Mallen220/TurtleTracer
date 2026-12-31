@@ -61,8 +61,16 @@ export function tryShowRatingDialog() {
   }
 }
 
-/** Checks whether to ask for a rating every few minutes. Returns a stop function. */
-export function startRatingChecks() {
-  const id = setInterval(tryShowRatingDialog, CHECK_INTERVAL_MS);
+/**
+ * Records usage every few minutes. It never asks on a timer, which would
+ * interrupt work: tryShowRatingDialog runs after an export. Returns a stop
+ * function.
+ */
+export function startUsageTracking() {
+  const id = setInterval(() => {
+    recordUsageTime().catch((e) =>
+      console.error("Failed to save usage time", e),
+    );
+  }, CHECK_INTERVAL_MS);
   return () => clearInterval(id);
 }

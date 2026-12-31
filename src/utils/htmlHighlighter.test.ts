@@ -48,14 +48,15 @@ describe("highlightAndSplit", () => {
 });
 
 describe("highlightPoints", () => {
-  it("colors each pose line, cycling every 4, and leaves the brackets alone", () => {
-    const code = "[\n" + "  (1.0, 1.0, 0.0),\n".repeat(5) + "]";
-    const lines = highlightPoints(code);
+  it("colours numbers by column and leaves the brackets alone", () => {
+    const lines = highlightPoints("[\n  (1.0, -2.5, 0.0),\n  (3, 4, 5),\n]");
     expect(lines[0]).toBe("[");
-    expect(lines[6]).toBe("]");
-    const cls = (i: number) => lines[i].match(/class="([^"]+)"/)?.[1];
-    expect(new Set([1, 2, 3, 4].map(cls)).size).toBe(4);
-    expect(cls(5)).toBe(cls(1));
+    expect(lines[3]).toBe("]");
+    const classes = (i: number) =>
+      [...lines[i].matchAll(/class="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(classes(1)).size).toBe(3);
+    expect(classes(2)).toEqual(classes(1));
+    expect(lines[1]).toContain(">-2.5<");
   });
 
   it("escapes HTML in lines from other formats", () => {

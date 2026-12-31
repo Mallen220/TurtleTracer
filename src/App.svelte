@@ -75,11 +75,7 @@
 
   import { FieldLayout } from "./lib/fieldLayout.svelte";
   import { Playback } from "./lib/playback.svelte";
-  import {
-    recordUsageTime,
-    startRatingChecks,
-    tryShowRatingDialog,
-  } from "./lib/usageTracking";
+  import { recordUsageTime, startUsageTracking } from "./lib/usageTracking";
   import { registerCoreUI } from "./lib/coreRegistrations";
   import { applyTheme, applyFontSize } from "./lib/appearance";
   import { loadSettings, saveSettings } from "./utils/settingsPersistence";
@@ -458,7 +454,7 @@
     });
 
     startUp();
-    return startRatingChecks();
+    return startUsageTracking();
   });
 
   async function startUp() {
@@ -498,7 +494,6 @@
     }
 
     fadeOutLoadingScreen();
-    tryShowRatingDialog();
   }
 
   /** Loads the saved project folder, if the user has chosen one. */
@@ -822,6 +817,10 @@
   bind:lines={$linesStore}
   bind:sequence={$sequenceStore}
   bind:shapes={$shapesStore}
+  onOpenFieldTab={() => {
+    layout.showSidebar = true;
+    activeControlTab = "field";
+  }}
 />
 
 <BatchProgressDialog />

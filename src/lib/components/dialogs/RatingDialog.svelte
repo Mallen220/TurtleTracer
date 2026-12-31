@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { modalFocus } from "../../actions/modalFocus";
   import { showRatingDialog, ratingDialogAutoOpened } from "../../../stores";
   import { fade, fly } from "svelte/transition";
   import { StarIcon, CloseIcon } from "../icons";
@@ -108,6 +109,7 @@
 
 {#if $showRatingDialog && !isAlreadyRated}
   <div
+    use:modalFocus
     role="presentation"
     class="{ui.overlay} z-[100]"
     onclick={() => handleClickOutside()}
@@ -219,6 +221,7 @@
           busy={submission.isSubmitting}
           disabled={submission.status === "success"}
           onclick={submitFeedback}
+          label="Send rating"
         />
       </div>
     </div>
