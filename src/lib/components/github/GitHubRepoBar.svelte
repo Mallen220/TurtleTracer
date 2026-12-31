@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <!-- Shown above the file list while browsing a GitHub repository. -->
 <script lang="ts">
+  import { askConfirm } from "../../../utils/confirm";
   import { pathInMessage } from "../../../utils/messagePaths";
   import { notification } from "../../../stores";
   import { saveCopiesOnDevice } from "../../../utils/github/copies";
@@ -142,9 +143,10 @@
   async function discardAll() {
     showMenu = false;
     if (
-      !confirm(
+      !(await askConfirm(
         `Throw away all ${changeCount} uncommitted change${changeCount === 1 ? "" : "s"} in ${repoKey(repo)}?`,
-      )
+        { confirmLabel: "Throw away", danger: true },
+      ))
     ) {
       return;
     }
@@ -160,9 +162,10 @@
     showMenu = false;
     if (
       changeCount > 0 &&
-      !confirm(
+      !(await askConfirm(
         `${repoKey(repo)} has ${changeCount} uncommitted change${changeCount === 1 ? "" : "s"}. Close it and throw them away? Use "Save copies on this device" first to keep them.`,
-      )
+        { confirmLabel: "Close and discard", danger: true },
+      ))
     ) {
       return;
     }

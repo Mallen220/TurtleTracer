@@ -131,7 +131,16 @@ export function createHistory(maxSize = 200) {
     return null;
   }
 
+  /** Forgets everything, for when a different project is opened. */
+  function clear() {
+    undoStack.length = 0;
+    redoStack = [];
+    lastHash = "";
+    updateStores();
+  }
+
   return {
+    clear,
     record,
     undo,
     redo,

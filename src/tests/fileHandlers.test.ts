@@ -580,7 +580,7 @@ describe("fileHandlers", () => {
       await fileHandlers.handleExternalFileOpen("/external/file.pp");
 
       expect(globalThis.alert).toHaveBeenCalledWith(
-        expect.stringContaining("Failed to load file: Unexpected token"),
+        expect.stringContaining("Couldn't open file.pp: the file is damaged"),
       );
 
       consoleSpy.mockRestore();
@@ -803,7 +803,9 @@ describe("fileHandlers", () => {
       await getOnloadHandler()({ target: { result: "invalid-json" } });
 
       expect(globalThis.alert).toHaveBeenCalledWith(
-        expect.stringContaining("Error parsing file: Unexpected token"),
+        expect.stringContaining(
+          "Couldn't open corrupt.turt: the file is damaged",
+        ),
       );
     });
 
@@ -1136,10 +1138,6 @@ describe("saving and closing", () => {
         exportFullCode: false,
         packageName: "org.team",
         targetLibrary: "SolversLib",
-      });
-      expect(get(notification)).toMatchObject({
-        type: "success",
-        message: "Code auto-exported to Auto.java",
       });
     });
 

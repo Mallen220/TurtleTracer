@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { askConfirm } from "../../../../utils/confirm";
   import { settingsEditor, type SettingsTabProps } from "../settingsEditor";
   import SettingsItem from "../../dialogs/SettingsItem.svelte";
   import DeleteButtonWithConfirm from "../../common/DeleteButtonWithConfirm.svelte";
@@ -42,14 +43,12 @@
     (settings.customSidebarItems?.length ?? 0) > 0,
   );
 
-  function resetSidebarSettings() {
-    if (
-      !confirm(
-        "Reset sidebar layout and remove all custom tools? This cannot be undone.",
-      )
-    ) {
-      return;
-    }
+  async function resetSidebarSettings() {
+    const ok = await askConfirm(
+      "Reset sidebar layout and remove all custom tools? This cannot be undone.",
+      { confirmLabel: "Reset", danger: true },
+    );
+    if (!ok) return;
     settings = {
       ...settings,
       sidebarItems: [...(DEFAULT_SETTINGS.sidebarItems || [])],
@@ -483,7 +482,7 @@
                         >{selectedCommand.label}</span
                       >
                       <span
-                        class="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono uppercase tracking-tighter"
+                        class="text-xs text-neutral-500 dark:text-neutral-400 font-mono uppercase tracking-tighter"
                         >{selectedCommand.id}</span
                       >
                     </div>
@@ -525,7 +524,7 @@
                         >
                         {#if cmd.shortcut}
                           <kbd
-                            class="text-[10px] bg-neutral-100 dark:bg-neutral-700 px-1.5 py-0.5 rounded text-neutral-600 dark:text-neutral-400"
+                            class="text-xs bg-neutral-100 dark:bg-neutral-700 px-1.5 py-0.5 rounded text-neutral-600 dark:text-neutral-400"
                             >{cmd.shortcut}</kbd
                           >
                         {/if}
@@ -652,7 +651,7 @@
                 <div class="{ui.card} p-4 flex items-center gap-5">
                   <div class="flex flex-col items-center gap-1">
                     <span
-                      class="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase font-bold tracking-tighter"
+                      class="text-xs text-neutral-500 dark:text-neutral-400 uppercase font-bold tracking-tighter"
                       >Preview</span
                     >
                     <div
@@ -668,7 +667,7 @@
                       {customActionLabel || "Tool Label"}
                     </div>
                     <div
-                      class="text-[10px] text-neutral-500 dark:text-neutral-400 line-clamp-1"
+                      class="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-1"
                     >
                       Executes: <span class="text-blue-500 font-medium italic"
                         >{selectedCommand?.label || "None"}</span

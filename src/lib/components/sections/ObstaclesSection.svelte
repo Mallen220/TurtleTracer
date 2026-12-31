@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0. -->
 <script lang="ts">
+  import { askConfirm } from "../../../utils/confirm";
   import { focusOnRequest } from "../../actions/focusOnRequest";
   import { makeId } from "../../../utils/nameGenerator";
   import { createTriangle } from "../../../utils";
@@ -68,7 +69,7 @@
     recordChange?.("Save Obstacle Preset");
   }
 
-  function loadPreset() {
+  async function loadPreset() {
     if (!selectedPresetId) return;
     const preset = ($settingsStore.obstaclePresets || []).find(
       (p) => p.id === selectedPresetId,
@@ -76,7 +77,10 @@
     if (!preset) return;
 
     if (shapes.length > 0) {
-      if (!confirm("This will replace current obstacles. Continue?")) return;
+      const ok = await askConfirm("This will replace current obstacles.", {
+        confirmLabel: "Replace",
+      });
+      if (!ok) return;
     }
 
     shapes = $state.snapshot(preset.shapes); // Deep copy
@@ -84,9 +88,13 @@
     recordChange?.("Load Obstacle Preset");
   }
 
-  function deletePreset() {
+  async function deletePreset() {
     if (!selectedPresetId) return;
-    if (!confirm("Are you sure you want to delete this preset?")) return;
+    const ok = await askConfirm("Delete this preset?", {
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
 
     $settingsStore.obstaclePresets = (
       $settingsStore.obstaclePresets || []

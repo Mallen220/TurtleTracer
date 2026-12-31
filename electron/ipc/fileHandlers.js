@@ -191,10 +191,10 @@ export function registerFileHandlers() {
         if (!(await isInsidePathsFolder(resolvedPath))) {
           throw new Error("Invalid path: folder is outside the paths folder");
         }
-        await fs.rm(resolvedPath, { recursive: true, force: true });
+        await shell.trashItem(resolvedPath);
       } else {
         validateFilePath(resolvedPath);
-        await fs.unlink(resolvedPath);
+        await shell.trashItem(resolvedPath);
       }
       return true;
     } catch (error) {

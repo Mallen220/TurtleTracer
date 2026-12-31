@@ -12,7 +12,12 @@ vi.mock("electron", () => ({
   ipcMain: { handle: (channel, fn) => handlers.set(channel, fn) },
   BrowserWindow: { fromWebContents: () => null },
   dialog: { showSaveDialog: vi.fn() },
-  shell: { showItemInFolder: vi.fn() },
+  shell: {
+    showItemInFolder: vi.fn(),
+    // Stands in for the Trash: what matters is that it leaves the folder.
+    trashItem: async (p) =>
+      (await import("node:fs/promises")).rm(p, { recursive: true }),
+  },
   app: { getPath: (name) => (name === "documents" ? documents.path : "/fake") },
 }));
 

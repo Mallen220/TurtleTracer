@@ -4,6 +4,7 @@
 // The file is the source of truth while it's followed: its paths are locked,
 // no project file is changed, and nothing is exported over it. Saving the
 // view as a project, or opening one, ends it.
+import { askConfirm } from "../utils/confirm";
 import { get, writable } from "svelte/store";
 import {
   currentDirectoryStore,
@@ -17,6 +18,7 @@ import {
 } from "../stores";
 import {
   linesStore,
+  projectOpened,
   sequenceStore,
   shapesStore,
   startPointStore,
@@ -228,9 +230,10 @@ export async function followJavaFile(path?: string): Promise<boolean> {
   if (!file) return false;
   if (
     get(isUnsaved) &&
-    !confirm(
+    !(await askConfirm(
       `Your unsaved changes will be lost if you follow ${fileName(file)}. Continue?`,
-    )
+      { confirmLabel: "Discard and follow", danger: true },
+    ))
   ) {
     return false;
   }
@@ -283,6 +286,8 @@ export function stopFollowing({ editable = true } = {}) {
   if (editable) {
     startPointStore.update((s) => ({ ...s, locked: false }));
     linesStore.update((lines) => lines.map((l) => ({ ...l, locked: false })));
+    // Undo mustn't reach back into the project that was open before.
+    projectOpened.update((n) => n + 1);
     isUnsaved.set(true);
   }
 }

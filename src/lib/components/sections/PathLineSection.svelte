@@ -193,6 +193,13 @@
   }
 
   function commitEndpointInput(axis: "x" | "y") {
+    // Leaving the box untouched isn't an edit.
+    if (
+      (axis === "x" ? xDraft : yDraft) ===
+      formatDisplayCoordinate(userPoint[axis], $settingsStore)
+    )
+      return;
+
     let parsed = Number.parseFloat(axis === "x" ? xDraft : yDraft);
     if (Number.isNaN(parsed)) {
       xDraft = formatDisplayCoordinate(userPoint.x, $settingsStore);
@@ -213,6 +220,7 @@
     line.endPoint.y = newPt.y;
     lines[idx] = { ...line, endPoint: { ...line.endPoint } };
     lines = [...lines];
+    recordChange?.("Move End Point");
   }
 
   $effect(() => {
@@ -599,7 +607,7 @@
             placeholder="Path Name"
             label="Path name"
             title="Edit path name"
-            inputClass="w-full pl-2 pr-2 py-1.5 text-sm bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all placeholder-neutral-400 truncate {linkHovered
+            inputClass="w-full pl-2 pr-2 py-1.5 text-sm bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all placeholder-neutral-500 truncate {linkHovered
               ? 'text-purple-500'
               : ''}"
             disabled={line.locked}
