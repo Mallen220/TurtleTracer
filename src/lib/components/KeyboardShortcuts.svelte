@@ -187,6 +187,7 @@
 <!-- Hidden file input for Open File shortcut -->
 <input
   bind:this={fileInput}
+  id="file-upload"
   type="file"
   accept=".turt,.pp"
   class="hidden"
@@ -199,8 +200,8 @@
       target.files &&
       target.files.length > 0
     ) {
+      // Clears the box itself, once it has read the file.
       loadFile(e);
-      target.value = "";
     }
   }}
 />

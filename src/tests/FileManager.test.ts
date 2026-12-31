@@ -282,6 +282,23 @@ describe("FileManager", () => {
     expect(saved.sequence).toEqual([{ kind: "path", lineId: "line-current" }]);
   });
 
+  it("asks about unsaved changes only once when importing a project", async () => {
+    const ask = vi.fn().mockResolvedValue(true);
+    setUnsavedPrompt(ask);
+    isUnsaved.set(true);
+    const input = document.querySelector<HTMLInputElement>(
+      'input[accept=".turt,.pp"]',
+    )!;
+    Object.defineProperty(input, "files", {
+      value: [new File([project("Gamma")], "gamma.turt")],
+      configurable: true,
+    });
+    await fireEvent.change(input);
+    await waitFor(() => expect(get(currentFilePath)).toBe("/proj/gamma.turt"));
+    expect(ask).toHaveBeenCalledTimes(1);
+    setUnsavedPrompt(async () => true);
+  });
+
   it("imports a Java auto as a project file and opens it", async () => {
     const java = `
       public class RedAuto {

@@ -548,7 +548,8 @@
 
   // --- Opening and importing ---
 
-  async function loadFile(file: FileInfo) {
+  // `asked`: the caller already dealt with the open project's unsaved changes.
+  async function loadFile(file: FileInfo, { asked = false } = {}) {
     if (isCodeFileName(file.name)) {
       const ok = await followJavaFile(file.path);
       if (ok) {
@@ -557,7 +558,7 @@
       }
       return;
     }
-    if (!(await confirmLeaving())) return;
+    if (!asked && !(await confirmLeaving())) return;
     try {
       if (!electronAPI?.readFile) {
         notify("File reading is not supported in this environment", "error");
@@ -598,7 +599,7 @@
 
       // Without a folder (in the browser), just load it as unsaved work.
       if (!electronAPI || !currentDirectory) {
-        await loadProjectData(data);
+        await loadProjectData(data, undefined, { saved: false });
         currentFilePath.set(null);
         isUnsaved.set(true);
         selectedFile = null;
@@ -619,7 +620,7 @@
       await electronAPI.writeFile(destination, content);
       await refreshDirectory();
       const imported = files.find((f) => f.name === file.name);
-      if (imported) await loadFile(imported);
+      if (imported) await loadFile(imported, { asked: true });
       else notify("File imported but not found in list", "warning");
     } catch (error) {
       notify(`Import failed: ${errorText(error)}`, "error");
@@ -648,10 +649,11 @@
         settings = imported.extraData.settings;
       }
 
+      let saved = true;
       const projectName =
         stripCodeExtension(file.name) + DEFAULT_PROJECT_EXTENSION;
       if (electronAPI && currentDirectory) {
-        await saveProject({
+        saved = await saveProject({
           path: joinPath(currentDirectory, projectName),
           quiet: true,
         });
@@ -661,8 +663,9 @@
         isUnsaved.set(false);
       }
 
-      projectOpened.update((n) => n + 1);
-      notify(`Successfully imported ${file.name}`, "success");
+      projectOpened.set({ saved });
+      // A failed save has already said so.
+      if (saved) notify(`Successfully imported ${file.name}`, "success");
       isOpen = false;
     } catch (error) {
       console.error("Error importing code file:", error);
@@ -983,10 +986,12 @@
       list.length === 1
         ? names[0]
         : `${list.length} files (${names.slice(0, 5).join(", ")}${list.length > 5 ? ", ..." : ""})`;
-    // The browser build has no Trash, so its delete really is permanent.
-    const where = electronAPI?.isVirtual
-      ? "This can't be undone."
-      : "It goes to the Trash.";
+    // Neither a repository copy nor the browser build has a Trash.
+    const where = repo
+      ? "It's removed from your copy of the repository. Files you never committed can't be recovered."
+      : electronAPI?.isVirtual
+        ? "This can't be undone."
+        : "It goes to the Trash.";
     const folderNote = list.some((f) => f.isDirectory)
       ? " Everything inside a folder goes with it."
       : "";

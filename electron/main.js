@@ -352,11 +352,12 @@ const updateJumpList = () => {
 };
 
 // Menu clicks go to the focused window, or the only window if none has focus.
+const menuWindow = () =>
+  BrowserWindow.getFocusedWindow() ??
+  (windows.size === 1 ? windows.values().next().value : null);
+
 const sendToFocusedWindow = (channel, ...args) => {
-  const win =
-    BrowserWindow.getFocusedWindow() ??
-    (windows.size === 1 ? windows.values().next().value : null);
-  win?.webContents.send(channel, ...args);
+  menuWindow()?.webContents.send(channel, ...args);
 };
 
 const createMenu = () => {
@@ -406,7 +407,13 @@ const createMenu = () => {
         {
           label: "Open...",
           accelerator: "CmdOrCtrl+O",
-          click: () => sendToFocusedWindow("menu-action", "open-file"),
+          // A file picker only opens for a user gesture, which a message to
+          // the page isn't, so the click is run as one.
+          click: () =>
+            menuWindow()?.webContents.executeJavaScript(
+              'document.getElementById("file-upload")?.click()',
+              true,
+            ),
         },
         { type: "separator" },
         {

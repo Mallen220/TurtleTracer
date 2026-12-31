@@ -191,11 +191,10 @@ export function registerFileHandlers() {
         if (!(await isInsidePathsFolder(resolvedPath))) {
           throw new Error("Invalid path: folder is outside the paths folder");
         }
-        await shell.trashItem(resolvedPath);
       } else {
         validateFilePath(resolvedPath);
-        await shell.trashItem(resolvedPath);
       }
+      await shell.trashItem(resolvedPath);
       return true;
     } catch (error) {
       console.error("Error deleting file:", error);

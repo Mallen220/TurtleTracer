@@ -175,15 +175,12 @@
 
 {#if show}
   <div
-    use:modalFocus
+    use:modalFocus={close}
     class="{ui.overlay} z-[1100]"
     role="dialog"
     aria-modal="true"
     aria-labelledby="github-commit-title"
     tabindex="-1"
-    onkeydown={(e) => {
-      if (e.key === "Escape") close();
-    }}
   >
     <div
       class="{ui.dialog} w-full max-w-lg p-6 flex flex-col gap-4 max-h-full overflow-y-auto"

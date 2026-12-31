@@ -287,7 +287,7 @@ export function stopFollowing({ editable = true } = {}) {
     startPointStore.update((s) => ({ ...s, locked: false }));
     linesStore.update((lines) => lines.map((l) => ({ ...l, locked: false })));
     // Undo mustn't reach back into the project that was open before.
-    projectOpened.update((n) => n + 1);
+    projectOpened.set({ saved: false });
     isUnsaved.set(true);
   }
 }

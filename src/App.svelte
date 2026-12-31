@@ -239,16 +239,17 @@
   });
 
   // Undo must never carry one file's contents into another.
-  let openedCount = get(projectOpened);
+  let lastOpened = get(projectOpened);
   onDestroy(
-    projectOpened.subscribe((count) => {
-      if (count === openedCount) return;
-      openedCount = count;
+    projectOpened.subscribe((opened) => {
+      if (opened === lastOpened) return;
+      lastOpened = opened;
       previewOptimizedLines = null;
       history.clear();
       history.record(getAppState(), "Load Project");
-      lastSavedState = getCurrentState();
-      isUnsaved.set(false);
+      // With no file, no amount of undoing makes it saved.
+      lastSavedState = opened.saved ? getCurrentState() : "";
+      isUnsaved.set(!opened.saved);
       playback.seek(0);
     }),
   );
@@ -537,9 +538,6 @@
         break;
       case "save-as":
         saveFileAs();
-        break;
-      case "open-file":
-        document.getElementById("file-upload")?.click();
         break;
       case "export-gif":
         showExportGif.set(true);

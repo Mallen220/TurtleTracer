@@ -198,6 +198,19 @@ describe("mergeSettings", () => {
     expect(mergeSettings({ theme: "dark" }).theme).toBe("dark");
   });
 
+  it("replaces a saved copy of a retired default key, not the user's own", () => {
+    const merged = mergeSettings({
+      keyBindings: [
+        { id: "select-next-sequence", key: "ctrl+down, cmd+down, tab" },
+        { id: "select-prev-sequence", key: "shift+tab" },
+      ],
+    });
+    const key = (id: string) =>
+      merged.keyBindings!.find((b) => b.id === id)!.key;
+    expect(key("select-next-sequence")).toBe("ctrl+down, cmd+down");
+    expect(key("select-prev-sequence")).toBe("shift+tab");
+  });
+
   it("drops unknown keys and ignores null or undefined values", () => {
     const merged = mergeSettings({
       xVelocity: 12,

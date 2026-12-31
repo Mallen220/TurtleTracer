@@ -1,6 +1,9 @@
 // Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.
 import { describe, it, expect } from "vitest";
-import { formatShortcut } from "../../utils/shortcutFormatter";
+import {
+  formatShortcut,
+  bindingsForPlatform,
+} from "../../utils/shortcutFormatter";
 
 describe("formatShortcut", () => {
   it("should return empty string if shortcut is empty", () => {
@@ -47,5 +50,12 @@ describe("formatShortcut", () => {
         "Ctrl+Shift+Alt+X",
       );
     });
+  });
+});
+
+describe("bindingsForPlatform", () => {
+  it("keeps the comma key while splitting on commas", () => {
+    expect(bindingsForPlatform("cmd+,, ctrl+,", true)).toEqual(["cmd+,"]);
+    expect(bindingsForPlatform("cmd+,, ctrl+,", false)).toEqual(["ctrl+,"]);
   });
 });

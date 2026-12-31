@@ -641,7 +641,7 @@ export async function loadFile(evt: Event) {
         ))
       ) {
         // Loaded but not saved anywhere: Save must not hit the old file.
-        await loadProjectData(data);
+        await loadProjectData(data, undefined, { saved: false });
         currentFilePath.set(null);
         isUnsaved.set(true);
         return;

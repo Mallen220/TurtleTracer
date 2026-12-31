@@ -48,7 +48,7 @@ function ratingIsSettled() {
  */
 export function tryShowRatingDialog() {
   if (isBrowser || ratingIsSettled()) return;
-  // Offline: the interval will check again later.
+  // Offline: the next export will check again.
   if (!navigator.onLine || get(showRatingDialog)) return;
   // Not right after launch.
   if (Date.now() - appStartTime < MIN_APP_UPTIME_MS) return;
