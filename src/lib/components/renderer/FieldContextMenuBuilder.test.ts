@@ -52,7 +52,7 @@ describe("FieldContextMenuBuilder", () => {
     };
   }
 
-  it("builds empty space context menu with Transform Path", () => {
+  it("builds empty space context menu with Transform All Paths", () => {
     const callbacks = createMockCallbacks();
     const items = buildFieldContextMenuItems({
       currentElem: null,
@@ -64,8 +64,8 @@ describe("FieldContextMenuBuilder", () => {
       callbacks,
     });
 
-    expect(items.some((i) => i.label === "Transform Path")).toBe(true);
-    const transformItem = items.find((i) => i.label === "Transform Path");
+    expect(items.some((i) => i.label === "Transform All Paths")).toBe(true);
+    const transformItem = items.find((i) => i.label === "Transform All Paths");
     transformItem?.onClick?.();
     expect(callbacks.openTransformDialog).toHaveBeenCalled();
     expect(callbacks.closeContextMenu).toHaveBeenCalled();

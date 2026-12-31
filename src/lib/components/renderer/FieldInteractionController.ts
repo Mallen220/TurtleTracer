@@ -143,6 +143,8 @@ export class FieldInteractionController {
   private cachedWrapperRect: DOMRect | null = null;
   private currentElem: string | null = null;
   private isDown = false;
+  /** What could be dragged, as it was when the button went down. */
+  private beforeDrag = "";
   private isPanning = false;
   private isDrawing = false;
   private drawPoints: { x: number; y: number }[] = [];
@@ -486,6 +488,15 @@ export class FieldInteractionController {
     this.hoveredMarkerId.set(hover.hoveredMarkerId);
   }
 
+  private draggable(): string {
+    return JSON.stringify([
+      get(this.startPointStore),
+      get(this.linesStore),
+      get(this.shapesStore),
+      get(this.sequenceStore),
+    ]);
+  }
+
   private handleMouseDown(evt: MouseEvent): void {
     this.updateRects();
     const two = this.options.getTwo();
@@ -556,6 +567,7 @@ export class FieldInteractionController {
     if (clickedElem) {
       if (!confirmFollowedJavaEdit()) return;
       this.isDown = true;
+      this.beforeDrag = this.draggable();
       this.isDraggingStore.set(true);
       this.currentElem = clickedElem;
 
@@ -683,7 +695,8 @@ export class FieldInteractionController {
       return;
     }
 
-    if (this.isDown) {
+    // A click that moved nothing isn't an edit.
+    if (this.isDown && this.draggable() !== this.beforeDrag) {
       const action = inferDragAction(this.currentElem);
       this.options.onRecordChange(action);
     }
@@ -693,6 +706,11 @@ export class FieldInteractionController {
     this.isPanning = false;
     this.multiDragOffsets.clear();
     this.domElement.style.cursor = "grab";
+  }
+
+  /** Adds a path ending under the pointer, as double-clicking there does. */
+  addPathAt(evt: MouseEvent): void {
+    this.handleDoubleClick(evt);
   }
 
   private handleDoubleClick(evt: MouseEvent): void {

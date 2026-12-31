@@ -144,17 +144,17 @@ describe("the heatmap and tooltip show the simulated speed", () => {
     const hues = elements.map((e) =>
       Number(/hsl\((\d+)/.exec(String(e.stroke))![1]),
     );
-    // Not the green of standing still for the first tenth of the path.
-    expect(hues[0]).toBeLessThan(120);
+    // Not the blue of standing still for the first tenth of the path.
+    expect(hues[0]).toBeLessThan(240);
     // Every colour is the speed somewhere along the path.
     const expected = new Set(
       Array.from({ length: 100 }, (_, i) =>
-        Math.round(120 - (speedAt((i + 0.5) / 100) / 40) * 120),
+        Math.round(240 - (speedAt((i + 0.5) / 100) / 40) * 180),
       ),
     );
     for (const hue of hues) expect(expected.has(hue)).toBe(true);
     // Full speed in the middle.
-    expect(hues).toContain(0);
+    expect(hues).toContain(60);
   });
 
   it("says the same speed in the tooltip", () => {

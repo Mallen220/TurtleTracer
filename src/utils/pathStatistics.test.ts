@@ -103,7 +103,7 @@ describe("computePathStatistics details", () => {
     // East, then north: the turn the robot makes between them is listed too.
     expect(stats.segments.map((s) => s.name)).toEqual([
       "Path 1",
-      "Turn",
+      "Turn in place",
       "Path 2",
     ]);
   });
@@ -168,7 +168,7 @@ describe("computePathStatistics details", () => {
     );
     expect(turning.length).toBeGreaterThan(0);
     // The turn has its own row, so the rows add up to the whole run.
-    const turnRow = stats.segments.find((row) => row.name === "Turn")!;
+    const turnRow = stats.segments.find((row) => row.name === "Turn in place")!;
     expect(turnRow.degrees).toBeCloseTo(90, 3);
     expect(turnRow.length).toBe(0);
     const turnTime = turnRow.time;
